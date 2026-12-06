@@ -174,3 +174,72 @@
 - 約 303 筆 `name_zh` 仍為英文（資料源未提供繁中譯名），集中於設定/冒險分冊（PSX/Eberron、UAWGE、GGR、WDH、WDMM、ToA、CoS、SKT、TftYP 等）與英文命名之財寶（寶石/藝品）；核心 PHB/DMG 幾乎全譯（DMG 僅 8 筆未譯）。可用 `_meta.untranslated_estimate` 或 `name_zh`/`name_en` 比對過濾。
 - 5etools 標記（`{@item}`、`{@dice}`、`{@damage}`、`{@condition}`、`{@spell}`、`{@chance N}`→`N%`、`{=baseName}` 模板token 等）皆已清除/轉純文字；殘留 `{@…}`/`{=…}` 數為 0。
 - 基礎武器/護甲含 DMG 之科技/槍械物品（如反物質步槍），`raw_tags` 含原始 type 代碼可供過濾。
+
+## class-choices.json
+
+每級可選項事實資料（「冒險者之書」A 期）。只記名稱（中英）、等級、歸屬、數量、先決與來源書代碼；**不含規則原文或翻譯**，故非 `_meta` 字串不得超過 40 字。規則水位＝2014（PHB／XGE／TCE），不收 UA／Stream。頂層為物件：
+
+| 欄位 | 型別 | 說明 |
+| --- | --- | --- |
+| `_meta` | object | `schema`＝`dnd5e-pwa/class-choices`、`version`、`generated`、`note`、`counts.{classes,subclasses}`、`uncertain[]`（未定譯名等待辦） |
+| `rules_note` | string | 資料血統備註 |
+| `sources` | string[] | 來源書代碼清單（目前 `PHB`／`XGE`／`TCE`） |
+| `classes` | object | 職業代碼（`barbarian`…`artificer`）→ 職業事實 |
+| `subclasses` | object | 職業代碼 → `{ level, list[] }`；13 職業合計 101 個 |
+| `choices` | object | 職業代碼 → 各類可選項定義（見下） |
+| `spell_index` | object | 職業代碼 → `{ include:{cantrips[],spells:{環級:[名]}}, exclude:[名] }` |
+| `subclass_spell_grants` | object | 職業代碼 → 子職業英文名 → 擴充法術表／`_options` |
+
+### classes[<class>]
+
+`{ name_en, name_zh, hit_die, asi_levels[] }`。**子職業不放這裡**，一律在頂層 `subclasses[<class>]`（`classes[i].subclasses` 不存在）。
+`asi_levels` 由資料提供（戰士 `4,6,8,12,14,16,19`；盜賊 `4,8,10,12,16,19`；其餘 `4,8,12,16,19`）。
+
+### subclasses[<class>]
+
+`{ level: number, list: [ { name_en, name_zh, source } ] }`。`level` 為該職取得子職業的等級（牧師／術士／邪術師 1、德魯伊／法師 2、其餘 3）。英文名須與 `dm-zi-v4/mcp/data/class_options.json` 的 `subclasses[<class>].names[].name` 一一對應。
+
+### choices[<class>][<key>]：每級選項存法
+
+每個可選項以一個物件存，**累計數量用 `advancement` 表示**（鍵＝等級字串，值＝該級新增數；引擎以「等級 ≤ 目前等級」加總）：
+
+```json
+"eldritch_invocations": {
+  "kind": "eldritch_invocation", "label_zh": "魔能祈喚",
+  "advancement": { "2": 2, "5": 1, "7": 1, "9": 1, "12": 1, "15": 1, "18": 1 },
+  "options": [ { "name_en": "Agonizing Blast", "name_zh": "痛苦衝擊", "source": "PHB",
+                 "prereq": { "cantrip": "Eldritch Blast" } } ]
+}
+```
+
+| 欄位 | 型別 | 說明 |
+| --- | --- | --- |
+| `kind` | string | 選項類別（`fighting_style`／`eldritch_invocation`／`pact_boon`／`metamagic`／`maneuvers`／`expertise`／`infusion`／`magical_secrets`／`spellbook_extra` 等） |
+| `label_zh` | string | 顯示名 |
+| `advancement` | object | `{ 等級: 新增數 }`；缺省代表固定清單或另設 |
+| `subclass` | string | (選用) 僅該子職業取得時填英文子職名 |
+| `subclass_champion` | object | (選用) 例如戰士 `fighting_style` 於勇士 L10 再 +1 |
+| `lore_advancement` | object | (選用) `magical_secrets` 的知識學院 L6 額外欄 |
+| `count_mode` | string | (選用) `total`（預設）或 `per_level`（如法術書每次 +2、子職業學派選擇） |
+| `mode` | string | (選用) `tce` 表示替代舊版（如遊俠 TCE 選項），引擎略過輸出 |
+| `pool` | string | (選用) 自選池（如 `any_skills`） |
+| `options` | array | (選用) `{ name_en, name_zh, source, prereq? }`；`prereq` 可含 `level`／`pact_boon`／`cantrip`／`class_level` |
+| `src` | string | (選用) 預設 `PHB` |
+
+引擎介面以 `shared/level-rules.js` 為準（純函數、資料全由參數傳入）。測試：`node archive/dev-scratch/test_level_rules.js`（全過印 `ALL PASS`）。
+
+### level-rules.js 介面補充（A 期修正）
+
+- `planLevelUp(character, classNameEn, data)`：`data` 可為整份 `class-choices.json`，或 `{ classChoices: <檔>, options: { pendingSubclass, abilityMods, conMod } }`。整份檔與包裝式兩種寫法皆支援。
+- 新職業（角色未持有該職業，或該職業等級 0）：回傳 `newLevel: 1` 步驟（子職業 L1、戰鬥風格、專精、宿敵／自然探索者、戲法法術、法師法術書 6、HP；首級取滿骰＋體質，兼職第 1 級取平均），並帶 `isNewClass: true`。
+- 同一次升級才進入子職業等級：回傳 `type: 'subclass'` 步驟且 `needsReplanAfterSubclass: true`；以 `options.pendingSubclass`（子職業英文名）重算後才會帶出子職業專屬選項（職業本身選項與法術步驟同次已回傳）。
+- 子職業等級（2014）：牧師／術士／邪術師 1；德魯伊／法師 2；其餘職業 3。未到子職等級（如戰士／聖騎士／遊俠／奇械師 1→2）不得要求選子職。
+- 已達（或在升級前的等級已越過）子職等級但角色尚未有子職業：一律回要求選子職；子職業名稱不合法回 `error: 'SUBCLASS_NOT_FOUND'`。
+- 同次升級才選子職時，只略過**依賴子職業**的選項（資料中帶 `subclass` 者，如戰技、圖騰、狩獵者、四象、奧祕箭、大地地形、龍族祖先、知識領域額外技能、劍舞戰鬥風格、勇士第二戰鬥風格）；職業本身選項、法術數、ASI、HP 照常出。
+- 新角色／新兼職 1 級須含法術步驟（戲法、準備／已知數），法師另有法術書 6。
+- 法術數量：`prepared` 只計準備型職業（牧師／德魯伊／法師／聖騎士／奇械師）；吟遊詩人／術士／邪術師／遊俠及三分之一施法者為已知型，`prepared` 恆為 0。聖騎士 L1 未施法（`prepared` 0），L2 起為 `floor(等級/2)`＋魅力調整值。
+- 法師法術書數量只出現在 `spells` 步驟的 `spellbook` 欄位（1 級 6、之後每級 +2）；`class-choices.json` 的 `spellbook_extra` 定義不由 `planLevelUp` 另出 `choice` 步驟。
+- 20 級再升級回 `error: 'LEVEL_MAX'`；未持有且非合法職業名回 `error: 'CLASS_NOT_FOUND'`。
+- `fighting_style` 依職業不同：戰士 11（PHB 6＋TCE 5）、聖騎士 7、遊俠 7、劍舞學院詩人 2（`subclass: 'College of Swords'`，L3）。
+- 奇械師灌注本體 16 項（TCE），`Replicate Magic Item` 的可複製物品放在其 `sublist.levels`（2/6/10/14）子清單，不與本體並列；完整物品清單待核，記於 `_meta.uncertain`。
+- 法術位：單職奇械師 `spellSlotsFor().byClass` 必等於 `slots` 與官方表（L1–2 `{1:2}`、L3–4 `{1:3}`、L5–6 `{1:4,2:2}`、L9 `{1:4,2:3,3:2}`）。

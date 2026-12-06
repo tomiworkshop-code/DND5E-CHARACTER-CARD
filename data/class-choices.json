@@ -1,0 +1,5648 @@
+{
+ "_meta": {
+  "schema": "dnd5e-pwa/class-choices",
+  "version": 1,
+  "generated": "2026-12-05",
+  "note": "每級可選項事實（名稱、等級、歸屬、數量、先決條件、來源書）；不含規則原文或描述。2014 規則：PHB／XGE／TCE。",
+  "counts": {
+   "classes": 13,
+   "subclasses": 101,
+   "eldritch_invocations": 54,
+   "metamagic": 10,
+   "maneuvers": 23,
+   "pact_boons": 4,
+   "elemental_disciplines": 17,
+   "arcane_shots": 8,
+   "infusions": 16,
+   "fighting_styles": {
+    "fighter": 11,
+    "paladin": 7,
+    "ranger": 7,
+    "bard_swords": 2
+   }
+  },
+  "tce_cantrip_additions": {},
+  "exclude_note": "spell_index.*.exclude：spells.json 列有但 TCE 職業清單未收（多為 SCAG 戲法或缺 TCE 環級）；資料源為 class_options tce_optional",
+  "uncertain": [
+   {
+    "kind": "subclass_zh",
+    "class": "barbarian",
+    "name_en": "Path of the Ancestral Guardian",
+    "name_zh": "先祖守護者之道"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "barbarian",
+    "name_en": "Path of the Storm Herald",
+    "name_zh": "風暴使者之道"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "barbarian",
+    "name_en": "Path of the Zealot",
+    "name_zh": "狂熱者之道"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "barbarian",
+    "name_en": "Path of the Beast",
+    "name_zh": "野獸之道"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "barbarian",
+    "name_en": "Path of Wild Magic",
+    "name_zh": "狂野魔法之道"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "bard",
+    "name_en": "College of Glamour",
+    "name_zh": "魅惑學院"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "bard",
+    "name_en": "College of Swords",
+    "name_zh": "劍刃學院"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "bard",
+    "name_en": "College of Whispers",
+    "name_zh": "低語學院"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "bard",
+    "name_en": "College of Creation",
+    "name_zh": "創造學院"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "bard",
+    "name_en": "College of Eloquence",
+    "name_zh": "雄辯學院"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "cleric",
+    "name_en": "Forge Domain",
+    "name_zh": "鍛造領域"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "cleric",
+    "name_en": "Grave Domain",
+    "name_zh": "墳墓領域"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "cleric",
+    "name_en": "Order Domain",
+    "name_zh": "秩序領域"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "cleric",
+    "name_en": "Peace Domain",
+    "name_zh": "和平領域"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "cleric",
+    "name_en": "Twilight Domain",
+    "name_zh": "暮光領域"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "druid",
+    "name_en": "Circle of Dreams",
+    "name_zh": "夢境結社"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "druid",
+    "name_en": "Circle of the Shepherd",
+    "name_zh": "牧者結社"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "druid",
+    "name_en": "Circle of Spores",
+    "name_zh": "孢子結社"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "druid",
+    "name_en": "Circle of Stars",
+    "name_zh": "星辰結社"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "druid",
+    "name_en": "Circle of Wildfire",
+    "name_zh": "野火結社"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "fighter",
+    "name_en": "Arcane Archer",
+    "name_zh": "奧法射手"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "fighter",
+    "name_en": "Cavalier",
+    "name_zh": "騎兵"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "fighter",
+    "name_en": "Samurai",
+    "name_zh": "武士"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "fighter",
+    "name_en": "Psi Warrior",
+    "name_zh": "靈能戰士"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "fighter",
+    "name_en": "Rune Knight",
+    "name_zh": "符文騎士"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "monk",
+    "name_en": "Way of the Drunken Master",
+    "name_zh": "醉拳之道"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "monk",
+    "name_en": "Way of the Kensei",
+    "name_zh": "劍聖之道"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "monk",
+    "name_en": "Way of the Sun Soul",
+    "name_zh": "旭日之道"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "monk",
+    "name_en": "Way of Mercy",
+    "name_zh": "慈悲之道"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "monk",
+    "name_en": "Way of the Astral Self",
+    "name_zh": "星我之道"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "paladin",
+    "name_en": "Oath of Conquest",
+    "name_zh": "征服誓言"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "paladin",
+    "name_en": "Oath of Redemption",
+    "name_zh": "救贖誓言"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "paladin",
+    "name_en": "Oath of Glory",
+    "name_zh": "榮耀誓言"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "paladin",
+    "name_en": "Oath of the Watchers",
+    "name_zh": "守望誓言"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "ranger",
+    "name_en": "Gloom Stalker",
+    "name_zh": "幽暗潛伏者"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "ranger",
+    "name_en": "Horizon Walker",
+    "name_zh": "地平線行者"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "ranger",
+    "name_en": "Monster Slayer",
+    "name_zh": "怪物殺手"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "ranger",
+    "name_en": "Fey Wanderer",
+    "name_zh": "妖精漫遊者"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "ranger",
+    "name_en": "Swarmkeeper",
+    "name_zh": "蟲群守護者"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "rogue",
+    "name_en": "Inquisitive",
+    "name_zh": "審問者"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "rogue",
+    "name_en": "Mastermind",
+    "name_zh": "主謀"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "rogue",
+    "name_en": "Scout",
+    "name_zh": "斥候"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "rogue",
+    "name_en": "Swashbuckler",
+    "name_zh": "劍客"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "rogue",
+    "name_en": "Phantom",
+    "name_zh": "幽影"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "rogue",
+    "name_en": "Soulknife",
+    "name_zh": "心靈刃"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "sorcerer",
+    "name_en": "Divine Soul",
+    "name_zh": "神聖之魂"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "sorcerer",
+    "name_en": "Shadow Magic",
+    "name_zh": "暗影魔法"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "sorcerer",
+    "name_en": "Storm Sorcery",
+    "name_zh": "風暴術法"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "sorcerer",
+    "name_en": "Aberrant Mind",
+    "name_zh": "異變心靈"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "sorcerer",
+    "name_en": "Clockwork Soul",
+    "name_zh": "時械之魂"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "warlock",
+    "name_en": "The Celestial",
+    "name_zh": "天界宗主"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "warlock",
+    "name_en": "The Hexblade",
+    "name_zh": "咒劍宗主"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "warlock",
+    "name_en": "The Fathomless",
+    "name_zh": "深海宗主"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "warlock",
+    "name_en": "The Genie",
+    "name_zh": "巨靈宗主"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "wizard",
+    "name_en": "War Magic",
+    "name_zh": "戰魔法"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "wizard",
+    "name_en": "Bladesinging",
+    "name_zh": "劍歌"
+   },
+   {
+    "kind": "subclass_zh",
+    "class": "wizard",
+    "name_en": "Order of Scribes",
+    "name_zh": "抄錄會"
+   },
+   {
+    "kind": "spell_missing_from_spells_json",
+    "names": [
+     "Mind Sliver",
+     "Summon Aberration",
+     "Summon Construct"
+    ]
+   },
+   {
+    "kind": "replicate_magic_item",
+    "note": "items"
+   }
+  ]
+ },
+ "rules_note": {
+  "armor": "TCE 選用：選戰鬥風格者可改選 TCE 護甲訓練清單",
+  "ranger_options": "TCE 選用：宿敵／自然探索者可改用同樣次數的靈巧探索者",
+  "subclass_swap": "TCE 選用：更換子職業；吟遊詩人限定知識／劍刃學院"
+ },
+ "sources": [
+  "PHB",
+  "XGE",
+  "TCE"
+ ],
+ "classes": {
+  "barbarian": {
+   "name_en": "Barbarian",
+   "name_zh": "野蠻人",
+   "hit_die": 12,
+   "asi_levels": [
+    4,
+    8,
+    12,
+    16,
+    19
+   ]
+  },
+  "bard": {
+   "name_en": "Bard",
+   "name_zh": "吟遊詩人",
+   "hit_die": 8,
+   "asi_levels": [
+    4,
+    8,
+    12,
+    16,
+    19
+   ]
+  },
+  "cleric": {
+   "name_en": "Cleric",
+   "name_zh": "牧師",
+   "hit_die": 8,
+   "asi_levels": [
+    4,
+    8,
+    12,
+    16,
+    19
+   ]
+  },
+  "druid": {
+   "name_en": "Druid",
+   "name_zh": "德魯伊",
+   "hit_die": 8,
+   "asi_levels": [
+    4,
+    8,
+    12,
+    16,
+    19
+   ]
+  },
+  "fighter": {
+   "name_en": "Fighter",
+   "name_zh": "戰士",
+   "hit_die": 10,
+   "asi_levels": [
+    4,
+    6,
+    8,
+    12,
+    14,
+    16,
+    19
+   ]
+  },
+  "monk": {
+   "name_en": "Monk",
+   "name_zh": "武僧",
+   "hit_die": 8,
+   "asi_levels": [
+    4,
+    8,
+    12,
+    16,
+    19
+   ]
+  },
+  "paladin": {
+   "name_en": "Paladin",
+   "name_zh": "聖騎士",
+   "hit_die": 10,
+   "asi_levels": [
+    4,
+    8,
+    12,
+    16,
+    19
+   ]
+  },
+  "ranger": {
+   "name_en": "Ranger",
+   "name_zh": "遊俠",
+   "hit_die": 10,
+   "asi_levels": [
+    4,
+    8,
+    12,
+    16,
+    19
+   ]
+  },
+  "rogue": {
+   "name_en": "Rogue",
+   "name_zh": "盜賊",
+   "hit_die": 8,
+   "asi_levels": [
+    4,
+    8,
+    10,
+    12,
+    16,
+    19
+   ]
+  },
+  "sorcerer": {
+   "name_en": "Sorcerer",
+   "name_zh": "術士",
+   "hit_die": 6,
+   "asi_levels": [
+    4,
+    8,
+    12,
+    16,
+    19
+   ]
+  },
+  "warlock": {
+   "name_en": "Warlock",
+   "name_zh": "契術師",
+   "hit_die": 8,
+   "asi_levels": [
+    4,
+    8,
+    12,
+    16,
+    19
+   ]
+  },
+  "wizard": {
+   "name_en": "Wizard",
+   "name_zh": "法師",
+   "hit_die": 6,
+   "asi_levels": [
+    4,
+    8,
+    12,
+    16,
+    19
+   ]
+  },
+  "artificer": {
+   "name_en": "Artificer",
+   "name_zh": "奇械師",
+   "hit_die": 8,
+   "asi_levels": [
+    4,
+    8,
+    12,
+    16,
+    19
+   ]
+  }
+ },
+ "subclasses": {
+  "barbarian": {
+   "level": 3,
+   "list": [
+    {
+     "name_en": "Path of the Berserker",
+     "name_zh": "狂戰士之道",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Path of the Totem Warrior",
+     "name_zh": "圖騰武者之道",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Path of the Ancestral Guardian",
+     "name_zh": "先祖守護者之道",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Path of the Storm Herald",
+     "name_zh": "風暴使者之道",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Path of the Zealot",
+     "name_zh": "狂熱者之道",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Path of the Beast",
+     "name_zh": "野獸之道",
+     "source": "TCE"
+    },
+    {
+     "name_en": "Path of Wild Magic",
+     "name_zh": "狂野魔法之道",
+     "source": "TCE"
+    }
+   ]
+  },
+  "bard": {
+   "level": 3,
+   "list": [
+    {
+     "name_en": "College of Lore",
+     "name_zh": "知識學院",
+     "source": "PHB"
+    },
+    {
+     "name_en": "College of Valor",
+     "name_zh": "勇氣學院",
+     "source": "PHB"
+    },
+    {
+     "name_en": "College of Glamour",
+     "name_zh": "魅惑學院",
+     "source": "XGE"
+    },
+    {
+     "name_en": "College of Swords",
+     "name_zh": "劍刃學院",
+     "source": "XGE"
+    },
+    {
+     "name_en": "College of Whispers",
+     "name_zh": "低語學院",
+     "source": "XGE"
+    },
+    {
+     "name_en": "College of Creation",
+     "name_zh": "創造學院",
+     "source": "TCE"
+    },
+    {
+     "name_en": "College of Eloquence",
+     "name_zh": "雄辯學院",
+     "source": "TCE"
+    }
+   ]
+  },
+  "cleric": {
+   "level": 1,
+   "list": [
+    {
+     "name_en": "Knowledge Domain",
+     "name_zh": "知識領域",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Life Domain",
+     "name_zh": "生命領域",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Light Domain",
+     "name_zh": "光明領域",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Nature Domain",
+     "name_zh": "自然領域",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Tempest Domain",
+     "name_zh": "風暴領域",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Trickery Domain",
+     "name_zh": "詭術領域",
+     "source": "PHB"
+    },
+    {
+     "name_en": "War Domain",
+     "name_zh": "戰爭領域",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Forge Domain",
+     "name_zh": "鍛造領域",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Grave Domain",
+     "name_zh": "墳墓領域",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Order Domain",
+     "name_zh": "秩序領域",
+     "source": "TCE"
+    },
+    {
+     "name_en": "Peace Domain",
+     "name_zh": "和平領域",
+     "source": "TCE"
+    },
+    {
+     "name_en": "Twilight Domain",
+     "name_zh": "暮光領域",
+     "source": "TCE"
+    }
+   ]
+  },
+  "druid": {
+   "level": 2,
+   "list": [
+    {
+     "name_en": "Circle of the Land",
+     "name_zh": "大地結社",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Circle of the Moon",
+     "name_zh": "明月結社",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Circle of Dreams",
+     "name_zh": "夢境結社",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Circle of the Shepherd",
+     "name_zh": "牧者結社",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Circle of Spores",
+     "name_zh": "孢子結社",
+     "source": "TCE"
+    },
+    {
+     "name_en": "Circle of Stars",
+     "name_zh": "星辰結社",
+     "source": "TCE"
+    },
+    {
+     "name_en": "Circle of Wildfire",
+     "name_zh": "野火結社",
+     "source": "TCE"
+    }
+   ]
+  },
+  "fighter": {
+   "level": 3,
+   "list": [
+    {
+     "name_en": "Battle Master",
+     "name_zh": "戰鬥大師",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Champion",
+     "name_zh": "鬥士",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Eldritch Knight",
+     "name_zh": "祕法騎士",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Arcane Archer",
+     "name_zh": "奧法射手",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Cavalier",
+     "name_zh": "騎兵",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Samurai",
+     "name_zh": "武士",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Psi Warrior",
+     "name_zh": "靈能戰士",
+     "source": "TCE"
+    },
+    {
+     "name_en": "Rune Knight",
+     "name_zh": "符文騎士",
+     "source": "TCE"
+    }
+   ]
+  },
+  "monk": {
+   "level": 3,
+   "list": [
+    {
+     "name_en": "Way of Shadow",
+     "name_zh": "暗影之道",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Way of the Four Elements",
+     "name_zh": "四象之道",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Way of the Open Hand",
+     "name_zh": "開掌之道",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Way of the Drunken Master",
+     "name_zh": "醉拳之道",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Way of the Kensei",
+     "name_zh": "劍聖之道",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Way of the Sun Soul",
+     "name_zh": "旭日之道",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Way of Mercy",
+     "name_zh": "慈悲之道",
+     "source": "TCE"
+    },
+    {
+     "name_en": "Way of the Astral Self",
+     "name_zh": "星我之道",
+     "source": "TCE"
+    }
+   ]
+  },
+  "paladin": {
+   "level": 3,
+   "list": [
+    {
+     "name_en": "Oath of Devotion",
+     "name_zh": "奉獻誓言",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Oath of the Ancients",
+     "name_zh": "遠古誓言",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Oath of Vengeance",
+     "name_zh": "復仇誓言",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Oath of Conquest",
+     "name_zh": "征服誓言",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Oath of Redemption",
+     "name_zh": "救贖誓言",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Oath of Glory",
+     "name_zh": "榮耀誓言",
+     "source": "TCE"
+    },
+    {
+     "name_en": "Oath of the Watchers",
+     "name_zh": "守望誓言",
+     "source": "TCE"
+    }
+   ]
+  },
+  "ranger": {
+   "level": 3,
+   "list": [
+    {
+     "name_en": "Beast Master",
+     "name_zh": "馭獸大師",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Hunter",
+     "name_zh": "狩獵者",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Gloom Stalker",
+     "name_zh": "幽暗潛伏者",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Horizon Walker",
+     "name_zh": "地平線行者",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Monster Slayer",
+     "name_zh": "怪物殺手",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Fey Wanderer",
+     "name_zh": "妖精漫遊者",
+     "source": "TCE"
+    },
+    {
+     "name_en": "Swarmkeeper",
+     "name_zh": "蟲群守護者",
+     "source": "TCE"
+    }
+   ]
+  },
+  "rogue": {
+   "level": 3,
+   "list": [
+    {
+     "name_en": "Arcane Trickster",
+     "name_zh": "詭術師",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Assassin",
+     "name_zh": "刺客",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Thief",
+     "name_zh": "神偷",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Inquisitive",
+     "name_zh": "審問者",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Mastermind",
+     "name_zh": "主謀",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Scout",
+     "name_zh": "斥候",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Swashbuckler",
+     "name_zh": "劍客",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Phantom",
+     "name_zh": "幽影",
+     "source": "TCE"
+    },
+    {
+     "name_en": "Soulknife",
+     "name_zh": "心靈刃",
+     "source": "TCE"
+    }
+   ]
+  },
+  "sorcerer": {
+   "level": 1,
+   "list": [
+    {
+     "name_en": "Draconic Bloodline",
+     "name_zh": "龍族血脈",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Wild Magic",
+     "name_zh": "狂野魔法",
+     "source": "PHB"
+    },
+    {
+     "name_en": "Divine Soul",
+     "name_zh": "神聖之魂",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Shadow Magic",
+     "name_zh": "暗影魔法",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Storm Sorcery",
+     "name_zh": "風暴術法",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Aberrant Mind",
+     "name_zh": "異變心靈",
+     "source": "TCE"
+    },
+    {
+     "name_en": "Clockwork Soul",
+     "name_zh": "時械之魂",
+     "source": "TCE"
+    }
+   ]
+  },
+  "warlock": {
+   "level": 1,
+   "list": [
+    {
+     "name_en": "The Archfey",
+     "name_zh": "妖精領主",
+     "source": "PHB"
+    },
+    {
+     "name_en": "The Fiend",
+     "name_zh": "魔鬼",
+     "source": "PHB"
+    },
+    {
+     "name_en": "The Great Old One",
+     "name_zh": "遠古巨物",
+     "source": "PHB"
+    },
+    {
+     "name_en": "The Celestial",
+     "name_zh": "天界宗主",
+     "source": "XGE"
+    },
+    {
+     "name_en": "The Hexblade",
+     "name_zh": "咒劍宗主",
+     "source": "XGE"
+    },
+    {
+     "name_en": "The Fathomless",
+     "name_zh": "深海宗主",
+     "source": "TCE"
+    },
+    {
+     "name_en": "The Genie",
+     "name_zh": "巨靈宗主",
+     "source": "TCE"
+    }
+   ]
+  },
+  "wizard": {
+   "level": 2,
+   "list": [
+    {
+     "name_en": "School of Abjuration",
+     "name_zh": "防護學派",
+     "source": "PHB"
+    },
+    {
+     "name_en": "School of Conjuration",
+     "name_zh": "咒法學派",
+     "source": "PHB"
+    },
+    {
+     "name_en": "School of Divination",
+     "name_zh": "預言學派",
+     "source": "PHB"
+    },
+    {
+     "name_en": "School of Enchantment",
+     "name_zh": "惑控學派",
+     "source": "PHB"
+    },
+    {
+     "name_en": "School of Evocation",
+     "name_zh": "塑能學派",
+     "source": "PHB"
+    },
+    {
+     "name_en": "School of Illusion",
+     "name_zh": "幻術學派",
+     "source": "PHB"
+    },
+    {
+     "name_en": "School of Necromancy",
+     "name_zh": "死靈學派",
+     "source": "PHB"
+    },
+    {
+     "name_en": "School of Transmutation",
+     "name_zh": "變化學派",
+     "source": "PHB"
+    },
+    {
+     "name_en": "War Magic",
+     "name_zh": "戰魔法",
+     "source": "XGE"
+    },
+    {
+     "name_en": "Bladesinging",
+     "name_zh": "劍歌",
+     "source": "TCE"
+    },
+    {
+     "name_en": "Order of Scribes",
+     "name_zh": "抄錄會",
+     "source": "TCE"
+    }
+   ]
+  },
+  "artificer": {
+   "level": 3,
+   "list": [
+    {
+     "name_en": "Alchemist",
+     "name_zh": "鍊金術師",
+     "source": "TCE"
+    },
+    {
+     "name_en": "Armorer",
+     "name_zh": "護甲師",
+     "source": "TCE"
+    },
+    {
+     "name_en": "Artillerist",
+     "name_zh": "炮術師",
+     "source": "TCE"
+    },
+    {
+     "name_en": "Battle Smith",
+     "name_zh": "戰鬥鐵匠",
+     "source": "TCE"
+    }
+   ]
+  }
+ },
+ "choices": {
+  "barbarian": {
+   "totem": {
+    "kind": "totem_animal",
+    "label_zh": "圖騰精魂動物",
+    "subclass": "Path of the Totem Warrior",
+    "src": "PHB",
+    "advancement": {
+     "3": 1,
+     "6": 1,
+     "14": 1
+    },
+    "options": [
+     {
+      "name_en": "Bear",
+      "name_zh": "熊",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Eagle",
+      "name_zh": "鷹",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Elk",
+      "name_zh": "麋鹿",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Tiger",
+      "name_zh": "虎",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Wolf",
+      "name_zh": "狼",
+      "source": "PHB"
+     }
+    ]
+   }
+  },
+  "bard": {
+   "expertise": {
+    "kind": "expertise",
+    "label_zh": "專精（技能）",
+    "advancement": {
+     "3": 2,
+     "10": 2
+    }
+   },
+   "magical_secrets": {
+    "kind": "magical_secrets",
+    "label_zh": "魔法奧秘",
+    "count_mode": "per_level",
+    "advancement": {
+     "10": 2,
+     "14": 2,
+     "18": 2
+    },
+    "lore_advancement": {
+     "6": 2
+    }
+   },
+   "fighting_style": {
+    "kind": "fighting_style",
+    "label_zh": "戰鬥風格",
+    "subclass": "College of Swords",
+    "src": "XGE",
+    "advancement": {
+     "3": 1
+    },
+    "options": [
+     {
+      "name_en": "Dueling",
+      "name_zh": "決鬥",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Two-Weapon Fighting",
+      "name_zh": "雙武器戰鬥",
+      "source": "PHB"
+     }
+    ]
+   }
+  },
+  "cleric": {
+   "knowledge_skills": {
+    "kind": "extra_skills",
+    "label_zh": "額外技能熟練",
+    "subclass": "Knowledge Domain",
+    "src": "PHB",
+    "advancement": {
+     "1": 2
+    },
+    "pool": "any_skills"
+   }
+  },
+  "druid": {
+   "land_terrain": {
+    "kind": "land_terrain",
+    "label_zh": "大地結社地形",
+    "subclass": "Circle of the Land",
+    "src": "PHB",
+    "advancement": {
+     "3": 1
+    },
+    "options": [
+     {
+      "name_en": "Arctic",
+      "name_zh": "極地",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Coast",
+      "name_zh": "海岸",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Desert",
+      "name_zh": "沙漠",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Forest",
+      "name_zh": "森林",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Grassland",
+      "name_zh": "草原",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Mountain",
+      "name_zh": "山地",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Swamp",
+      "name_zh": "沼澤",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Underdark",
+      "name_zh": "地底",
+      "source": "PHB"
+     }
+    ]
+   }
+  },
+  "fighter": {
+   "fighting_style": {
+    "kind": "fighting_style",
+    "label_zh": "戰鬥風格",
+    "advancement": {
+     "1": 1
+    },
+    "subclass_champion": {
+     "10": 1
+    },
+    "options": [
+     {
+      "name_en": "Archery",
+      "name_zh": "射擊",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Defense",
+      "name_zh": "防禦",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Dueling",
+      "name_zh": "決鬥",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Great Weapon Fighting",
+      "name_zh": "巨武器戰鬥",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Protection",
+      "name_zh": "保護",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Two-Weapon Fighting",
+      "name_zh": "雙武器戰鬥",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Blind Fighting",
+      "name_zh": "盲鬥",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Interception",
+      "name_zh": "截擊",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Superior Technique",
+      "name_zh": "卓越戰技",
+      "source": "TCE",
+      "prereq": {
+       "class_level": {
+        "fighter": 3
+       }
+      }
+     },
+     {
+      "name_en": "Thrown Weapon Fighting",
+      "name_zh": "投擲武器戰鬥",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Unarmed Fighting",
+      "name_zh": "徒手戰鬥",
+      "source": "TCE"
+     }
+    ]
+   },
+   "battle_master_maneuvers": {
+    "kind": "maneuvers",
+    "label_zh": "戰技",
+    "subclass": "Battle Master",
+    "src": "PHB",
+    "advancement": {
+     "3": 3,
+     "7": 2,
+     "10": 2,
+     "15": 2
+    },
+    "options": [
+     {
+      "name_en": "Ambush",
+      "name_zh": "伏擊",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Bait and Switch",
+      "name_zh": "誘敵換位",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Brace",
+      "name_zh": "戒備",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Commander's Strike",
+      "name_zh": "指揮突擊",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Commanding Presence",
+      "name_zh": "指揮氣勢",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Disarming Attack",
+      "name_zh": "繳械攻擊",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Distracting Strike",
+      "name_zh": "擾亂攻擊",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Evasive Footwork",
+      "name_zh": "閃避步法",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Feinting Attack",
+      "name_zh": "佯攻",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Goading Attack",
+      "name_zh": "激怒攻擊",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Grappling Strike",
+      "name_zh": "擒抱突擊",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Lunging Attack",
+      "name_zh": "突刺攻擊",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Maneuvering Attack",
+      "name_zh": "調動攻擊",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Menacing Attack",
+      "name_zh": "威嚇攻擊",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Parry",
+      "name_zh": "招架",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Precision Attack",
+      "name_zh": "精準攻擊",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Pushing Attack",
+      "name_zh": "推擊",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Quick Toss",
+      "name_zh": "快速投擲",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Rally",
+      "name_zh": "重整旗鼓",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Riposte",
+      "name_zh": "回擊",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Sweeping Attack",
+      "name_zh": "橫掃攻擊",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Tactical Assessment",
+      "name_zh": "戰術評估",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Trip Attack",
+      "name_zh": "絆倒攻擊",
+      "source": "PHB"
+     }
+    ]
+   },
+   "arcane_archer_shots": {
+    "kind": "arcane_shots",
+    "label_zh": "奧術射擊",
+    "subclass": "Arcane Archer",
+    "src": "XGE",
+    "advancement": {
+     "3": 2,
+     "7": 1,
+     "10": 1,
+     "15": 1,
+     "18": 1
+    },
+    "options": [
+     {
+      "name_en": "Banishing Arrow",
+      "name_zh": "放逐箭",
+      "source": "XGE"
+     },
+     {
+      "name_en": "Beguiling Arrow",
+      "name_zh": "迷惑箭",
+      "source": "XGE"
+     },
+     {
+      "name_en": "Bursting Arrow",
+      "name_zh": "爆裂箭",
+      "source": "XGE"
+     },
+     {
+      "name_en": "Enfeebling Arrow",
+      "name_zh": "衰弱箭",
+      "source": "XGE"
+     },
+     {
+      "name_en": "Grasping Arrow",
+      "name_zh": "糾纏箭",
+      "source": "XGE"
+     },
+     {
+      "name_en": "Piercing Arrow",
+      "name_zh": "穿刺箭",
+      "source": "XGE"
+     },
+     {
+      "name_en": "Seeking Arrow",
+      "name_zh": "追蹤箭",
+      "source": "XGE"
+     },
+     {
+      "name_en": "Shadow Arrow",
+      "name_zh": "暗影箭",
+      "source": "XGE"
+     }
+    ]
+   },
+   "eldritch_knight_school_picks": {
+    "kind": "school_picks",
+    "label_zh": "非限定學派法術數",
+    "subclass": "Eldritch Knight",
+    "src": "PHB",
+    "count_mode": "per_level",
+    "advancement": {
+     "3": 1,
+     "8": 1,
+     "14": 1,
+     "20": 1
+    }
+   }
+  },
+  "monk": {
+   "kensei_weapons": {
+    "kind": "kensei_weapons",
+    "label_zh": "劍聖武器選擇",
+    "subclass": "Way of the Kensei",
+    "src": "XGE",
+    "advancement": {
+     "3": 2,
+     "6": 1,
+     "11": 1,
+     "17": 1
+    }
+   },
+   "four_elements_disciplines": {
+    "kind": "elemental_disciplines",
+    "label_zh": "元素修行",
+    "subclass": "Way of the Four Elements",
+    "src": "PHB",
+    "slot_costs": {
+     "min_spent": 2,
+     "step": 1
+    },
+    "options": [
+     {
+      "name_en": "Breath of Winter",
+      "name_zh": "Breath of Winter",
+      "source": "PHB",
+      "prereq": {
+       "level": 17
+      }
+     },
+     {
+      "name_en": "Clench of the North Wind",
+      "name_zh": "北風緊握",
+      "source": "PHB",
+      "prereq": {
+       "level": 6
+      }
+     },
+     {
+      "name_en": "Elemental Attunement",
+      "name_zh": "元素調和",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Eternal Mountain Defense",
+      "name_zh": "永恆山嶽防護",
+      "source": "PHB",
+      "prereq": {
+       "level": 17
+      }
+     },
+     {
+      "name_en": "Fangs of the Fire Snake",
+      "name_zh": "火蛇之牙",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Fist of Four Thunders",
+      "name_zh": "四雷拳",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Fist of Unbroken Air",
+      "name_zh": "裂空拳",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Flames of the Phoenix",
+      "name_zh": "鳳凰烈焰",
+      "source": "PHB",
+      "prereq": {
+       "level": 11
+      }
+     },
+     {
+      "name_en": "Gong of the Summit",
+      "name_zh": "山巔鐘鳴",
+      "source": "PHB",
+      "prereq": {
+       "level": 6
+      }
+     },
+     {
+      "name_en": "Mist Stance",
+      "name_zh": "霧形",
+      "source": "PHB",
+      "prereq": {
+       "level": 11
+      }
+     },
+     {
+      "name_en": "Ride the Wind",
+      "name_zh": "御風",
+      "source": "PHB",
+      "prereq": {
+       "level": 11
+      }
+     },
+     {
+      "name_en": "River of Hungry Flame",
+      "name_zh": "饑焰之河",
+      "source": "PHB",
+      "prereq": {
+       "level": 17
+      }
+     },
+     {
+      "name_en": "Rush of the Gale Spirits",
+      "name_zh": "狂風奔湧",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Shape the Flowing River",
+      "name_zh": "塑流成河",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Sweeping Cinder Strike",
+      "name_zh": "掃灰擊",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Water Whip",
+      "name_zh": "水鞭",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Wave of Rolling Earth",
+      "name_zh": "滾石之浪",
+      "source": "PHB",
+      "prereq": {
+       "level": 17
+      }
+     }
+    ]
+   }
+  },
+  "paladin": {
+   "fighting_style": {
+    "kind": "fighting_style",
+    "label_zh": "戰鬥風格",
+    "advancement": {
+     "2": 1
+    },
+    "options": [
+     {
+      "name_en": "Defense",
+      "name_zh": "防禦",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Dueling",
+      "name_zh": "決鬥",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Great Weapon Fighting",
+      "name_zh": "巨武器戰鬥",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Protection",
+      "name_zh": "保護",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Blind Fighting",
+      "name_zh": "Blind Fighting",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Blessed Warrior",
+      "name_zh": "祝福戰士",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Interception",
+      "name_zh": "Interception",
+      "source": "TCE"
+     }
+    ]
+   }
+  },
+  "ranger": {
+   "favored_enemy": {
+    "kind": "favored_enemy",
+    "label_zh": "宿敵",
+    "advancement": {
+     "1": 1,
+     "6": 1,
+     "14": 1
+    }
+   },
+   "natural_explorer": {
+    "kind": "natural_explorer",
+    "label_zh": "自然探索者",
+    "advancement": {
+     "1": 1,
+     "6": 1,
+     "10": 1
+    }
+   },
+   "deft_explorer": {
+    "kind": "deft_explorer",
+    "label_zh": "靈巧探索者",
+    "mode": "tce",
+    "advancement": {
+     "1": 1,
+     "6": 1,
+     "14": 1
+    }
+   },
+   "ranger_favored_enemy_tce": {
+    "kind": "favored_enemy",
+    "label_zh": "宿敵（TCE 代理）",
+    "mode": "tce",
+    "advancement": {
+     "1": 1
+    }
+   },
+   "ranger_natural_explorer_tce": {
+    "kind": "natural_explorer",
+    "label_zh": "自然探索者（TCE 代理）",
+    "mode": "tce",
+    "advancement": {
+     "1": 1
+    }
+   },
+   "fighting_style": {
+    "kind": "fighting_style",
+    "label_zh": "戰鬥風格",
+    "advancement": {
+     "2": 1
+    },
+    "options": [
+     {
+      "name_en": "Archery",
+      "name_zh": "射擊",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Defense",
+      "name_zh": "防禦",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Dueling",
+      "name_zh": "決鬥",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Two-Weapon Fighting",
+      "name_zh": "雙武器戰鬥",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Blind Fighting",
+      "name_zh": "Blind Fighting",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Druidic Warrior",
+      "name_zh": "德魯伊戰士",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Thrown Weapon Fighting",
+      "name_zh": "Thrown Weapon Fighting",
+      "source": "TCE"
+     }
+    ]
+   },
+   "hunter_prey": {
+    "kind": "hunter_prey",
+    "label_zh": "獵物",
+    "subclass": "Hunter",
+    "src": "PHB",
+    "advancement": {
+     "3": 1
+    },
+    "options": [
+     {
+      "name_en": "Colossus Slayer",
+      "name_zh": "巨像剋星",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Giant Killer",
+      "name_zh": "巨怪殺手",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Horde Breaker",
+      "name_zh": "破群者",
+      "source": "PHB"
+     }
+    ]
+   },
+   "hunter_defense": {
+    "kind": "hunter_defense",
+    "label_zh": "防禦戰術",
+    "subclass": "Hunter",
+    "src": "PHB",
+    "advancement": {
+     "7": 1
+    },
+    "options": [
+     {
+      "name_en": "Escape the Horde",
+      "name_zh": "脫離群敵",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Multiattack Defense",
+      "name_zh": "多重攻擊防禦",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Steel Will",
+      "name_zh": "鋼鐵意志",
+      "source": "PHB"
+     }
+    ]
+   },
+   "hunter_attack": {
+    "kind": "hunter_attack",
+    "label_zh": "多重攻擊",
+    "subclass": "Hunter",
+    "src": "PHB",
+    "advancement": {
+     "11": 1
+    },
+    "options": [
+     {
+      "name_en": "Volley",
+      "name_zh": "箭雨",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Whirlwind Attack",
+      "name_zh": "旋風攻擊",
+      "source": "PHB"
+     }
+    ]
+   },
+   "hunter_superior_defense": {
+    "kind": "hunter_defense",
+    "label_zh": "強化防禦",
+    "subclass": "Hunter",
+    "src": "PHB",
+    "advancement": {
+     "15": 1
+    },
+    "options": [
+     {
+      "name_en": "Evasion",
+      "name_zh": "閃避",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Stand Against the Tide",
+      "name_zh": "力抗潮流",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Uncanny Dodge",
+      "name_zh": "靈巧閃避",
+      "source": "PHB"
+     }
+    ]
+   }
+  },
+  "rogue": {
+   "expertise": {
+    "kind": "expertise",
+    "label_zh": "專精（技能）",
+    "advancement": {
+     "1": 2,
+     "6": 2
+    }
+   }
+  },
+  "sorcerer": {
+   "draconic_ancestor": {
+    "kind": "dragon_ancestor",
+    "label_zh": "龍族先祖",
+    "subclass": "Draconic Bloodline",
+    "src": "PHB",
+    "advancement": {
+     "1": 1
+    },
+    "options": [
+     {
+      "name_en": "Black",
+      "name_zh": "Black",
+      "source": "PHB",
+      "damage": "acid"
+     },
+     {
+      "name_en": "Blue",
+      "name_zh": "Blue",
+      "source": "PHB",
+      "damage": "lightning"
+     },
+     {
+      "name_en": "Brass",
+      "name_zh": "Brass",
+      "source": "PHB",
+      "damage": "fire"
+     },
+     {
+      "name_en": "Bronze",
+      "name_zh": "Bronze",
+      "source": "PHB",
+      "damage": "lightning"
+     },
+     {
+      "name_en": "Copper",
+      "name_zh": "Copper",
+      "source": "PHB",
+      "damage": "acid"
+     },
+     {
+      "name_en": "Gold",
+      "name_zh": "Gold",
+      "source": "PHB",
+      "damage": "fire"
+     },
+     {
+      "name_en": "Green",
+      "name_zh": "Green",
+      "source": "PHB",
+      "damage": "poison"
+     },
+     {
+      "name_en": "Red",
+      "name_zh": "Red",
+      "source": "PHB",
+      "damage": "fire"
+     },
+     {
+      "name_en": "Silver",
+      "name_zh": "Silver",
+      "source": "PHB",
+      "damage": "cold"
+     },
+     {
+      "name_en": "White",
+      "name_zh": "White",
+      "source": "PHB",
+      "damage": "cold"
+     }
+    ]
+   },
+   "metamagic": {
+    "kind": "metamagic",
+    "label_zh": "超魔",
+    "advancement": {
+     "3": 2,
+     "10": 1,
+     "17": 1
+    },
+    "options": [
+     {
+      "name_en": "Careful Spell",
+      "name_zh": "謹慎法術",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Distant Spell",
+      "name_zh": "遠程法術",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Empowered Spell",
+      "name_zh": "強化法術",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Extended Spell",
+      "name_zh": "延時法術",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Heightened Spell",
+      "name_zh": "提升法術",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Quickened Spell",
+      "name_zh": "加速法術",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Seeking Spell",
+      "name_zh": "追蹤法術",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Subtle Spell",
+      "name_zh": "微妙法術",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Transmuted Spell",
+      "name_zh": "轉化法術",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Twinned Spell",
+      "name_zh": "雙生法術",
+      "source": "PHB"
+     }
+    ]
+   }
+  },
+  "warlock": {
+   "pact_boon": {
+    "kind": "pact_boon",
+    "label_zh": "契約恩賜",
+    "advancement": {
+     "3": 1
+    },
+    "options": [
+     {
+      "name_en": "Pact of the Chain",
+      "name_zh": "鎖鏈契約",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Pact of the Blade",
+      "name_zh": "刃之契約",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Pact of the Tome",
+      "name_zh": "法典契約",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Pact of the Talisman",
+      "name_zh": "護符契約",
+      "source": "TCE"
+     }
+    ]
+   },
+   "eldritch_invocations": {
+    "kind": "eldritch_invocation",
+    "label_zh": "魔能祈喚",
+    "advancement": {
+     "2": 2,
+     "5": 1,
+     "7": 1,
+     "9": 1,
+     "12": 1,
+     "15": 1,
+     "18": 1
+    },
+    "options": [
+     {
+      "name_en": "Agonizing Blast",
+      "name_zh": "痛苦衝擊",
+      "source": "PHB",
+      "prereq": {
+       "cantrip": "Eldritch Blast"
+      }
+     },
+     {
+      "name_en": "Armor of Shadows",
+      "name_zh": "暗影護甲",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Ascendant Step",
+      "name_zh": "登峰步",
+      "source": "PHB",
+      "prereq": {
+       "level": 9
+      }
+     },
+     {
+      "name_en": "Aspect of the Moon",
+      "name_zh": "月之形貌",
+      "source": "XGE",
+      "prereq": {
+       "pact_boon": "Pact of the Tome"
+      }
+     },
+     {
+      "name_en": "Beast Speech",
+      "name_zh": "野獸之言",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Beguiling Influence",
+      "name_zh": "魅惑影響",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Bewitching Whispers",
+      "name_zh": "惑人低語",
+      "source": "PHB",
+      "prereq": {
+       "level": 7
+      }
+     },
+     {
+      "name_en": "Book of Ancient Secrets",
+      "name_zh": "遠古奧秘卷冊",
+      "source": "PHB",
+      "prereq": {
+       "pact_boon": "Pact of the Tome"
+      }
+     },
+     {
+      "name_en": "Chains of Carceri",
+      "name_zh": "卡瑟利之縛",
+      "source": "PHB",
+      "prereq": {
+       "level": 15,
+       "pact_boon": "Pact of the Chain"
+      }
+     },
+     {
+      "name_en": "Cloak of Flies",
+      "name_zh": "蒼蠅斗篷",
+      "source": "XGE",
+      "prereq": {
+       "level": 5
+      }
+     },
+     {
+      "name_en": "Devil's Sight",
+      "name_zh": "魔鬼視覺",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Dreadful Word",
+      "name_zh": "恐懼之語",
+      "source": "PHB",
+      "prereq": {
+       "level": 7
+      }
+     },
+     {
+      "name_en": "Eldritch Sight",
+      "name_zh": "魔能視覺",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Eldritch Smite",
+      "name_zh": "魔能重擊",
+      "source": "XGE",
+      "prereq": {
+       "level": 5,
+       "pact_boon": "Pact of the Blade"
+      }
+     },
+     {
+      "name_en": "Eldritch Spear",
+      "name_zh": "魔能長矛",
+      "source": "PHB",
+      "prereq": {
+       "cantrip": "Eldritch Blast"
+      }
+     },
+     {
+      "name_en": "Eyes of the Rune Keeper",
+      "name_zh": "符文守護者之眼",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Fiendish Vigor",
+      "name_zh": "邪魔活力",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Gaze of Two Minds",
+      "name_zh": "雙心凝視",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Ghostly Gaze",
+      "name_zh": "鬼魅凝視",
+      "source": "XGE",
+      "prereq": {
+       "level": 7
+      }
+     },
+     {
+      "name_en": "Gift of the Depths",
+      "name_zh": "深海恩賜",
+      "source": "XGE",
+      "prereq": {
+       "level": 5
+      }
+     },
+     {
+      "name_en": "Gift of the Ever-Living Ones",
+      "name_zh": "永生者之賜",
+      "source": "XGE",
+      "prereq": {
+       "pact_boon": "Pact of the Chain"
+      }
+     },
+     {
+      "name_en": "Grasp of Hadar",
+      "name_zh": "哈達之握",
+      "source": "XGE",
+      "prereq": {
+       "cantrip": "Eldritch Blast"
+      }
+     },
+     {
+      "name_en": "Improved Pact Weapon",
+      "name_zh": "改良契約武器",
+      "source": "XGE",
+      "prereq": {
+       "pact_boon": "Pact of the Blade"
+      }
+     },
+     {
+      "name_en": "Lance of Lethargy",
+      "name_zh": "遲緩長矛",
+      "source": "XGE",
+      "prereq": {
+       "cantrip": "Eldritch Blast"
+      }
+     },
+     {
+      "name_en": "Lifedrinker",
+      "name_zh": "生命汲取",
+      "source": "PHB",
+      "prereq": {
+       "level": 12,
+       "pact_boon": "Pact of the Blade"
+      }
+     },
+     {
+      "name_en": "Maddening Hex",
+      "name_zh": "瘋癲咒",
+      "source": "XGE",
+      "prereq": {
+       "level": 5,
+       "cantrip": "Hex"
+      }
+     },
+     {
+      "name_en": "Mask of Many Faces",
+      "name_zh": "千面面具",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Master of Myriad Forms",
+      "name_zh": "萬形大師",
+      "source": "PHB",
+      "prereq": {
+       "level": 15
+      }
+     },
+     {
+      "name_en": "Minions of Chaos",
+      "name_zh": "混沌僕從",
+      "source": "PHB",
+      "prereq": {
+       "level": 9
+      }
+     },
+     {
+      "name_en": "Mire the Mind",
+      "name_zh": "心之泥沼",
+      "source": "PHB",
+      "prereq": {
+       "level": 5
+      }
+     },
+     {
+      "name_en": "Misty Visions",
+      "name_zh": "朦朧幻象",
+      "source": "PHB"
+     },
+     {
+      "name_en": "One with Shadows",
+      "name_zh": "與影合一",
+      "source": "PHB",
+      "prereq": {
+       "level": 5
+      }
+     },
+     {
+      "name_en": "Otherworldly Leap",
+      "name_zh": "異界躍",
+      "source": "PHB",
+      "prereq": {
+       "level": 9
+      }
+     },
+     {
+      "name_en": "Relentless Hex",
+      "name_zh": "無情咒",
+      "source": "XGE",
+      "prereq": {
+       "level": 7,
+       "cantrip": "Hex"
+      }
+     },
+     {
+      "name_en": "Repelling Blast",
+      "name_zh": "斥退衝擊",
+      "source": "PHB",
+      "prereq": {
+       "cantrip": "Eldritch Blast"
+      }
+     },
+     {
+      "name_en": "Sculptor of Flesh",
+      "name_zh": "塑肉師",
+      "source": "PHB",
+      "prereq": {
+       "level": 7
+      }
+     },
+     {
+      "name_en": "Shroud of Shadow",
+      "name_zh": "暗影帷幔",
+      "source": "XGE",
+      "prereq": {
+       "level": 15
+      }
+     },
+     {
+      "name_en": "Sign of Ill Omen",
+      "name_zh": "凶兆之印",
+      "source": "PHB",
+      "prereq": {
+       "level": 5
+      }
+     },
+     {
+      "name_en": "Thief of Five Fates",
+      "name_zh": "五命之賊",
+      "source": "PHB"
+     },
+     {
+      "name_en": "Thirsting Blade",
+      "name_zh": "渴望之刃",
+      "source": "PHB",
+      "prereq": {
+       "level": 5,
+       "pact_boon": "Pact of the Blade"
+      }
+     },
+     {
+      "name_en": "Tomb of Levistus",
+      "name_zh": "列維斯圖斯之墓",
+      "source": "XGE",
+      "prereq": {
+       "level": 5
+      }
+     },
+     {
+      "name_en": "Trickster's Escape",
+      "name_zh": "騙術師之逃",
+      "source": "XGE",
+      "prereq": {
+       "level": 7
+      }
+     },
+     {
+      "name_en": "Visions of Distant Realms",
+      "name_zh": "遠界幻視",
+      "source": "PHB",
+      "prereq": {
+       "level": 15
+      }
+     },
+     {
+      "name_en": "Voice of the Chain Master",
+      "name_zh": "鎖鏈主之聲",
+      "source": "PHB",
+      "prereq": {
+       "pact_boon": "Pact of the Chain"
+      }
+     },
+     {
+      "name_en": "Whispers of the Grave",
+      "name_zh": "墳墓低語",
+      "source": "PHB",
+      "prereq": {
+       "level": 9
+      }
+     },
+     {
+      "name_en": "Witch Sight",
+      "name_zh": "女巫視覺",
+      "source": "PHB",
+      "prereq": {
+       "level": 15
+      }
+     },
+     {
+      "name_en": "Bond of the Talisman",
+      "name_zh": "護符連結",
+      "source": "TCE",
+      "prereq": {
+       "level": 12,
+       "pact_boon": "Pact of the Talisman"
+      }
+     },
+     {
+      "name_en": "Eldritch Mind",
+      "name_zh": "魔能心智",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Far Scribe",
+      "name_zh": "遠距抄寫",
+      "source": "TCE",
+      "prereq": {
+       "level": 5,
+       "pact_boon": "Pact of the Tome"
+      }
+     },
+     {
+      "name_en": "Gift of the Protectors",
+      "name_zh": "守護者恩賜",
+      "source": "TCE",
+      "prereq": {
+       "level": 9,
+       "pact_boon": "Pact of the Tome"
+      }
+     },
+     {
+      "name_en": "Investment of the Chain Master",
+      "name_zh": "鎖鏈主灌注",
+      "source": "TCE",
+      "prereq": {
+       "pact_boon": "Pact of the Chain"
+      }
+     },
+     {
+      "name_en": "Protection of the Talisman",
+      "name_zh": "護符庇護",
+      "source": "TCE",
+      "prereq": {
+       "level": 7,
+       "pact_boon": "Pact of the Talisman"
+      }
+     },
+     {
+      "name_en": "Rebuke of the Talisman",
+      "name_zh": "護符斥責",
+      "source": "TCE",
+      "prereq": {
+       "pact_boon": "Pact of the Talisman"
+      }
+     },
+     {
+      "name_en": "Undying Servitude",
+      "name_zh": "不朽奴役",
+      "source": "TCE",
+      "prereq": {
+       "level": 5
+      }
+     }
+    ]
+   }
+  },
+  "wizard": {
+   "spellbook_extra": {
+    "kind": "spellbook_copies",
+    "label_zh": "法術書抄錄",
+    "count_mode": "per_level",
+    "rule": "level1_six_then_two_per_level"
+   }
+  },
+  "artificer": {
+   "infusions": {
+    "kind": "infusion",
+    "label_zh": "灌注物品",
+    "advancement": {
+     "2": 4,
+     "6": 2,
+     "10": 2,
+     "14": 2,
+     "18": 2
+    },
+    "options": [
+     {
+      "name_en": "Armor of Magical Strength",
+      "name_zh": "魔法力量護甲",
+      "source": "TCE",
+      "prereq": {
+       "level": 10
+      }
+     },
+     {
+      "name_en": "Boots of the Winding Path",
+      "name_zh": "蜿蜒之路靴",
+      "source": "TCE",
+      "prereq": {
+       "level": 6
+      }
+     },
+     {
+      "name_en": "Enhanced Arcane Focus",
+      "name_zh": "強化奧術聚焦",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Enhanced Defense",
+      "name_zh": "強化防禦",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Enhanced Weapon",
+      "name_zh": "強化武器",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Helm of Awareness",
+      "name_zh": "警覺頭盔",
+      "source": "TCE",
+      "prereq": {
+       "level": 10
+      }
+     },
+     {
+      "name_en": "Homunculus Servant",
+      "name_zh": "人工僕從",
+      "source": "TCE",
+      "prereq": {
+       "level": 6
+      }
+     },
+     {
+      "name_en": "Mind Sharpener",
+      "name_zh": "心智銳化器",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Radiant Weapon",
+      "name_zh": "光耀武器",
+      "source": "TCE",
+      "prereq": {
+       "level": 10
+      }
+     },
+     {
+      "name_en": "Repeating Shot",
+      "name_zh": "連發射擊",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Replicate Magic Item",
+      "name_zh": "複製魔法物品",
+      "source": "TCE",
+      "sublist": {
+       "label_zh": "可複製物品",
+       "levels": {
+        "2": [
+         "Boots of Elvenkind",
+         "Cloak of Elvenkind",
+         "Cloak of the Manta Ray",
+         "Goggles of Night"
+        ],
+        "6": [
+         "Eyes of Charming",
+         "Lantern of Revealing",
+         "Pipes of Haunting",
+         "Sending Stones"
+        ],
+        "10": [],
+        "14": []
+       }
+      }
+     },
+     {
+      "name_en": "Repulsion Shield",
+      "name_zh": "排斥盾",
+      "source": "TCE",
+      "prereq": {
+       "level": 6
+      }
+     },
+     {
+      "name_en": "Resistant Armor",
+      "name_zh": "抗性護甲",
+      "source": "TCE",
+      "prereq": {
+       "level": 14
+      }
+     },
+     {
+      "name_en": "Returning Weapon",
+      "name_zh": "返回武器",
+      "source": "TCE"
+     },
+     {
+      "name_en": "Spell-Refueling Ring",
+      "name_zh": "法術補充戒指",
+      "source": "TCE",
+      "prereq": {
+       "level": 6
+      }
+     },
+     {
+      "name_en": "Arcane Propulsion Armor",
+      "name_zh": "Arcane Propulsion Armor",
+      "source": "TCE",
+      "prereq": {
+       "level": 14
+      }
+     }
+    ]
+   }
+  }
+ },
+ "spell_index": {
+  "barbarian": {
+   "include": {
+    "cantrips": [],
+    "spells": {
+     "1": [],
+     "2": [],
+     "3": [],
+     "4": [],
+     "5": [],
+     "6": [],
+     "7": [],
+     "8": [],
+     "9": []
+    }
+   },
+   "exclude": []
+  },
+  "bard": {
+   "include": {
+    "cantrips": [
+     "Blade Ward",
+     "Dancing Lights",
+     "Friends",
+     "Light",
+     "Mage Hand",
+     "Mending",
+     "Message",
+     "Minor Illusion",
+     "Prestidigitation",
+     "Thunderclap",
+     "True Strike",
+     "Vicious Mockery"
+    ],
+    "spells": {
+     "1": [
+      "Animal Friendship",
+      "Bane",
+      "Charm Person",
+      "Color Spray",
+      "Command",
+      "Comprehend Languages",
+      "Cure Wounds",
+      "Detect Magic",
+      "Disguise Self",
+      "Dissonant Whispers",
+      "Earth Tremor",
+      "Faerie Fire",
+      "Feather Fall",
+      "Healing Word",
+      "Heroism",
+      "Identify",
+      "Illusory Script",
+      "Longstrider",
+      "Silent Image",
+      "Sleep",
+      "Speak with Animals",
+      "Tasha's Hideous Laughter",
+      "Thunderwave",
+      "Unseen Servant"
+     ],
+     "2": [
+      "Aid",
+      "Animal Messenger",
+      "Blindness/Deafness",
+      "Calm Emotions",
+      "Cloud of Daggers",
+      "Crown of Madness",
+      "Detect Thoughts",
+      "Enhance Ability",
+      "Enlarge/Reduce",
+      "Enthrall",
+      "Heat Metal",
+      "Hold Person",
+      "Invisibility",
+      "Knock",
+      "Lesser Restoration",
+      "Locate Animals or Plants",
+      "Locate Object",
+      "Magic Mouth",
+      "Mirror Image",
+      "Phantasmal Force",
+      "Pyrotechnics",
+      "See Invisibility",
+      "Shatter",
+      "Silence",
+      "Skywrite",
+      "Suggestion",
+      "Warding Wind",
+      "Zone of Truth"
+     ],
+     "3": [
+      "Bestow Curse",
+      "Catnap",
+      "Clairvoyance",
+      "Dispel Magic",
+      "Enemies Abound",
+      "Fear",
+      "Feign Death",
+      "Glyph of Warding",
+      "Hypnotic Pattern",
+      "Leomund's Tiny Hut",
+      "Major Image",
+      "Mass Healing Word",
+      "Nondetection",
+      "Plant Growth",
+      "Sending",
+      "Slow",
+      "Speak with Dead",
+      "Speak with Plants",
+      "Stinking Cloud",
+      "Tongues"
+     ],
+     "4": [
+      "Charm Monster",
+      "Compulsion",
+      "Confusion",
+      "Dimension Door",
+      "Freedom of Movement",
+      "Greater Invisibility",
+      "Hallucinatory Terrain",
+      "Locate Creature",
+      "Phantasmal Killer",
+      "Polymorph"
+     ],
+     "5": [
+      "Animate Objects",
+      "Awaken",
+      "Dominate Person",
+      "Dream",
+      "Geas",
+      "Greater Restoration",
+      "Hold Monster",
+      "Legend Lore",
+      "Mass Cure Wounds",
+      "Mislead",
+      "Modify Memory",
+      "Planar Binding",
+      "Raise Dead",
+      "Rary's Telepathic Bond",
+      "Scrying",
+      "Seeming",
+      "Skill Empowerment",
+      "Synaptic Static",
+      "Teleportation Circle"
+     ],
+     "6": [
+      "Eyebite",
+      "Find the Path",
+      "Guards and Wards",
+      "Heroes' Feast",
+      "Mass Suggestion",
+      "Otto's Irresistible Dance",
+      "Programmed Illusion",
+      "True Seeing"
+     ],
+     "7": [
+      "Etherealness",
+      "Forcecage",
+      "Mirage Arcane",
+      "Mordenkainen's Magnificent Mansion",
+      "Mordenkainen's Sword",
+      "Prismatic Spray",
+      "Project Image",
+      "Regenerate",
+      "Resurrection",
+      "Symbol",
+      "Teleport"
+     ],
+     "8": [
+      "Antipathy/Sympathy",
+      "Dominate Monster",
+      "Feeblemind",
+      "Glibness",
+      "Mind Blank",
+      "Power Word Stun"
+     ],
+     "9": [
+      "Foresight",
+      "Mass Polymorph",
+      "Power Word Heal",
+      "Power Word Kill",
+      "Prismatic Wall",
+      "Psychic Scream",
+      "True Polymorph"
+     ]
+    }
+   },
+   "exclude": [
+    "Aid",
+    "Antipathy/Sympathy",
+    "Color Spray",
+    "Command",
+    "Enlarge/Reduce",
+    "Heroes' Feast",
+    "Mass Healing Word",
+    "Mirror Image",
+    "Phantasmal Killer",
+    "Prismatic Spray",
+    "Prismatic Wall",
+    "Rary's Telepathic Bond",
+    "Slow"
+   ]
+  },
+  "cleric": {
+   "include": {
+    "cantrips": [
+     "Guidance",
+     "Light",
+     "Mending",
+     "Resistance",
+     "Sacred Flame",
+     "Spare the Dying",
+     "Thaumaturgy",
+     "Toll the Dead",
+     "Word of Radiance"
+    ],
+    "spells": {
+     "1": [
+      "Bane",
+      "Bless",
+      "Ceremony",
+      "Command",
+      "Create or Destroy Water",
+      "Cure Wounds",
+      "Detect Evil and Good",
+      "Detect Magic",
+      "Detect Poison and Disease",
+      "Guiding Bolt",
+      "Healing Word",
+      "Inflict Wounds",
+      "Protection from Evil and Good",
+      "Purify Food and Drink",
+      "Sanctuary",
+      "Shield of Faith"
+     ],
+     "2": [
+      "Aid",
+      "Augury",
+      "Blindness/Deafness",
+      "Calm Emotions",
+      "Continual Flame",
+      "Enhance Ability",
+      "Find Traps",
+      "Gentle Repose",
+      "Hold Person",
+      "Lesser Restoration",
+      "Locate Object",
+      "Prayer of Healing",
+      "Protection from Poison",
+      "Silence",
+      "Spiritual Weapon",
+      "Warding Bond",
+      "Zone of Truth"
+     ],
+     "3": [
+      "Animate Dead",
+      "Aura of Vitality",
+      "Beacon of Hope",
+      "Bestow Curse",
+      "Clairvoyance",
+      "Create Food and Water",
+      "Daylight",
+      "Dispel Magic",
+      "Feign Death",
+      "Glyph of Warding",
+      "Life Transference",
+      "Magic Circle",
+      "Mass Healing Word",
+      "Meld into Stone",
+      "Protection from Energy",
+      "Remove Curse",
+      "Revivify",
+      "Sending",
+      "Speak with Dead",
+      "Spirit Guardians",
+      "Tongues",
+      "Water Walk"
+     ],
+     "4": [
+      "Aura of Life",
+      "Aura of Purity",
+      "Banishment",
+      "Control Water",
+      "Death Ward",
+      "Divination",
+      "Freedom of Movement",
+      "Guardian of Faith",
+      "Locate Creature",
+      "Stone Shape"
+     ],
+     "5": [
+      "Commune",
+      "Contagion",
+      "Dawn",
+      "Dispel Evil and Good",
+      "Flame Strike",
+      "Geas",
+      "Greater Restoration",
+      "Hallow",
+      "Holy Weapon",
+      "Insect Plague",
+      "Legend Lore",
+      "Mass Cure Wounds",
+      "Planar Binding",
+      "Raise Dead",
+      "Scrying"
+     ],
+     "6": [
+      "Blade Barrier",
+      "Create Undead",
+      "Find the Path",
+      "Forbiddance",
+      "Harm",
+      "Heal",
+      "Heroes' Feast",
+      "Planar Ally",
+      "Sunbeam",
+      "True Seeing",
+      "Word of Recall"
+     ],
+     "7": [
+      "Conjure Celestial",
+      "Divine Word",
+      "Etherealness",
+      "Fire Storm",
+      "Plane Shift",
+      "Regenerate",
+      "Resurrection",
+      "Symbol",
+      "Temple of the Gods"
+     ],
+     "8": [
+      "Antimagic Field",
+      "Control Weather",
+      "Earthquake",
+      "Holy Aura",
+      "Sunburst"
+     ],
+     "9": [
+      "Astral Projection",
+      "Gate",
+      "Mass Heal",
+      "Power Word Heal",
+      "True Resurrection"
+     ]
+    }
+   },
+   "exclude": [
+    "Aura of Life",
+    "Aura of Purity",
+    "Aura of Vitality",
+    "Power Word Heal",
+    "Sunbeam",
+    "Sunburst"
+   ]
+  },
+  "druid": {
+   "include": {
+    "cantrips": [
+     "Control Flames",
+     "Create Bonfire",
+     "Druidcraft",
+     "Frostbite",
+     "Guidance",
+     "Gust",
+     "Infestation",
+     "Magic Stone",
+     "Mending",
+     "Mold Earth",
+     "Poison Spray",
+     "Primal Savagery",
+     "Produce Flame",
+     "Resistance",
+     "Shape Water",
+     "Shillelagh",
+     "Thorn Whip",
+     "Thunderclap"
+    ],
+    "spells": {
+     "1": [
+      "Absorb Elements",
+      "Animal Friendship",
+      "Beast Bond",
+      "Charm Person",
+      "Create or Destroy Water",
+      "Cure Wounds",
+      "Detect Magic",
+      "Detect Poison and Disease",
+      "Earth Tremor",
+      "Entangle",
+      "Faerie Fire",
+      "Fog Cloud",
+      "Goodberry",
+      "Healing Word",
+      "Ice Knife",
+      "Jump",
+      "Longstrider",
+      "Protection from Evil and Good",
+      "Purify Food and Drink",
+      "Snare",
+      "Speak with Animals",
+      "Thunderwave"
+     ],
+     "2": [
+      "Animal Messenger",
+      "Augury",
+      "Barkskin",
+      "Beast Sense",
+      "Continual Flame",
+      "Darkvision",
+      "Dust Devil",
+      "Earthbind",
+      "Enhance Ability",
+      "Enlarge/Reduce",
+      "Find Traps",
+      "Flame Blade",
+      "Flaming Sphere",
+      "Gust of Wind",
+      "Healing Spirit",
+      "Heat Metal",
+      "Hold Person",
+      "Lesser Restoration",
+      "Locate Animals or Plants",
+      "Locate Object",
+      "Moonbeam",
+      "Pass without Trace",
+      "Protection from Poison",
+      "Skywrite",
+      "Spike Growth",
+      "Warding Wind"
+     ],
+     "3": [
+      "Aura of Vitality",
+      "Call Lightning",
+      "Conjure Animals",
+      "Daylight",
+      "Dispel Magic",
+      "Elemental Weapon",
+      "Erupting Earth",
+      "Feign Death",
+      "Flame Arrows",
+      "Meld into Stone",
+      "Plant Growth",
+      "Protection from Energy",
+      "Revivify",
+      "Sleet Storm",
+      "Speak with Plants",
+      "Tidal Wave",
+      "Wall of Water",
+      "Water Breathing",
+      "Water Walk",
+      "Wind Wall"
+     ],
+     "4": [
+      "Blight",
+      "Charm Monster",
+      "Confusion",
+      "Conjure Minor Elementals",
+      "Conjure Woodland Beings",
+      "Control Water",
+      "Divination",
+      "Dominate Beast",
+      "Elemental Bane",
+      "Fire Shield",
+      "Freedom of Movement",
+      "Giant Insect",
+      "Grasping Vine",
+      "Guardian of Nature",
+      "Hallucinatory Terrain",
+      "Ice Storm",
+      "Locate Creature",
+      "Polymorph",
+      "Stone Shape",
+      "Stoneskin",
+      "Wall of Fire",
+      "Watery Sphere"
+     ],
+     "5": [
+      "Antilife Shell",
+      "Awaken",
+      "Commune with Nature",
+      "Cone of Cold",
+      "Conjure Elemental",
+      "Contagion",
+      "Control Winds",
+      "Geas",
+      "Greater Restoration",
+      "Insect Plague",
+      "Maelstrom",
+      "Mass Cure Wounds",
+      "Planar Binding",
+      "Reincarnate",
+      "Scrying",
+      "Transmute Rock",
+      "Tree Stride",
+      "Wall of Stone",
+      "Wrath of Nature"
+     ],
+     "6": [
+      "Bones of the Earth",
+      "Conjure Fey",
+      "Druid Grove",
+      "Find the Path",
+      "Flesh to Stone",
+      "Heal",
+      "Heroes' Feast",
+      "Investiture of Flame",
+      "Investiture of Ice",
+      "Investiture of Stone",
+      "Investiture of Wind",
+      "Move Earth",
+      "Primordial Ward",
+      "Sunbeam",
+      "Transport via Plants",
+      "Wall of Thorns",
+      "Wind Walk"
+     ],
+     "7": [
+      "Fire Storm",
+      "Mirage Arcane",
+      "Plane Shift",
+      "Regenerate",
+      "Reverse Gravity",
+      "Symbol",
+      "Whirlwind"
+     ],
+     "8": [
+      "Animal Shapes",
+      "Antipathy/Sympathy",
+      "Control Weather",
+      "Earthquake",
+      "Feeblemind",
+      "Incendiary Cloud",
+      "Sunburst",
+      "Tsunami"
+     ],
+     "9": [
+      "Foresight",
+      "Shapechange",
+      "Storm of Vengeance",
+      "True Resurrection"
+     ]
+    }
+   },
+   "exclude": [
+    "Augury",
+    "Aura of Vitality",
+    "Cone of Cold",
+    "Continual Flame",
+    "Divination",
+    "Elemental Weapon",
+    "Enlarge/Reduce",
+    "Fire Shield",
+    "Flesh to Stone",
+    "Incendiary Cloud",
+    "Protection from Evil and Good",
+    "Revivify",
+    "Symbol"
+   ]
+  },
+  "fighter": {
+   "include": {
+    "cantrips": [],
+    "spells": {
+     "1": [],
+     "2": [],
+     "3": [],
+     "4": [],
+     "5": [],
+     "6": [],
+     "7": [],
+     "8": [],
+     "9": []
+    }
+   },
+   "exclude": []
+  },
+  "monk": {
+   "include": {
+    "cantrips": [],
+    "spells": {
+     "1": [],
+     "2": [],
+     "3": [],
+     "4": [],
+     "5": [],
+     "6": [],
+     "7": [],
+     "8": [],
+     "9": []
+    }
+   },
+   "exclude": []
+  },
+  "paladin": {
+   "include": {
+    "cantrips": [],
+    "spells": {
+     "1": [
+      "Bless",
+      "Ceremony",
+      "Command",
+      "Compelled Duel",
+      "Cure Wounds",
+      "Detect Evil and Good",
+      "Detect Magic",
+      "Detect Poison and Disease",
+      "Divine Favor",
+      "Heroism",
+      "Protection from Evil and Good",
+      "Purify Food and Drink",
+      "Searing Smite",
+      "Shield of Faith",
+      "Thunderous Smite",
+      "Wrathful Smite"
+     ],
+     "2": [
+      "Aid",
+      "Branding Smite",
+      "Find Steed",
+      "Gentle Repose",
+      "Lesser Restoration",
+      "Locate Object",
+      "Magic Weapon",
+      "Prayer of Healing",
+      "Protection from Poison",
+      "Warding Bond",
+      "Zone of Truth"
+     ],
+     "3": [
+      "Aura of Vitality",
+      "Blinding Smite",
+      "Create Food and Water",
+      "Crusader's Mantle",
+      "Daylight",
+      "Dispel Magic",
+      "Elemental Weapon",
+      "Magic Circle",
+      "Remove Curse",
+      "Revivify"
+     ],
+     "4": [
+      "Aura of Life",
+      "Aura of Purity",
+      "Banishment",
+      "Death Ward",
+      "Find Greater Steed",
+      "Locate Creature",
+      "Staggering Smite"
+     ],
+     "5": [
+      "Banishing Smite",
+      "Circle of Power",
+      "Destructive Wave",
+      "Dispel Evil and Good",
+      "Geas",
+      "Holy Weapon",
+      "Raise Dead"
+     ],
+     "6": [],
+     "7": [],
+     "8": [],
+     "9": []
+    }
+   },
+   "exclude": [
+    "Gentle Repose",
+    "Prayer of Healing",
+    "Warding Bond"
+   ]
+  },
+  "ranger": {
+   "include": {
+    "cantrips": [],
+    "spells": {
+     "1": [
+      "Absorb Elements",
+      "Alarm",
+      "Animal Friendship",
+      "Beast Bond",
+      "Cure Wounds",
+      "Detect Magic",
+      "Detect Poison and Disease",
+      "Ensnaring Strike",
+      "Entangle",
+      "Fog Cloud",
+      "Goodberry",
+      "Hail of Thorns",
+      "Hunter's Mark",
+      "Jump",
+      "Longstrider",
+      "Searing Smite",
+      "Snare",
+      "Speak with Animals",
+      "Zephyr Strike"
+     ],
+     "2": [
+      "Aid",
+      "Animal Messenger",
+      "Barkskin",
+      "Beast Sense",
+      "Cordon of Arrows",
+      "Darkvision",
+      "Enhance Ability",
+      "Find Traps",
+      "Gust of Wind",
+      "Healing Spirit",
+      "Lesser Restoration",
+      "Locate Animals or Plants",
+      "Locate Object",
+      "Magic Weapon",
+      "Pass without Trace",
+      "Protection from Poison",
+      "Silence",
+      "Spike Growth"
+     ],
+     "3": [
+      "Conjure Animals",
+      "Conjure Barrage",
+      "Daylight",
+      "Elemental Weapon",
+      "Flame Arrows",
+      "Lightning Arrow",
+      "Meld into Stone",
+      "Nondetection",
+      "Plant Growth",
+      "Protection from Energy",
+      "Revivify",
+      "Speak with Plants",
+      "Water Breathing",
+      "Water Walk",
+      "Wind Wall"
+     ],
+     "4": [
+      "Conjure Woodland Beings",
+      "Dominate Beast",
+      "Freedom of Movement",
+      "Grasping Vine",
+      "Guardian of Nature",
+      "Locate Creature",
+      "Stoneskin"
+     ],
+     "5": [
+      "Commune with Nature",
+      "Conjure Volley",
+      "Greater Restoration",
+      "Steel Wind Strike",
+      "Swift Quiver",
+      "Tree Stride",
+      "Wrath of Nature"
+     ],
+     "6": [],
+     "7": [],
+     "8": [],
+     "9": []
+    }
+   },
+   "exclude": [
+    "Aid",
+    "Dominate Beast",
+    "Elemental Weapon",
+    "Enhance Ability",
+    "Entangle",
+    "Greater Restoration",
+    "Gust of Wind",
+    "Magic Weapon",
+    "Meld into Stone",
+    "Revivify",
+    "Searing Smite"
+   ]
+  },
+  "rogue": {
+   "include": {
+    "cantrips": [],
+    "spells": {
+     "1": [],
+     "2": [],
+     "3": [],
+     "4": [],
+     "5": [],
+     "6": [],
+     "7": [],
+     "8": [],
+     "9": []
+    }
+   },
+   "exclude": []
+  },
+  "sorcerer": {
+   "include": {
+    "cantrips": [
+     "Acid Splash",
+     "Blade Ward",
+     "Booming Blade",
+     "Chill Touch",
+     "Control Flames",
+     "Create Bonfire",
+     "Dancing Lights",
+     "Fire Bolt",
+     "Friends",
+     "Frostbite",
+     "Green-Flame Blade",
+     "Gust",
+     "Infestation",
+     "Light",
+     "Lightning Lure",
+     "Mage Hand",
+     "Mending",
+     "Message",
+     "Minor Illusion",
+     "Mold Earth",
+     "Poison Spray",
+     "Prestidigitation",
+     "Ray of Frost",
+     "Shape Water",
+     "Shocking Grasp",
+     "Sword Burst",
+     "Thunderclap",
+     "True Strike"
+    ],
+    "spells": {
+     "1": [
+      "Absorb Elements",
+      "Burning Hands",
+      "Catapult",
+      "Chaos Bolt",
+      "Charm Person",
+      "Chromatic Orb",
+      "Color Spray",
+      "Comprehend Languages",
+      "Detect Magic",
+      "Disguise Self",
+      "Earth Tremor",
+      "Expeditious Retreat",
+      "False Life",
+      "Feather Fall",
+      "Fog Cloud",
+      "Grease",
+      "Ice Knife",
+      "Jump",
+      "Mage Armor",
+      "Magic Missile",
+      "Ray of Sickness",
+      "Shield",
+      "Silent Image",
+      "Sleep",
+      "Thunderwave",
+      "Witch Bolt"
+     ],
+     "2": [
+      "Aganazzar's Scorcher",
+      "Alter Self",
+      "Blindness/Deafness",
+      "Blur",
+      "Cloud of Daggers",
+      "Crown of Madness",
+      "Darkness",
+      "Darkvision",
+      "Detect Thoughts",
+      "Dragon's Breath",
+      "Dust Devil",
+      "Earthbind",
+      "Enhance Ability",
+      "Enlarge/Reduce",
+      "Flame Blade",
+      "Flaming Sphere",
+      "Gust of Wind",
+      "Hold Person",
+      "Invisibility",
+      "Knock",
+      "Levitate",
+      "Magic Weapon",
+      "Maximilian's Earthen Grasp",
+      "Mind Spike",
+      "Mirror Image",
+      "Misty Step",
+      "Phantasmal Force",
+      "Pyrotechnics",
+      "Scorching Ray",
+      "See Invisibility",
+      "Shadow Blade",
+      "Shatter",
+      "Snilloc's Snowball Swarm",
+      "Spider Climb",
+      "Suggestion",
+      "Warding Wind",
+      "Web"
+     ],
+     "3": [
+      "Blink",
+      "Catnap",
+      "Clairvoyance",
+      "Counterspell",
+      "Daylight",
+      "Dispel Magic",
+      "Enemies Abound",
+      "Erupting Earth",
+      "Fear",
+      "Fireball",
+      "Flame Arrows",
+      "Fly",
+      "Gaseous Form",
+      "Haste",
+      "Hypnotic Pattern",
+      "Lightning Bolt",
+      "Major Image",
+      "Melf's Minute Meteors",
+      "Protection from Energy",
+      "Sleet Storm",
+      "Slow",
+      "Stinking Cloud",
+      "Thunder Step",
+      "Tidal Wave",
+      "Tongues",
+      "Vampiric Touch",
+      "Wall of Water",
+      "Water Breathing",
+      "Water Walk"
+     ],
+     "4": [
+      "Banishment",
+      "Blight",
+      "Charm Monster",
+      "Confusion",
+      "Dimension Door",
+      "Dominate Beast",
+      "Fire Shield",
+      "Greater Invisibility",
+      "Ice Storm",
+      "Polymorph",
+      "Sickening Radiance",
+      "Stoneskin",
+      "Storm Sphere",
+      "Vitriolic Sphere",
+      "Wall of Fire",
+      "Watery Sphere"
+     ],
+     "5": [
+      "Animate Objects",
+      "Bigby's Hand",
+      "Cloudkill",
+      "Cone of Cold",
+      "Control Winds",
+      "Creation",
+      "Dominate Person",
+      "Enervation",
+      "Far Step",
+      "Hold Monster",
+      "Immolation",
+      "Insect Plague",
+      "Seeming",
+      "Skill Empowerment",
+      "Synaptic Static",
+      "Telekinesis",
+      "Teleportation Circle",
+      "Wall of Light",
+      "Wall of Stone"
+     ],
+     "6": [
+      "Arcane Gate",
+      "Chain Lightning",
+      "Circle of Death",
+      "Disintegrate",
+      "Eyebite",
+      "Flesh to Stone",
+      "Globe of Invulnerability",
+      "Investiture of Flame",
+      "Investiture of Ice",
+      "Investiture of Stone",
+      "Investiture of Wind",
+      "Mass Suggestion",
+      "Mental Prison",
+      "Move Earth",
+      "Otiluke's Freezing Sphere",
+      "Scatter",
+      "Sunbeam",
+      "True Seeing"
+     ],
+     "7": [
+      "Crown of Stars",
+      "Delayed Blast Fireball",
+      "Etherealness",
+      "Finger of Death",
+      "Fire Storm",
+      "Plane Shift",
+      "Power Word Pain",
+      "Prismatic Spray",
+      "Reverse Gravity",
+      "Teleport",
+      "Whirlwind"
+     ],
+     "8": [
+      "Abi-Dalzim's Horrid Wilting",
+      "Demiplane",
+      "Dominate Monster",
+      "Earthquake",
+      "Incendiary Cloud",
+      "Power Word Stun",
+      "Sunburst"
+     ],
+     "9": [
+      "Gate",
+      "Mass Polymorph",
+      "Meteor Swarm",
+      "Power Word Kill",
+      "Psychic Scream",
+      "Time Stop",
+      "Wish"
+     ]
+    }
+   },
+   "exclude": [
+    "Bigby's Hand",
+    "Booming Blade",
+    "Demiplane",
+    "Fire Shield",
+    "Flame Blade",
+    "Flaming Sphere",
+    "Flesh to Stone",
+    "Grease",
+    "Green-Flame Blade",
+    "Lightning Lure",
+    "Magic Weapon",
+    "Otiluke's Freezing Sphere",
+    "Sword Burst",
+    "Vampiric Touch"
+   ]
+  },
+  "warlock": {
+   "include": {
+    "cantrips": [
+     "Blade Ward",
+     "Booming Blade",
+     "Chill Touch",
+     "Create Bonfire",
+     "Eldritch Blast",
+     "Friends",
+     "Frostbite",
+     "Green-Flame Blade",
+     "Infestation",
+     "Lightning Lure",
+     "Mage Hand",
+     "Magic Stone",
+     "Minor Illusion",
+     "Poison Spray",
+     "Prestidigitation",
+     "Sword Burst",
+     "Thunderclap",
+     "Toll the Dead",
+     "True Strike"
+    ],
+    "spells": {
+     "1": [
+      "Armor of Agathys",
+      "Arms of Hadar",
+      "Cause Fear",
+      "Charm Person",
+      "Comprehend Languages",
+      "Expeditious Retreat",
+      "Hellish Rebuke",
+      "Hex",
+      "Illusory Script",
+      "Protection from Evil and Good",
+      "Unseen Servant",
+      "Witch Bolt"
+     ],
+     "2": [
+      "Cloud of Daggers",
+      "Crown of Madness",
+      "Darkness",
+      "Earthbind",
+      "Enthrall",
+      "Hold Person",
+      "Invisibility",
+      "Mind Spike",
+      "Mirror Image",
+      "Misty Step",
+      "Ray of Enfeeblement",
+      "Shadow Blade",
+      "Shatter",
+      "Spider Climb",
+      "Suggestion"
+     ],
+     "3": [
+      "Counterspell",
+      "Dispel Magic",
+      "Enemies Abound",
+      "Fear",
+      "Fly",
+      "Gaseous Form",
+      "Hunger of Hadar",
+      "Hypnotic Pattern",
+      "Magic Circle",
+      "Major Image",
+      "Remove Curse",
+      "Summon Lesser Demons",
+      "Thunder Step",
+      "Tongues",
+      "Vampiric Touch"
+     ],
+     "4": [
+      "Banishment",
+      "Blight",
+      "Charm Monster",
+      "Dimension Door",
+      "Elemental Bane",
+      "Hallucinatory Terrain",
+      "Shadow of Moil",
+      "Sickening Radiance",
+      "Summon Greater Demon"
+     ],
+     "5": [
+      "Contact Other Plane",
+      "Danse Macabre",
+      "Dream",
+      "Enervation",
+      "Far Step",
+      "Hold Monster",
+      "Infernal Calling",
+      "Mislead",
+      "Negative Energy Flood",
+      "Planar Binding",
+      "Scrying",
+      "Synaptic Static",
+      "Teleportation Circle",
+      "Wall of Light"
+     ],
+     "6": [
+      "Arcane Gate",
+      "Circle of Death",
+      "Conjure Fey",
+      "Create Undead",
+      "Eyebite",
+      "Flesh to Stone",
+      "Investiture of Flame",
+      "Investiture of Ice",
+      "Investiture of Stone",
+      "Investiture of Wind",
+      "Mass Suggestion",
+      "Mental Prison",
+      "Scatter",
+      "Soul Cage",
+      "True Seeing"
+     ],
+     "7": [
+      "Crown of Stars",
+      "Etherealness",
+      "Finger of Death",
+      "Forcecage",
+      "Plane Shift",
+      "Power Word Pain"
+     ],
+     "8": [
+      "Demiplane",
+      "Dominate Monster",
+      "Feeblemind",
+      "Glibness",
+      "Maddening Darkness",
+      "Power Word Stun"
+     ],
+     "9": [
+      "Astral Projection",
+      "Foresight",
+      "Gate",
+      "Imprisonment",
+      "Power Word Kill",
+      "Psychic Scream",
+      "True Polymorph",
+      "Weird"
+     ]
+    }
+   },
+   "exclude": [
+    "Booming Blade",
+    "Gate",
+    "Green-Flame Blade",
+    "Lightning Lure",
+    "Mislead",
+    "Planar Binding",
+    "Sword Burst",
+    "Teleportation Circle",
+    "Weird"
+   ]
+  },
+  "wizard": {
+   "include": {
+    "cantrips": [
+     "Acid Splash",
+     "Blade Ward",
+     "Booming Blade",
+     "Chill Touch",
+     "Control Flames",
+     "Create Bonfire",
+     "Dancing Lights",
+     "Fire Bolt",
+     "Friends",
+     "Frostbite",
+     "Green-Flame Blade",
+     "Gust",
+     "Infestation",
+     "Light",
+     "Lightning Lure",
+     "Mage Hand",
+     "Mending",
+     "Message",
+     "Minor Illusion",
+     "Mold Earth",
+     "Poison Spray",
+     "Prestidigitation",
+     "Ray of Frost",
+     "Shape Water",
+     "Shocking Grasp",
+     "Sword Burst",
+     "Thunderclap",
+     "Toll the Dead",
+     "True Strike"
+    ],
+    "spells": {
+     "1": [
+      "Absorb Elements",
+      "Alarm",
+      "Burning Hands",
+      "Catapult",
+      "Cause Fear",
+      "Charm Person",
+      "Chromatic Orb",
+      "Color Spray",
+      "Comprehend Languages",
+      "Detect Magic",
+      "Disguise Self",
+      "Earth Tremor",
+      "Expeditious Retreat",
+      "False Life",
+      "Feather Fall",
+      "Find Familiar",
+      "Fog Cloud",
+      "Grease",
+      "Ice Knife",
+      "Identify",
+      "Illusory Script",
+      "Jump",
+      "Longstrider",
+      "Mage Armor",
+      "Magic Missile",
+      "Protection from Evil and Good",
+      "Ray of Sickness",
+      "Shield",
+      "Silent Image",
+      "Sleep",
+      "Snare",
+      "Tasha's Hideous Laughter",
+      "Tenser's Floating Disk",
+      "Thunderwave",
+      "Unseen Servant",
+      "Witch Bolt"
+     ],
+     "2": [
+      "Aganazzar's Scorcher",
+      "Alter Self",
+      "Arcane Lock",
+      "Augury",
+      "Blindness/Deafness",
+      "Blur",
+      "Cloud of Daggers",
+      "Continual Flame",
+      "Crown of Madness",
+      "Darkness",
+      "Darkvision",
+      "Detect Thoughts",
+      "Dragon's Breath",
+      "Dust Devil",
+      "Earthbind",
+      "Enhance Ability",
+      "Enlarge/Reduce",
+      "Flaming Sphere",
+      "Gentle Repose",
+      "Gust of Wind",
+      "Hold Person",
+      "Invisibility",
+      "Knock",
+      "Levitate",
+      "Locate Object",
+      "Magic Mouth",
+      "Magic Weapon",
+      "Maximilian's Earthen Grasp",
+      "Melf's Acid Arrow",
+      "Mind Spike",
+      "Mirror Image",
+      "Misty Step",
+      "Nystul's Magic Aura",
+      "Phantasmal Force",
+      "Pyrotechnics",
+      "Ray of Enfeeblement",
+      "Rope Trick",
+      "Scorching Ray",
+      "See Invisibility",
+      "Shadow Blade",
+      "Shatter",
+      "Skywrite",
+      "Snilloc's Snowball Swarm",
+      "Spider Climb",
+      "Suggestion",
+      "Warding Wind",
+      "Web"
+     ],
+     "3": [
+      "Animate Dead",
+      "Bestow Curse",
+      "Blink",
+      "Catnap",
+      "Clairvoyance",
+      "Counterspell",
+      "Dispel Magic",
+      "Enemies Abound",
+      "Erupting Earth",
+      "Fear",
+      "Feign Death",
+      "Fireball",
+      "Flame Arrows",
+      "Fly",
+      "Gaseous Form",
+      "Glyph of Warding",
+      "Haste",
+      "Hypnotic Pattern",
+      "Leomund's Tiny Hut",
+      "Life Transference",
+      "Lightning Bolt",
+      "Magic Circle",
+      "Major Image",
+      "Melf's Minute Meteors",
+      "Nondetection",
+      "Phantom Steed",
+      "Protection from Energy",
+      "Remove Curse",
+      "Sending",
+      "Sleet Storm",
+      "Slow",
+      "Speak with Dead",
+      "Stinking Cloud",
+      "Summon Lesser Demons",
+      "Thunder Step",
+      "Tidal Wave",
+      "Tiny Servant",
+      "Tongues",
+      "Vampiric Touch",
+      "Wall of Sand",
+      "Wall of Water",
+      "Water Breathing"
+     ],
+     "4": [
+      "Arcane Eye",
+      "Banishment",
+      "Blight",
+      "Charm Monster",
+      "Confusion",
+      "Conjure Minor Elementals",
+      "Control Water",
+      "Dimension Door",
+      "Divination",
+      "Elemental Bane",
+      "Evard's Black Tentacles",
+      "Fabricate",
+      "Fire Shield",
+      "Greater Invisibility",
+      "Hallucinatory Terrain",
+      "Ice Storm",
+      "Leomund's Secret Chest",
+      "Locate Creature",
+      "Mordenkainen's Faithful Hound",
+      "Mordenkainen's Private Sanctum",
+      "Otiluke's Resilient Sphere",
+      "Phantasmal Killer",
+      "Polymorph",
+      "Sickening Radiance",
+      "Stone Shape",
+      "Stoneskin",
+      "Storm Sphere",
+      "Summon Greater Demon",
+      "Vitriolic Sphere",
+      "Wall of Fire",
+      "Watery Sphere"
+     ],
+     "5": [
+      "Animate Objects",
+      "Bigby's Hand",
+      "Cloudkill",
+      "Cone of Cold",
+      "Conjure Elemental",
+      "Contact Other Plane",
+      "Control Winds",
+      "Creation",
+      "Danse Macabre",
+      "Dawn",
+      "Dominate Person",
+      "Dream",
+      "Enervation",
+      "Far Step",
+      "Geas",
+      "Hold Monster",
+      "Immolation",
+      "Infernal Calling",
+      "Legend Lore",
+      "Mislead",
+      "Modify Memory",
+      "Negative Energy Flood",
+      "Passwall",
+      "Planar Binding",
+      "Rary's Telepathic Bond",
+      "Scrying",
+      "Seeming",
+      "Skill Empowerment",
+      "Steel Wind Strike",
+      "Synaptic Static",
+      "Telekinesis",
+      "Teleportation Circle",
+      "Transmute Rock",
+      "Wall of Force",
+      "Wall of Light",
+      "Wall of Stone"
+     ],
+     "6": [
+      "Arcane Gate",
+      "Chain Lightning",
+      "Circle of Death",
+      "Contingency",
+      "Create Homunculus",
+      "Create Undead",
+      "Disintegrate",
+      "Drawmij's Instant Summons",
+      "Eyebite",
+      "Flesh to Stone",
+      "Globe of Invulnerability",
+      "Guards and Wards",
+      "Investiture of Flame",
+      "Investiture of Ice",
+      "Investiture of Stone",
+      "Investiture of Wind",
+      "Magic Jar",
+      "Mass Suggestion",
+      "Mental Prison",
+      "Move Earth",
+      "Otiluke's Freezing Sphere",
+      "Otto's Irresistible Dance",
+      "Programmed Illusion",
+      "Scatter",
+      "Soul Cage",
+      "Sunbeam",
+      "Tenser's Transformation",
+      "True Seeing",
+      "Wall of Ice"
+     ],
+     "7": [
+      "Crown of Stars",
+      "Delayed Blast Fireball",
+      "Etherealness",
+      "Finger of Death",
+      "Forcecage",
+      "Mirage Arcane",
+      "Mordenkainen's Magnificent Mansion",
+      "Mordenkainen's Sword",
+      "Plane Shift",
+      "Power Word Pain",
+      "Prismatic Spray",
+      "Project Image",
+      "Reverse Gravity",
+      "Sequester",
+      "Simulacrum",
+      "Symbol",
+      "Teleport",
+      "Whirlwind"
+     ],
+     "8": [
+      "Abi-Dalzim's Horrid Wilting",
+      "Antimagic Field",
+      "Antipathy/Sympathy",
+      "Clone",
+      "Control Weather",
+      "Demiplane",
+      "Dominate Monster",
+      "Feeblemind",
+      "Illusory Dragon",
+      "Incendiary Cloud",
+      "Maddening Darkness",
+      "Maze",
+      "Mighty Fortress",
+      "Mind Blank",
+      "Power Word Stun",
+      "Sunburst",
+      "Telepathy"
+     ],
+     "9": [
+      "Astral Projection",
+      "Foresight",
+      "Gate",
+      "Imprisonment",
+      "Invulnerability",
+      "Mass Polymorph",
+      "Meteor Swarm",
+      "Power Word Kill",
+      "Prismatic Wall",
+      "Psychic Scream",
+      "Shapechange",
+      "Time Stop",
+      "True Polymorph",
+      "Weird",
+      "Wish"
+     ]
+    }
+   },
+   "exclude": [
+    "Augury",
+    "Booming Blade",
+    "Divination",
+    "Enhance Ability",
+    "Green-Flame Blade",
+    "Lightning Lure",
+    "Speak with Dead",
+    "Sword Burst"
+   ]
+  },
+  "artificer": {
+   "include": {
+    "cantrips": [
+     "Acid Splash",
+     "Booming Blade",
+     "Create Bonfire",
+     "Dancing Lights",
+     "Fire Bolt",
+     "Frostbite",
+     "Green-Flame Blade",
+     "Guidance",
+     "Light",
+     "Lightning Lure",
+     "Mage Hand",
+     "Magic Stone",
+     "Mending",
+     "Message",
+     "Poison Spray",
+     "Prestidigitation",
+     "Ray of Frost",
+     "Resistance",
+     "Shocking Grasp",
+     "Spare the Dying",
+     "Sword Burst",
+     "Thorn Whip",
+     "Thunderclap"
+    ],
+    "spells": {
+     "1": [
+      "Absorb Elements",
+      "Alarm",
+      "Catapult",
+      "Cure Wounds",
+      "Detect Magic",
+      "Disguise Self",
+      "Expeditious Retreat",
+      "Faerie Fire",
+      "False Life",
+      "Feather Fall",
+      "Grease",
+      "Identify",
+      "Jump",
+      "Longstrider",
+      "Purify Food and Drink",
+      "Sanctuary",
+      "Snare",
+      "Tasha's Caustic Brew"
+     ],
+     "2": [
+      "Aid",
+      "Alter Self",
+      "Arcane Lock",
+      "Blur",
+      "Continual Flame",
+      "Darkvision",
+      "Enhance Ability",
+      "Enlarge/Reduce",
+      "Heat Metal",
+      "Invisibility",
+      "Lesser Restoration",
+      "Levitate",
+      "Magic Mouth",
+      "Magic Weapon",
+      "Protection from Poison",
+      "Pyrotechnics",
+      "Rope Trick",
+      "See Invisibility",
+      "Skywrite",
+      "Spider Climb",
+      "Web"
+     ],
+     "3": [
+      "Blink",
+      "Catnap",
+      "Create Food and Water",
+      "Dispel Magic",
+      "Elemental Weapon",
+      "Flame Arrows",
+      "Fly",
+      "Glyph of Warding",
+      "Haste",
+      "Protection from Energy",
+      "Revivify",
+      "Tiny Servant",
+      "Water Breathing",
+      "Water Walk"
+     ],
+     "4": [
+      "Arcane Eye",
+      "Elemental Bane",
+      "Fabricate",
+      "Freedom of Movement",
+      "Leomund's Secret Chest",
+      "Mordenkainen's Faithful Hound",
+      "Mordenkainen's Private Sanctum",
+      "Otiluke's Resilient Sphere",
+      "Stone Shape",
+      "Stoneskin"
+     ],
+     "5": [
+      "Animate Objects",
+      "Bigby's Hand",
+      "Creation",
+      "Greater Restoration",
+      "Skill Empowerment",
+      "Transmute Rock",
+      "Wall of Stone"
+     ],
+     "6": [],
+     "7": [],
+     "8": [],
+     "9": []
+    }
+   },
+   "exclude": []
+  }
+ },
+ "subclass_spell_grants": {
+  "barbarian": {},
+  "bard": {
+   "College of Lore": {
+    "_options": {
+     "Additional Magical Secrets": {
+      "options": {}
+     }
+    }
+   }
+  },
+  "cleric": {
+   "Knowledge Domain": {
+    "prepared": {
+     "1": [
+      "Command",
+      "Identify"
+     ],
+     "3": [
+      "Augury",
+      "Suggestion"
+     ],
+     "5": [
+      "Nondetection",
+      "Speak with Dead"
+     ],
+     "7": [
+      "Arcane Eye",
+      "Confusion"
+     ],
+     "9": [
+      "Legend Lore",
+      "Scrying"
+     ]
+    }
+   },
+   "Life Domain": {
+    "prepared": {
+     "1": [
+      "Bless",
+      "Cure Wounds"
+     ],
+     "3": [
+      "Lesser Restoration",
+      "Spiritual Weapon"
+     ],
+     "5": [
+      "Beacon of Hope",
+      "Revivify"
+     ],
+     "7": [
+      "Death Ward",
+      "Guardian of Faith"
+     ],
+     "9": [
+      "Mass Cure Wounds",
+      "Raise Dead"
+     ]
+    }
+   },
+   "Light Domain": {
+    "known": {
+     "1": [
+      "Light"
+     ]
+    },
+    "prepared": {
+     "1": [
+      "Burning Hands",
+      "Faerie Fire"
+     ],
+     "3": [
+      "Flaming Sphere",
+      "Scorching Ray"
+     ],
+     "5": [
+      "Daylight",
+      "Fireball"
+     ],
+     "7": [
+      "Guardian of Faith",
+      "Wall of Fire"
+     ],
+     "9": [
+      "Flame Strike",
+      "Scrying"
+     ]
+    }
+   },
+   "Nature Domain": {
+    "prepared": {
+     "1": [
+      "Animal Friendship",
+      "Speak with Animals"
+     ],
+     "3": [
+      "Barkskin",
+      "Spike Growth"
+     ],
+     "5": [
+      "Plant Growth",
+      "Wind Wall"
+     ],
+     "7": [
+      "Dominate Beast",
+      "Grasping Vine"
+     ],
+     "9": [
+      "Insect Plague",
+      "Tree Stride"
+     ]
+    },
+    "cantrip_list": "druid"
+   },
+   "Tempest Domain": {
+    "prepared": {
+     "1": [
+      "Fog Cloud",
+      "Thunderwave"
+     ],
+     "3": [
+      "Gust of Wind",
+      "Shatter"
+     ],
+     "5": [
+      "Call Lightning",
+      "Sleet Storm"
+     ],
+     "7": [
+      "Control Water",
+      "Ice Storm"
+     ],
+     "9": [
+      "Destructive Wave",
+      "Insect Plague"
+     ]
+    }
+   },
+   "Trickery Domain": {
+    "prepared": {
+     "1": [
+      "Charm Person",
+      "Disguise Self"
+     ],
+     "3": [
+      "Mirror Image",
+      "Pass without Trace"
+     ],
+     "5": [
+      "Blink",
+      "Dispel Magic"
+     ],
+     "7": [
+      "Dimension Door",
+      "Polymorph"
+     ],
+     "9": [
+      "Dominate Person",
+      "Modify Memory"
+     ]
+    }
+   },
+   "War Domain": {
+    "prepared": {
+     "1": [
+      "Divine Favor",
+      "Shield of Faith"
+     ],
+     "3": [
+      "Magic Weapon",
+      "Spiritual Weapon"
+     ],
+     "5": [
+      "Crusader's Mantle",
+      "Spirit Guardians"
+     ],
+     "7": [
+      "Freedom of Movement",
+      "Stoneskin"
+     ],
+     "9": [
+      "Flame Strike",
+      "Hold Monster"
+     ]
+    }
+   },
+   "Forge Domain": {
+    "prepared": {
+     "1": [
+      "Identify",
+      "Searing Smite"
+     ],
+     "3": [
+      "Heat Metal",
+      "Magic Weapon"
+     ],
+     "5": [
+      "Elemental Weapon",
+      "Protection from Energy"
+     ],
+     "7": [
+      "Fabricate",
+      "Wall of Fire"
+     ],
+     "9": [
+      "Animate Objects",
+      "Creation"
+     ]
+    }
+   },
+   "Grave Domain": {
+    "known": {
+     "1": [
+      "Spare the Dying"
+     ]
+    },
+    "prepared": {
+     "1": [
+      "Bane",
+      "False Life"
+     ],
+     "3": [
+      "Gentle Repose",
+      "Ray of Enfeeblement"
+     ],
+     "5": [
+      "Revivify",
+      "Vampiric Touch"
+     ],
+     "7": [
+      "Blight",
+      "Death Ward"
+     ],
+     "9": [
+      "Antilife Shell",
+      "Raise Dead"
+     ]
+    }
+   },
+   "Order Domain": {
+    "prepared": {
+     "1": [
+      "Command",
+      "Heroism"
+     ],
+     "3": [
+      "Hold Person",
+      "Zone of Truth"
+     ],
+     "5": [
+      "Mass Healing Word",
+      "Slow"
+     ],
+     "7": [
+      "Compulsion",
+      "Locate Creature"
+     ],
+     "9": [
+      "Commune",
+      "Dominate Person"
+     ]
+    }
+   },
+   "Peace Domain": {
+    "prepared": {
+     "1": [
+      "Heroism",
+      "Sanctuary"
+     ],
+     "3": [
+      "Aid",
+      "Warding Bond"
+     ],
+     "5": [
+      "Beacon of Hope",
+      "Sending"
+     ],
+     "7": [
+      "Aura of Purity",
+      "Otiluke's Resilient Sphere"
+     ],
+     "9": [
+      "Greater Restoration",
+      "Rary's Telepathic Bond"
+     ]
+    }
+   },
+   "Twilight Domain": {
+    "prepared": {
+     "1": [
+      "Faerie Fire",
+      "Sleep"
+     ],
+     "3": [
+      "Moonbeam",
+      "See Invisibility"
+     ],
+     "5": [
+      "Aura of Vitality",
+      "Leomund's Tiny Hut"
+     ],
+     "7": [
+      "Aura of Life",
+      "Greater Invisibility"
+     ],
+     "9": [
+      "Circle of Power",
+      "Mislead"
+     ]
+    }
+   }
+  },
+  "druid": {
+   "Circle of the Land": {
+    "_options": {
+     "Arctic": {
+      "prepared": {
+       "3": [
+        "Hold Person",
+        "Spike Growth"
+       ],
+       "5": [
+        "Sleet Storm",
+        "Slow"
+       ],
+       "7": [
+        "Freedom of Movement",
+        "Ice Storm"
+       ],
+       "9": [
+        "Commune with Nature",
+        "Cone of Cold"
+       ]
+      },
+      "cantrip_list": "druid",
+      "options": {}
+     },
+     "Coast": {
+      "prepared": {
+       "3": [
+        "Mirror Image",
+        "Misty Step"
+       ],
+       "5": [
+        "Water Breathing",
+        "Water Walk"
+       ],
+       "7": [
+        "Control Water",
+        "Freedom of Movement"
+       ],
+       "9": [
+        "Conjure Elemental",
+        "Scrying"
+       ]
+      },
+      "cantrip_list": "druid",
+      "options": {}
+     },
+     "Desert": {
+      "prepared": {
+       "3": [
+        "Blur",
+        "Silence"
+       ],
+       "5": [
+        "Create Food and Water",
+        "Protection from Energy"
+       ],
+       "7": [
+        "Blight",
+        "Hallucinatory Terrain"
+       ],
+       "9": [
+        "Insect Plague",
+        "Wall of Stone"
+       ]
+      },
+      "cantrip_list": "druid",
+      "options": {}
+     },
+     "Forest": {
+      "prepared": {
+       "3": [
+        "Barkskin",
+        "Spider Climb"
+       ],
+       "5": [
+        "Call Lightning",
+        "Plant Growth"
+       ],
+       "7": [
+        "Divination",
+        "Freedom of Movement"
+       ],
+       "9": [
+        "Commune with Nature",
+        "Tree Stride"
+       ]
+      },
+      "cantrip_list": "druid",
+      "options": {}
+     },
+     "Grassland": {
+      "prepared": {
+       "3": [
+        "Invisibility",
+        "Pass without Trace"
+       ],
+       "5": [
+        "Daylight",
+        "Haste"
+       ],
+       "7": [
+        "Divination",
+        "Freedom of Movement"
+       ],
+       "9": [
+        "Dream",
+        "Insect Plague"
+       ]
+      },
+      "cantrip_list": "druid",
+      "options": {}
+     },
+     "Mountain": {
+      "prepared": {
+       "3": [
+        "Spider Climb",
+        "Spike Growth"
+       ],
+       "5": [
+        "Lightning Bolt",
+        "Meld into Stone"
+       ],
+       "7": [
+        "Stone Shape",
+        "Stoneskin"
+       ],
+       "9": [
+        "Passwall",
+        "Wall of Stone"
+       ]
+      },
+      "cantrip_list": "druid",
+      "options": {}
+     },
+     "Swamp": {
+      "prepared": {
+       "3": [
+        "Darkness",
+        "Melf's Acid Arrow"
+       ],
+       "5": [
+        "Water Walk",
+        "Stinking Cloud"
+       ],
+       "7": [
+        "Freedom of Movement",
+        "Locate Creature"
+       ],
+       "9": [
+        "Insect Plague",
+        "Scrying"
+       ]
+      },
+      "cantrip_list": "druid",
+      "options": {}
+     },
+     "Underdark": {
+      "prepared": {
+       "3": [
+        "Spider Climb",
+        "Web"
+       ],
+       "5": [
+        "Gaseous Form",
+        "Stinking Cloud"
+       ],
+       "7": [
+        "Greater Invisibility",
+        "Stone Shape"
+       ],
+       "9": [
+        "Cloudkill",
+        "Insect Plague"
+       ]
+      },
+      "cantrip_list": "druid",
+      "options": {}
+     }
+    }
+   },
+   "Circle of the Moon": {
+    "known": {
+     "14": [
+      "Alter Self"
+     ]
+    }
+   },
+   "Circle of Spores": {
+    "known": {
+     "2": [
+      "Chill Touch"
+     ]
+    },
+    "prepared": {
+     "3": [
+      "Blindness/Deafness",
+      "Gentle Repose"
+     ],
+     "5": [
+      "Animate Dead",
+      "Gaseous Form"
+     ],
+     "7": [
+      "Blight",
+      "Confusion"
+     ],
+     "9": [
+      "Cloudkill",
+      "Contagion"
+     ]
+    }
+   },
+   "Circle of Stars": {
+    "known": {
+     "2": [
+      "Guidance"
+     ]
+    },
+    "prepared": {
+     "2": [
+      "Guiding Bolt"
+     ]
+    }
+   },
+   "Circle of Wildfire": {
+    "prepared": {
+     "2": [
+      "Burning Hands",
+      "Cure Wounds"
+     ],
+     "3": [
+      "Flaming Sphere",
+      "Scorching Ray"
+     ],
+     "5": [
+      "Plant Growth",
+      "Revivify"
+     ],
+     "7": [
+      "Aura of Life",
+      "Fire Shield"
+     ],
+     "9": [
+      "Flame Strike",
+      "Mass Cure Wounds"
+     ]
+    }
+   }
+  },
+  "fighter": {
+   "Eldritch Knight": {
+    "expanded_class_list": "wizard"
+   },
+   "Arcane Archer": {
+    "known": {
+     "3": [
+      "Druidcraft"
+     ]
+    }
+   }
+  },
+  "monk": {
+   "Way of Shadow": {
+    "known": {
+     "3": [
+      "Minor Illusion"
+     ]
+    }
+   }
+  },
+  "paladin": {
+   "Oath of Devotion": {
+    "prepared": {
+     "3": [
+      "Protection from Evil and Good",
+      "Sanctuary"
+     ],
+     "5": [
+      "Lesser Restoration",
+      "Zone of Truth"
+     ],
+     "9": [
+      "Beacon of Hope",
+      "Dispel Magic"
+     ],
+     "13": [
+      "Freedom of Movement",
+      "Guardian of Faith"
+     ],
+     "17": [
+      "Commune",
+      "Flame Strike"
+     ]
+    }
+   },
+   "Oath of the Ancients": {
+    "prepared": {
+     "3": [
+      "Ensnaring Strike",
+      "Speak with Animals"
+     ],
+     "5": [
+      "Moonbeam",
+      "Misty Step"
+     ],
+     "9": [
+      "Plant Growth",
+      "Protection from Energy"
+     ],
+     "13": [
+      "Ice Storm",
+      "Stoneskin"
+     ],
+     "17": [
+      "Commune with Nature",
+      "Tree Stride"
+     ]
+    }
+   },
+   "Oath of Vengeance": {
+    "prepared": {
+     "3": [
+      "Bane",
+      "Hunter's Mark"
+     ],
+     "5": [
+      "Hold Person",
+      "Misty Step"
+     ],
+     "9": [
+      "Haste",
+      "Protection from Energy"
+     ],
+     "13": [
+      "Banishment",
+      "Dimension Door"
+     ],
+     "17": [
+      "Hold Monster",
+      "Scrying"
+     ]
+    }
+   },
+   "Oath of Conquest": {
+    "prepared": {
+     "3": [
+      "Armor of Agathys",
+      "Command"
+     ],
+     "5": [
+      "Hold Person",
+      "Spiritual Weapon"
+     ],
+     "9": [
+      "Bestow Curse",
+      "Fear"
+     ],
+     "13": [
+      "Dominate Beast",
+      "Stoneskin"
+     ],
+     "17": [
+      "Cloudkill",
+      "Dominate Person"
+     ]
+    }
+   },
+   "Oath of Redemption": {
+    "prepared": {
+     "3": [
+      "Sanctuary",
+      "Sleep"
+     ],
+     "5": [
+      "Calm Emotions",
+      "Hold Person"
+     ],
+     "9": [
+      "Counterspell",
+      "Hypnotic Pattern"
+     ],
+     "13": [
+      "Otiluke's Resilient Sphere",
+      "Stoneskin"
+     ],
+     "17": [
+      "Hold Monster",
+      "Wall of Force"
+     ]
+    }
+   },
+   "Oath of Glory": {
+    "prepared": {
+     "3": [
+      "Guiding Bolt",
+      "Heroism"
+     ],
+     "5": [
+      "Enhance Ability",
+      "Magic Weapon"
+     ],
+     "9": [
+      "Haste",
+      "Protection from Energy"
+     ],
+     "13": [
+      "Compulsion",
+      "Freedom of Movement"
+     ],
+     "17": [
+      "Commune",
+      "Flame Strike"
+     ]
+    }
+   },
+   "Oath of the Watchers": {
+    "prepared": {
+     "3": [
+      "Alarm",
+      "Detect Magic"
+     ],
+     "5": [
+      "Moonbeam",
+      "See Invisibility"
+     ],
+     "9": [
+      "Counterspell",
+      "Nondetection"
+     ],
+     "13": [
+      "Aura of Purity",
+      "Banishment"
+     ],
+     "17": [
+      "Hold Monster",
+      "Scrying"
+     ]
+    }
+   }
+  },
+  "ranger": {
+   "Gloom Stalker": {
+    "known": {
+     "3": [
+      "Disguise Self"
+     ],
+     "5": [
+      "Rope Trick"
+     ],
+     "9": [
+      "Fear"
+     ],
+     "13": [
+      "Greater Invisibility"
+     ],
+     "17": [
+      "Seeming"
+     ]
+    }
+   },
+   "Horizon Walker": {
+    "known": {
+     "3": [
+      "Protection from Evil and Good"
+     ],
+     "5": [
+      "Misty Step"
+     ],
+     "9": [
+      "Haste"
+     ],
+     "13": [
+      "Banishment"
+     ],
+     "17": [
+      "Teleportation Circle"
+     ]
+    }
+   },
+   "Monster Slayer": {
+    "known": {
+     "3": [
+      "Protection from Evil and Good"
+     ],
+     "5": [
+      "Zone of Truth"
+     ],
+     "9": [
+      "Magic Circle"
+     ],
+     "13": [
+      "Banishment"
+     ],
+     "17": [
+      "Hold Monster"
+     ]
+    }
+   },
+   "Fey Wanderer": {
+    "known": {
+     "3": [
+      "Charm Person"
+     ],
+     "5": [
+      "Misty Step"
+     ],
+     "9": [
+      "Dispel Magic"
+     ],
+     "13": [
+      "Dimension Door"
+     ],
+     "17": [
+      "Mislead"
+     ]
+    }
+   },
+   "Swarmkeeper": {
+    "known": {
+     "3": [
+      "Mage Hand",
+      "Faerie Fire"
+     ],
+     "5": [
+      "Web"
+     ],
+     "9": [
+      "Gaseous Form"
+     ],
+     "13": [
+      "Arcane Eye"
+     ],
+     "17": [
+      "Insect Plague"
+     ]
+    }
+   }
+  },
+  "rogue": {
+   "Arcane Trickster": {
+    "known": {
+     "3": [
+      "Mage Hand"
+     ]
+    },
+    "expanded_class_list": "wizard"
+   }
+  },
+  "sorcerer": {
+   "Divine Soul": {
+    "_options": {
+     "Good": {
+      "known": {
+       "1": [
+        "Cure Wounds"
+       ]
+      },
+      "expanded_class_list": "cleric",
+      "options": {}
+     },
+     "Evil": {
+      "known": {
+       "1": [
+        "Inflict Wounds"
+       ]
+      },
+      "expanded_class_list": "cleric",
+      "options": {}
+     },
+     "Law": {
+      "known": {
+       "1": [
+        "Bless"
+       ]
+      },
+      "expanded_class_list": "cleric",
+      "options": {}
+     },
+     "Chaos": {
+      "known": {
+       "1": [
+        "Bane"
+       ]
+      },
+      "expanded_class_list": "cleric",
+      "options": {}
+     },
+     "Neutrality": {
+      "known": {
+       "1": [
+        "Protection from Evil and Good"
+       ]
+      },
+      "expanded_class_list": "cleric",
+      "options": {}
+     }
+    }
+   },
+   "Shadow Magic": {
+    "known": {
+     "3": [
+      "Darkness"
+     ]
+    }
+   },
+   "Aberrant Mind": {
+    "known": {
+     "1": [
+      "Mind Sliver",
+      "Arms of Hadar",
+      "Dissonant Whispers"
+     ],
+     "3": [
+      "Calm Emotions",
+      "Detect Thoughts"
+     ],
+     "5": [
+      "Hunger of Hadar",
+      "Sending"
+     ],
+     "7": [
+      "Evard's Black Tentacles",
+      "Summon Aberration"
+     ],
+     "9": [
+      "Rary's Telepathic Bond",
+      "Telekinesis"
+     ]
+    }
+   },
+   "Clockwork Soul": {
+    "known": {
+     "1": [
+      "Alarm",
+      "Protection from Evil and Good"
+     ],
+     "3": [
+      "Aid",
+      "Lesser Restoration"
+     ],
+     "5": [
+      "Dispel Magic",
+      "Protection from Energy"
+     ],
+     "7": [
+      "Freedom of Movement",
+      "Summon Construct"
+     ],
+     "9": [
+      "Greater Restoration",
+      "Wall of Force"
+     ]
+    }
+   }
+  },
+  "warlock": {
+   "The Archfey": {
+    "list": {
+     "s1": [
+      "Faerie Fire",
+      "Sleep"
+     ],
+     "s2": [
+      "Calm Emotions",
+      "Phantasmal Force"
+     ],
+     "s3": [
+      "Blink",
+      "Plant Growth"
+     ],
+     "s4": [
+      "Dominate Beast",
+      "Greater Invisibility"
+     ],
+     "s5": [
+      "Dominate Person",
+      "Seeming"
+     ]
+    }
+   },
+   "The Fiend": {
+    "list": {
+     "s1": [
+      "Burning Hands",
+      "Command"
+     ],
+     "s2": [
+      "Blindness/Deafness",
+      "Scorching Ray"
+     ],
+     "s3": [
+      "Fireball",
+      "Stinking Cloud"
+     ],
+     "s4": [
+      "Fire Shield",
+      "Wall of Fire"
+     ],
+     "s5": [
+      "Flame Strike",
+      "Hallow"
+     ]
+    }
+   },
+   "The Great Old One": {
+    "list": {
+     "s1": [
+      "Dissonant Whispers",
+      "Tasha's Hideous Laughter"
+     ],
+     "s2": [
+      "Detect Thoughts",
+      "Phantasmal Force"
+     ],
+     "s3": [
+      "Clairvoyance",
+      "Sending"
+     ],
+     "s4": [
+      "Dominate Beast",
+      "Evard's Black Tentacles"
+     ],
+     "s5": [
+      "Dominate Person",
+      "Telekinesis"
+     ]
+    }
+   },
+   "The Celestial": {
+    "known": {
+     "1": [
+      "Sacred Flame",
+      "Light"
+     ]
+    },
+    "list": {
+     "s1": [
+      "Cure Wounds",
+      "Guiding Bolt"
+     ],
+     "s2": [
+      "Flaming Sphere",
+      "Lesser Restoration"
+     ],
+     "s3": [
+      "Daylight",
+      "Revivify"
+     ],
+     "s4": [
+      "Guardian of Faith",
+      "Wall of Fire"
+     ],
+     "s5": [
+      "Flame Strike",
+      "Greater Restoration"
+     ]
+    }
+   },
+   "The Hexblade": {
+    "list": {
+     "s1": [
+      "Shield",
+      "Wrathful Smite"
+     ],
+     "s2": [
+      "Blur",
+      "Branding Smite"
+     ],
+     "s3": [
+      "Blink",
+      "Elemental Weapon"
+     ],
+     "s4": [
+      "Phantasmal Killer",
+      "Staggering Smite"
+     ],
+     "s5": [
+      "Banishing Smite",
+      "Cone of Cold"
+     ]
+    }
+   },
+   "The Fathomless": {
+    "list": {
+     "s1": [
+      "Create or Destroy Water",
+      "Thunderwave"
+     ],
+     "s2": [
+      "Gust of Wind",
+      "Silence"
+     ],
+     "s3": [
+      "Lightning Bolt",
+      "Sleet Storm"
+     ],
+     "s4": [
+      "Control Water",
+      "Summon Elemental"
+     ],
+     "s5": [
+      "Bigby's Hand",
+      "Cone of Cold"
+     ]
+    }
+   },
+   "The Genie": {
+    "_options": {
+     "Dao": {
+      "list": {
+       "9": [
+        "Wish"
+       ],
+       "s1": [
+        "Detect Evil and Good",
+        "Sanctuary"
+       ],
+       "s2": [
+        "Phantasmal Force",
+        "Spike Growth"
+       ],
+       "s3": [
+        "Create Food and Water",
+        "Meld into Stone"
+       ],
+       "s4": [
+        "Phantasmal Killer",
+        "Stone Shape"
+       ],
+       "s5": [
+        "Creation",
+        "Wall of Stone"
+       ]
+      },
+      "options": {}
+     },
+     "Djinni": {
+      "list": {
+       "9": [
+        "Wish"
+       ],
+       "s1": [
+        "Detect Evil and Good",
+        "Thunderwave"
+       ],
+       "s2": [
+        "Phantasmal Force",
+        "Gust of Wind"
+       ],
+       "s3": [
+        "Create Food and Water",
+        "Wind Wall"
+       ],
+       "s4": [
+        "Phantasmal Killer",
+        "Greater Invisibility"
+       ],
+       "s5": [
+        "Creation",
+        "Seeming"
+       ]
+      },
+      "options": {}
+     },
+     "Efreeti": {
+      "list": {
+       "9": [
+        "Wish"
+       ],
+       "s1": [
+        "Detect Evil and Good",
+        "Burning Hands"
+       ],
+       "s2": [
+        "Phantasmal Force",
+        "Scorching Ray"
+       ],
+       "s3": [
+        "Create Food and Water",
+        "Fireball"
+       ],
+       "s4": [
+        "Phantasmal Killer",
+        "Fire Shield"
+       ],
+       "s5": [
+        "Creation",
+        "Flame Strike"
+       ]
+      },
+      "options": {}
+     },
+     "Marid": {
+      "list": {
+       "9": [
+        "Wish"
+       ],
+       "s1": [
+        "Detect Evil and Good",
+        "Fog Cloud"
+       ],
+       "s2": [
+        "Phantasmal Force",
+        "Blur"
+       ],
+       "s3": [
+        "Create Food and Water",
+        "Sleet Storm"
+       ],
+       "s4": [
+        "Phantasmal Killer",
+        "Control Water"
+       ],
+       "s5": [
+        "Creation",
+        "Cone of Cold"
+       ]
+      },
+      "options": {}
+     }
+    }
+   }
+  },
+  "wizard": {
+   "School of Illusion": {
+    "known": {
+     "1": [
+      "Minor Illusion"
+     ]
+    }
+   }
+  },
+  "artificer": {
+   "Alchemist": {
+    "prepared": {
+     "3": [
+      "Healing Word",
+      "Ray of Sickness"
+     ],
+     "5": [
+      "Flaming Sphere",
+      "Melf's Acid Arrow"
+     ],
+     "9": [
+      "Gaseous Form",
+      "Mass Healing Word"
+     ],
+     "13": [
+      "Blight",
+      "Death Ward"
+     ],
+     "17": [
+      "Cloudkill",
+      "Raise Dead"
+     ]
+    }
+   },
+   "Armorer": {
+    "prepared": {
+     "3": [
+      "Magic Missile",
+      "Thunderwave"
+     ],
+     "5": [
+      "Mirror Image",
+      "Shatter"
+     ],
+     "9": [
+      "Hypnotic Pattern",
+      "Lightning Bolt"
+     ],
+     "13": [
+      "Fire Shield",
+      "Greater Invisibility"
+     ],
+     "17": [
+      "Passwall",
+      "Wall of Force"
+     ]
+    }
+   },
+   "Artillerist": {
+    "prepared": {
+     "3": [
+      "Shield",
+      "Thunderwave"
+     ],
+     "5": [
+      "Scorching Ray",
+      "Shatter"
+     ],
+     "9": [
+      "Fireball",
+      "Wind Wall"
+     ],
+     "13": [
+      "Ice Storm",
+      "Wall of Fire"
+     ],
+     "17": [
+      "Cone of Cold",
+      "Wall of Force"
+     ]
+    }
+   },
+   "Battle Smith": {
+    "prepared": {
+     "3": [
+      "Heroism",
+      "Shield"
+     ],
+     "5": [
+      "Branding Smite",
+      "Warding Bond"
+     ],
+     "9": [
+      "Aura of Vitality",
+      "Conjure Barrage"
+     ],
+     "13": [
+      "Aura of Purity",
+      "Fire Shield"
+     ],
+     "17": [
+      "Banishing Smite",
+      "Mass Cure Wounds"
+     ]
+    }
+   }
+  }
+ }
+}
