@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.6.0 · Build 0910.6';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.7.0 · Build 1206.7';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -36,6 +36,8 @@
   <script src="../shared/services/auth.js"></script>
   <script src="../shared/services/cloud-backup.js"></script>
   <script src="../shared/familiar-presets.js"></script>
+  <script src="../shared/level-rules.js"></script>
+  <script src="../shared/levelup-wizard.js"></script>
   <style>
     /* 基礎模塊化變數，不預設立場，先用乾淨的灰階與安全色 */
     :root {
@@ -235,7 +237,7 @@
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.6.0 · Build 0910.6
+          v2.7.0 · Build 1206.7
         </div>
       </div>
     </transition>
@@ -330,6 +332,9 @@
             </div>
 
             <div class="flex items-center gap-2 self-start md:self-auto">
+              <button type="button" @click="openLevelupWizard" :disabled="!levelupBtnEnabled" :title="sessionMode === 'local' ? (levelupData.error || '升級（本地單人世界）') : 'DM 託管世界只能預覽，請由 DM 升級'" class="text-sm px-3 py-1.5 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed">
+                ⬆️ 升級
+              </button>
               <button @click="deleteCharacter(selectedChar.id)" class="text-sm px-3 py-1.5 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition flex items-center gap-1" title="刪除此角色及其所有世界存檔">
                 🗑️ 刪除角色
               </button>
@@ -2106,7 +2111,7 @@
             </a>
           </div>
 
-          <h3 class="text-base font-bold text-gray-800 mb-2 mt-4 border-t pt-4 flex items-center gap-2"><span>📖</span> 冒險者之書（5E）<span class="text-xs font-normal text-gray-400">v2.4.2</span></h3>
+          <h3 class="text-base font-bold text-gray-800 mb-2 mt-4 border-t pt-4 flex items-center gap-2"><span>📖</span> 冒險者之書（5E）<span class="text-xs font-normal text-gray-400">v2.7.0</span></h3>
 
           <div class="text-sm text-gray-700 mb-3">
             <div class="font-bold text-gray-800 mb-1">💡 功能許願 / 意見回饋</div>
@@ -2130,6 +2135,142 @@
       </template>
 
     </main>
+
+  <!-- ===== B 期：升級精靈（僅本地單人世界可提交；DM 世界只預覽）===== -->
+  <div v-if="levelupOpen" class="fixed inset-0 z-50 bg-black/40 flex items-start md:items-center justify-center p-3 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="lu-title">
+    <div id="levelup-wizard" class="bg-white rounded-xl shadow-xl w-full max-w-2xl my-4">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+        <h3 id="lu-title" class="font-bold text-gray-800">⬆️ 升級精靈</h3>
+        <div class="flex items-center gap-2">
+          <span v-if="levelupStep && levelupStep.summary" class="text-xs text-gray-500">{{ levelupClassName(levelupStep.summary.className) }} {{ levelupStep.summary.currentLevel }} → {{ levelupStep.summary.newLevel }}</span>
+          <button type="button" @click="cancelLevelup" class="text-gray-400 hover:text-gray-600" aria-label="關閉升級精靈">✕</button>
+        </div>
+      </div>
+
+      <div class="px-4 py-3 border-b border-gray-100 text-[11px] text-gray-500">
+        步驟 {{ levelupStep ? (levelupStep.index + 1) : 1 }} / {{ levelupStep ? levelupStep.total : 1 }}
+        <span v-if="sessionMode !== 'local'" class="ml-2 text-amber-600">（DM 世界：僅預覽，不可提交）</span>
+      </div>
+
+      <div class="px-4 py-4 space-y-4">
+        <div v-if="levelupData.error" class="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3" role="alert">{{ levelupData.error }}</div>
+        <div v-if="levelupError" id="lu-error" class="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3" role="alert">{{ levelupError }}</div>
+
+        <!-- 選職業 -->
+        <fieldset v-if="levelupStep && levelupStep.kind === 'class'" id="lu-class-options" class="border border-gray-200 rounded-lg p-3">
+          <legend class="text-sm font-bold text-gray-700 px-1">① 選擇升級的職業（既有職業或新兼職）</legend>
+          <div class="grid grid-cols-2 gap-2 mt-2">
+            <label v-for="c in levelupClasses" :key="c.key" class="flex items-center gap-2 border rounded-lg px-2 py-1.5 text-sm cursor-pointer" :class="c.level >= 20 ? 'opacity-50' : 'hover:bg-blue-50'">
+              <input type="radio" name="lu-class" :value="c.key" :disabled="c.level >= 20" @change="levelupChooseClass(c.key)">
+              <span>{{ levelupClassName(c.key) }}</span>
+              <span class="ml-auto text-xs text-gray-500">{{ c.level > 0 ? ('目前 Lv ' + c.level) : '新兼職' }}</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- 子職業 -->
+        <fieldset v-else-if="levelupStep.kind === 'subclass'" id="lu-subclass-options" class="border border-gray-200 rounded-lg p-3">
+          <legend class="text-sm font-bold text-gray-700 px-1">② 選擇子職業（須選 1、已選 {{ levelupStep.done ? 1 : 0 }}）</legend>
+          <div class="grid grid-cols-1 gap-1 mt-2">
+            <label v-for="o in levelupStep.labels || []" :key="o.name_en" class="flex items-center gap-2 text-sm px-1 py-0.5 rounded hover:bg-blue-50 cursor-pointer">
+              <input type="radio" name="lu-subclass" :value="o.name_en" :checked="levelupStep.chosen === o.name_en" @change="levelupChooseSubclass(o.name_en)">
+              <span>{{ o.name_zh || o.name_en }}</span>
+              <span class="text-xs text-gray-400">{{ o.name_en }}</span>
+            </label>
+          </div>
+          <p class="text-[11px] text-gray-500 mt-2">選定後會即時重算同一級依頼子職業的選項。</p>
+        </fieldset>
+
+        <!-- ASI／專長 -->
+        <fieldset v-else-if="levelupStep.kind === 'asi'" class="border border-gray-200 rounded-lg p-3">
+          <legend class="text-sm font-bold text-gray-700 px-1">屬性提升（ASI）或專長</legend>
+          <div class="flex flex-wrap items-center gap-2 mt-2 text-sm">
+            <label class="flex items-center gap-1"><input type="radio" name="lu-asi-mode" value="score" v-model="levelupAsiMode"> 屬性</label>
+            <label class="flex items-center gap-1 ml-2"><input type="radio" name="lu-asi-mode" value="feat" v-model="levelupAsiMode"> 專長</label>
+          </div>
+          <div v-if="levelupAsiMode === 'score'" class="flex flex-wrap items-center gap-2 mt-2 text-sm">
+            <label for="lu-asi-a">屬性 A</label>
+            <select id="lu-asi-a" v-model="levelupAsiA" class="border rounded px-2 py-1">
+              <option v-for="a in levelupAbilityDefs" :key="a.key" :value="a.key">{{ a.zh }}</option>
+            </select>
+            <label for="lu-asi-b">屬性 B（可空＝A +2）</label>
+            <select id="lu-asi-b" v-model="levelupAsiB" class="border rounded px-2 py-1">
+              <option value="">（無）</option>
+              <option v-for="a in levelupAbilityDefs" :key="a.key" :value="a.key">{{ a.zh }}</option>
+            </select>
+          </div>
+          <div v-else class="flex items-center gap-2 mt-2 text-sm">
+            <label for="lu-asi-feat">專長</label>
+            <select id="lu-asi-feat" v-model="levelupAsiFeat" class="border rounded px-2 py-1">
+              <option value="">請選擇</option>
+              <option v-for="f in levelupFeatOptions" :key="f.name_en" :value="f.name_en">{{ f.name_zh || f.name_en }}</option>
+            </select>
+          </div>
+          <button type="button" @click="levelupApplyAsi" class="mt-3 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm">套用此選擇</button>
+          <span v-if="levelupStep.chosen" class="ml-2 text-xs text-green-700">已選：{{ levelupStep.chosen.type === 'feat' ? levelupStep.chosen.feat : (levelupAsiText(levelupStep.chosen)) }}</span>
+        </fieldset>
+
+        <!-- 職業選項 -->
+        <fieldset v-else-if="levelupStep.kind === 'choice'" id="lu-choice-options" class="border border-gray-200 rounded-lg p-3">
+          <legend class="text-sm font-bold text-gray-700 px-1">{{ levelupStep.label_zh }}（需選 {{ levelupStep.count }}、已選 {{ levelupPartial.choice.length }}）</legend>
+          <div class="grid grid-cols-2 gap-1 mt-2">
+            <label v-for="o in levelupStep.options || []" :key="o" class="flex items-center gap-2 text-sm px-1 py-0.5 rounded hover:bg-blue-50 cursor-pointer">
+              <input type="checkbox" :value="o" :checked="levelupHasPick(levelupPartial.choice, o)" @change="levelupToggleChoice(levelupStep.key, o)">
+              <span>{{ levelupOptionLabel(levelupStep.summary.className, levelupStep.key, o) }}</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- 戲法／法術 -->
+        <fieldset v-else-if="levelupStep.kind === 'spells'" id="lu-spell-options" class="border border-gray-200 rounded-lg p-3 space-y-3">
+          <legend class="text-sm font-bold text-gray-700 px-1">法術選擇</legend>
+          <div v-for="g in levelupSpellGroups(levelupStep)" :key="g.key">
+            <div class="text-xs font-bold text-gray-600 mb-1">{{ g.label }}（需 {{ g.count }}、已選 {{ (levelupPartial.spells[g.key] || []).length }}）</div>
+            <div v-if="g.count === 0" class="text-[11px] text-gray-400">此類不需新增</div>
+            <div v-else class="grid grid-cols-2 md:grid-cols-3 gap-1">
+              <label v-for="s in g.options" :key="g.key + s.name_en" class="flex items-center gap-1 text-xs px-1 py-0.5 rounded hover:bg-blue-50 cursor-pointer">
+                <input type="checkbox" :value="s.name_en" :checked="levelupHasPick(levelupPartial.spells[g.key], s.name_en)" @change="levelupToggleSpell(g.key, s.name_en)">
+                <span class="truncate">{{ s.name_zh || s.name_en }}</span>
+              </label>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- 最終差異預覽＋確認 -->
+        <div v-else class="space-y-3">
+          <div class="text-sm font-bold text-gray-700">{{ levelupStep.kind === 'preview' ? '最終差異預覽' : '升級摘要（HP 取固定平均）' }}</div>
+          <table class="w-full text-sm border border-gray-200 rounded">
+            <tbody>
+              <tr v-for="r in (levelupStep.preview ? levelupStep.preview.rows : [])" :key="r.label" class="border-b border-gray-100">
+                <th class="text-left px-2 py-1 text-gray-500 font-normal w-28">{{ r.label }}</th>
+                <td class="px-2 py-1 text-gray-800">{{ r.value }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="text-[11px] text-gray-500">確認後只會更新本角色在本世界的機制欄位。</p>
+          <p class="text-[11px] text-gray-500">當前法術位與資源不會重置；連按只會升一級。</p>
+          <button type="button" data-levelup-commit :disabled="levelupCanCommit ? undefined : 'disabled'" :aria-disabled="!levelupCanCommit" @click="commitLevelup" class="px-4 py-2 rounded-lg text-sm font-bold text-white" :class="levelupCanCommit ? 'bg-green-600 hover:bg-green-700' : 'bg-gray-300 cursor-not-allowed'">
+            ✅ 確認升級
+          </button>
+          <span v-if="!levelupCanCommit" class="ml-2 text-xs text-gray-500">（未完成所有步驟，或此世界不可提交）</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between px-4 py-3 border-t border-gray-100">
+        <button type="button" @click="levelupPrev" :disabled="!levelupStep || levelupStep.kind === 'class' || levelupStep.index === 0" class="px-3 py-1.5 bg-gray-100 rounded-lg text-sm disabled:opacity-40">← 上一步</button>
+        <div class="flex items-center gap-2">
+          <button type="button" @click="cancelLevelup" class="px-3 py-1.5 bg-gray-100 rounded-lg text-sm">取消</button>
+          <button type="button" @click="levelupNext" :disabled="!levelupStep || levelupStep.kind === 'hp' || levelupStep.kind === 'preview' || !levelupStep.canNext" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm disabled:opacity-40">下一步 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 升級完成提示 -->
+  <div v-if="levelupResult" class="fixed bottom-4 right-4 z-50 bg-green-600 text-white text-sm rounded-lg shadow-lg px-4 py-3">
+    🎉 {{ levelupResult.name }} 已升級：{{ levelupResult.className }}
+    <button type="button" class="ml-2 text-white/80" aria-label="關閉提示" @click="levelupResult = null">✕</button>
+  </div>
   </div>
 
   <script src="app.js"></script>

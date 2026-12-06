@@ -1,0 +1,265 @@
+/* B 期升級精靈（UI）jsdom 動態掛載測試。
+ * 執行（cwd = repo 根）：node archive/dev-scratch/test_levelup_ui_jsdom.js
+ * 需求：本機 /tmp/vue.global.prod.js（離線 Vue），否則 SKIP。
+ * 驗證：v2 掛載後於本地世界開精靈；取消後原卡不變；完成流程後升一級；
+ *        DM 世界提交按鈕停用；service-worker ASSETS 含 level-rules.js／levelup-wizard.js／class-choices.json 且 CACHE=v27。
+ */
+const path = require('path');
+const fs = require('fs');
+const { JSDOM } = require('jsdom');
+const REPO = path.join(__dirname, '../..');
+const VUE_LOCAL = '/tmp/vue.global.prod.js';
+
+if (!fs.existsSync(VUE_LOCAL)) { console.log('SKIP: 無 ' + VUE_LOCAL + '（離線 Vue 不可用）'); process.exit(0); }
+
+let html = fs.readFileSync(path.join(REPO, 'v2/index.html'), 'utf8');
+html = html.replace(/https:\/\/unpkg\.com\/vue@3\/dist\/vue\.global\.prod\.js/, 'file://' + VUE_LOCAL);
+html = html.replace(/<script async src="https:\/\/www\.googletagmanager[^<]*<\/script>/g, '');
+html = html.replace(/<script[^>]*gtag\/js[^>]*><\/script>/g, '');
+
+const vueWarns = [];
+const jsErrors = [];
+
+const dom = new JSDOM(html, {
+  runScripts: 'dangerously',
+  resources: 'usable',
+  url: 'file://' + path.join(REPO, 'v2', 'index.html'),
+  beforeParse(window) {
+    const _store = {};
+    Object.defineProperty(window, 'localStorage', { configurable: true, value: {
+      getItem: (k) => (k in _store ? _store[k] : null),
+      setItem: (k, v) => { _store[k] = String(v); },
+      removeItem: (k) => { delete _store[k]; }, clear: () => { for (const k in _store) delete _store[k]; }
+    }});
+    window.alert = () => {};
+    window.matchMedia = window.matchMedia || (() => ({ matches: false, addListener() {}, removeListener() {} }));
+    window.confirm = () => true;
+    window.console.warn = (...a) => { vueWarns.push(a.map(String).join(' ')); };
+    window.console.error = (...a) => { jsErrors.push(a.map(x => (x && x.stack) ? x.stack : String(x)).join(' ')); };
+    window.fetch = async (url) => {
+      const map = ['core-rules', 'classes', 'items', 'spells', 'sources', 'races', 'feats', 'class-choices'];
+      for (const m of map) if (url.includes(m + '.json')) {
+        try { return { ok: true, json: async () => JSON.parse(fs.readFileSync(path.join(REPO, 'data', m + '.json'), 'utf8')) }; }
+        catch (e) { return { ok: false, json: async () => ({}) }; }
+      }
+      return { ok: true, json: async () => ({}) };
+    };
+  }
+});
+
+let pass = 0, fail = 0; const fails = [];
+function ok(name, cond, extra) { if (cond) { pass++; console.log('  ✅ ' + name); } else { fail++; fails.push(name); console.log('  ❌ ' + name + (extra !== undefined ? '  → ' + JSON.stringify(extra).slice(0, 300) : '')); } }
+
+function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+(async () => {
+  await wait(1200); // 等 app mount + 規則資料載入
+  const w = dom.window, doc = w.document;
+  const vm = w.__vm;
+  ok('Vue app 掛載成功（window.__vm 存在）', !!vm);
+  if (!vm) { finish(); return; }
+  ok('無精靈相關 TypeError/ReferenceError', jsErrors.filter(e => /levelup|wizard|levelupDiv|LEVELUP/i.test(e)).length === 0, jsErrors.slice(0, 3));
+
+  // 建立戰士 L1，指定本地世界
+  const ch = w.DND5E_CHAR.defaultChar();
+  ch.name = '升級戰士';
+  ch.classes = [{ name_en: 'fighter', name: 'Fighter', level: 1 }];
+  ch.hp = { current: 10, max: 30, temp: 0 };
+  vm.chars = [ch];
+  vm.selectedCharId = ch.id;
+  vm.currentView = 'characters';
+  vm.activeModule = 'classes';
+  vm.selectedWorldKey = vm.LOCAL_WORLD_ID;
+  await wait(150);
+
+  ok('本地世界 sessionMode=local', vm.sessionMode === 'local', vm.sessionMode);
+  ok('精靈外掛已載入（DND5E_LEVELUP_WIZARD 存在）', !!w.DND5E_LEVELUP_WIZARD);
+  // levelupData.choices 是整份 class-choices.json（頂層含 classes/choices），故檢查 classes.fighter。
+  ok('class-choices 已載入成功', !!vm.levelupData && !!vm.levelupData.choices && !!(vm.levelupData.choices.classes && vm.levelupData.choices.classes.fighter), vm.levelupData && vm.levelupData.loaded);
+
+  // ===== 本地世界：開精靈 =====
+  const beforeLevel = ch.classes[0].level, beforeMax = ch.hp.max;
+  ok('levelupBtnEnabled（local）', vm.levelupBtnEnabled === true, vm.levelupBtnEnabled);
+  vm.openLevelupWizard();
+  await wait(80);
+  ok('精靈已開啟', vm.levelupOpen === true);
+  ok('第一步為選職業', vm.levelupStep && vm.levelupStep.kind === 'class', vm.levelupStep);
+  ok('DOM 有精靈對話框與 fieldset/legend', !!doc.querySelector('#levelup-wizard') && !!doc.querySelector('#levelup-wizard fieldset legend'));
+
+  // 取消後原卡不變
+  vm.levelupChooseClass('fighter'); await wait(50);
+  vm.cancelLevelup();
+  await wait(80);
+  ok('取消後精靈關閉', vm.levelupOpen === false);
+  ok('取消後原卡不變（等級）', ch.classes[0].level === beforeLevel);
+  ok('取消後原卡不變（HP max）', ch.hp.max === beforeMax);
+
+  // 完成流程：戰士 L1→2 只有 HP 步驟，選職業 → 預覽 → 提交
+  vm.openLevelupWizard(); await wait(80);
+  vm.levelupChooseClass('fighter'); await wait(60);
+  ok('選職業後到預覽', vm.levelupStep && vm.levelupStep.kind === 'preview', vm.levelupStep && vm.levelupStep.kind);
+  const canCommitLocal = vm.levelupCanCommit === true;
+  ok('本地世界可提交（levelupCanCommit=true）', canCommitLocal, vm.levelupCanCommit);
+  // 提交按鈕存在且可按下
+  const btn = doc.querySelector('#levelup-wizard [data-levelup-commit]');
+  ok('提交按鈕存在', !!btn);
+  if (btn) ok('提交按鈕未停用', btn.disabled === false);
+  // 連按兩次
+  vm.commitLevelup(); await wait(200);
+  vm.commitLevelup(); await wait(200);
+  ok('完成流程後升一級（等級 2，不是 3）', ch.classes[0].level === 2, ch.classes[0].level);
+  ok('HP max 已加固定增量（30→36，預設體質 +0）', ch.hp.max === 36, ch.hp.max);
+  ok('提交後精靈關閉並顯示完成', vm.levelupOpen === false && !!vm.levelupResult, { open: vm.levelupOpen, r: vm.levelupResult });
+  // 持久化（走既有存檔路徑）
+  const insts = JSON.parse(w.localStorage.getItem('dnd_instances_v2') || '{}');
+  const inst = insts[ch.id + '@' + vm.LOCAL_WORLD_ID];
+  ok('已走既有存檔路徑寫入 dnd_instances_v2', !!inst && inst.mechanical.classes[0].level === 2, inst && inst.mechanical.classes && inst.mechanical.classes[0]);
+
+  // ===== DM 世界：新 L1 戰士走到最終預覽（只 HP 步驟）→ 提交鍵必存在且 disabled =====
+  const dmCh = w.DND5E_CHAR.defaultChar();
+  dmCh.name = 'DM 戰士';
+  dmCh.id = 'c_dm_fighter_' + Date.now();
+  dmCh.classes = [{ name_en: 'fighter', name: 'Fighter', level: 1 }];
+  dmCh.hp = { current: 10, max: 30, temp: 0 };
+  dmCh.abilities = { str: 10, dex: 12, con: 14, int: 16, wis: 10, cha: 13 };
+  dmCh.abilityBonus = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
+  dmCh.feats = [];
+  vm.chars.push(dmCh);
+  vm.worlds.push({ id: 'w_dm_test', name: 'DM 測試世界', type: 'dm' });
+  await wait(150);
+  vm.selectedWorldKey = 'w_dm_test';
+  await wait(150);
+  ok('DM 世界 sessionMode 非 local', vm.sessionMode !== 'local', vm.sessionMode);
+  ok('DM 世界可開升級預覽按鈕', vm.levelupBtnEnabled === true, vm.levelupBtnEnabled);
+  vm.cancelLevelup(); await wait(40);
+  vm.selectedCharId = dmCh.id;
+  await wait(120);
+  vm.selectedWorldKey = 'w_dm_test';
+  await wait(120);
+  ok('DM 世界已選定（selectedWorldObj.type=dm）', vm.selectedWorldObj && vm.selectedWorldObj.type === 'dm', vm.selectedWorldKey);
+  const lvBeforeDM = dmCh.classes[0].level, maxBeforeDM = dmCh.hp.max;
+  const abBeforeDM = JSON.stringify(dmCh.abilityBonus), featsBeforeDM = (dmCh.feats || []).length;
+  // Snapshot every localStorage key that mentions this character or the DM world.
+  const snapKeys = () => {
+    const out = {};
+    for (let i = 0; i < w.localStorage.length; i++) {
+      const k = w.localStorage.key(i);
+      const v = w.localStorage.getItem(k) || '';
+      if (v.indexOf(dmCh.id) !== -1 || v.indexOf('w_dm_test') !== -1) out[k] = v;
+    }
+    return out;
+  };
+  const snapBefore = snapKeys();
+  vm.openLevelupWizard(); await wait(100);
+  ok('DM 世界可開精靈預覽', vm.levelupOpen === true);
+  vm.levelupChooseClass('fighter'); await wait(100);
+  ok('DM 世界走到最終預覽（preview）', vm.levelupStep && vm.levelupStep.kind === 'preview', vm.levelupStep && vm.levelupStep.kind);
+  ok('DM 世界 levelupCanCommit=false', vm.levelupCanCommit === false, { can: vm.levelupCanCommit, w: vm.selectedWorldObj && vm.selectedWorldObj.type, key: vm.selectedWorldKey, open: vm.levelupOpen, mode: vm.sessionMode });
+  const dbtnNow = doc.querySelector('#levelup-wizard [data-levelup-commit]');
+  ok('DM 世界最終預覽的提交鍵必定存在', !!dbtnNow);
+  ok('DM 世界提交鍵必定 disabled', !!dbtnNow && dbtnNow.disabled === true, dbtnNow && dbtnNow.disabled);
+  vm.commitLevelup(); await wait(300);
+  vm.cancelLevelup(); await wait(200);
+  ok('DM 世界提交無效（等級未變）', dmCh.classes[0].level === lvBeforeDM, dmCh.classes[0].level);
+  ok('DM 世界提交無效（HP max 未變）', dmCh.hp.max === maxBeforeDM, dmCh.hp.max);
+  ok('DM 世界提交無效（abilityBonus 未變）', JSON.stringify(dmCh.abilityBonus) === abBeforeDM, dmCh.abilityBonus);
+  ok('DM 世界提交無效（feats 未變）', (dmCh.feats || []).length === featsBeforeDM, (dmCh.feats || []).length);
+  const snapAfter = snapKeys();
+  const changedKeys = Object.keys(snapAfter).filter(k => snapAfter[k] !== snapBefore[k]);
+  ok('DM 世界未寫入該角色/該世界的新存檔或離線待同步紀錄', changedKeys.length === 0, changedKeys);
+
+  // ===== 本地世界：戰士 3→4 ASI（已有子職）只加一次 abilityBonus =====
+  const asiCh = w.DND5E_CHAR.defaultChar();
+  asiCh.name = 'ASI 戰士';
+  asiCh.id = 'c_asi_fighter_' + Date.now();
+  asiCh.classes = [{ name_en: 'fighter', name: 'Fighter', level: 3, subclass_en: 'Champion' }];
+  asiCh.hp = { current: 20, max: 52, temp: 0 };
+  asiCh.abilities = { str: 10, dex: 12, con: 14, int: 16, wis: 10, cha: 13 };
+  asiCh.abilityBonus = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
+  asiCh.feats = [];
+  vm.chars.push(asiCh);
+  vm.selectedCharId = asiCh.id;
+  await wait(120);
+  vm.selectedWorldKey = vm.LOCAL_WORLD_ID;
+  await wait(120);
+  ok('ASI 角色本地 sessionMode=local', vm.sessionMode === 'local', vm.sessionMode);
+  vm.openLevelupWizard(); await wait(100);
+  vm.levelupChooseClass('fighter'); await wait(100);
+  ok('戰士 3→4 第一步為 ASI', vm.levelupStep && vm.levelupStep.kind === 'asi', vm.levelupStep && vm.levelupStep.kind);
+  vm.levelupAsiMode = 'score'; vm.levelupAsiA = 'con'; vm.levelupAsiB = '';
+  vm.levelupApplyAsi(); await wait(100);
+  ok('ASI 後到預覽且可提交', vm.levelupCanCommit === true, { can: vm.levelupCanCommit, kind: vm.levelupStep && vm.levelupStep.kind });
+  vm.commitLevelup(); await wait(300);
+  ok('ASI 戰士升到 4 級', asiCh.classes[0].level === 4, asiCh.classes[0].level);
+  ok('ASI：abilityBonus.con 只加一次（=2）', asiCh.abilityBonus.con === 2, asiCh.abilityBonus);
+  ok('ASI：abilities 完全不變', asiCh.abilities.con === 14 && asiCh.abilities.str === 10 && asiCh.abilities.int === 16, asiCh.abilities);
+  ok('ASI：feats 多一筆 type:asi', (asiCh.feats || []).length === 1 && asiCh.feats[0].type === 'asi', asiCh.feats);
+
+  // Multi-pick choices must survive incomplete clicks; deselection invalidates committed picks.
+  const bardCh = w.DND5E_CHAR.defaultChar();
+  bardCh.id = 'c_bard_partial_' + Date.now();
+  bardCh.classes = [{ name_en: 'bard', name: 'Bard', level: 2 }];
+  bardCh.skills = ['奧秘', '歷史', '察覺', '說服'];
+  vm.chars.push(bardCh);
+  vm.selectedCharId = bardCh.id; await wait(100);
+  vm.selectedWorldKey = vm.LOCAL_WORLD_ID; await wait(100);
+  vm.openLevelupWizard(); await wait(50);
+  vm.levelupChooseClass('bard'); await wait(50);
+  if (vm.levelupStep.kind === 'subclass') { vm.levelupChooseSubclass('College of Lore'); await wait(50); }
+  if (vm.levelupStep.kind === 'spells') {
+    const opt = vm.levelupStep.knownOptions[0];
+    if (opt) { vm.levelupToggleSpell('known', opt.name_en || opt.name); await wait(30); }
+  }
+  for (let i = 0; i < 4 && vm.levelupStep && vm.levelupStep.kind !== 'choice' && vm.levelupStep.kind !== 'preview'; i++) {
+    if (vm.levelupStep.canNext) { vm.levelupNext(); await wait(30); } else break;
+  }
+  const firstChoice = vm.levelupStep.kind === 'choice' ? vm.levelupStep : null;
+  ok('吟遊詩人升 3 級有多選選項', !!firstChoice && firstChoice.count > 1, vm.levelupStep && {kind: vm.levelupStep.kind, counts: vm.levelupStep.counts, count: vm.levelupStep.count, error: vm.levelupError});
+  if (firstChoice && firstChoice.options.length >= firstChoice.count) {
+    const picks = firstChoice.options.slice(0, firstChoice.count);
+    vm.levelupToggleChoice(firstChoice.key, picks[0]); await wait(20);
+    ok('第一個選項保留但不可進下一步', vm.levelupPartial.choice.length === 1 && vm.levelupStep.canNext === false);
+    picks.slice(1).forEach(x => vm.levelupToggleChoice(firstChoice.key, x)); await wait(30);
+    ok('選滿後可進下一步', vm.levelupStep.canNext === true, vm.levelupStep);
+    if (vm.levelupStep.kind === 'preview') { vm.levelupPrev(); await wait(30); }
+    vm.levelupToggleChoice(firstChoice.key, picks[0]); await wait(20);
+    ok('取消一項後不可進下一步', vm.levelupStep.canNext === false && vm.levelupPartial.choice.length === picks.length - 1, { kind: vm.levelupStep.kind, partial: vm.levelupPartial.choice });
+  }
+  vm.cancelLevelup();
+  const spellCh = w.DND5E_CHAR.defaultChar();
+  spellCh.id = 'c_wiz_partial_' + Date.now();
+  spellCh.classes = [{ name_en: 'wizard', name: 'Wizard', level: 9, subclass_en: 'School of Evocation' }];
+  vm.chars.push(spellCh); vm.selectedCharId = spellCh.id; await wait(80);
+  vm.openLevelupWizard(); await wait(40);
+  vm.levelupChooseClass('wizard'); await wait(40);
+  const sp = vm.levelupStep;
+  ok('法師升 10 級有複數法術選項', sp.kind === 'spells' && Object.values(sp.counts).reduce((a, b) => a + b, 0) > 1, sp.counts);
+  if (sp.kind === 'spells') {
+    let first = true;
+    for (const [group, options] of [['cantrips', sp.cantripOptions], ['known', sp.knownOptions], ['prepared', sp.preparedOptions], ['spellbook', sp.spellbookOptions]]) {
+      for (const o of (options || []).slice(0, sp.counts[group] || 0)) {
+        vm.levelupToggleSpell(group, o.name_en || o.name); await wait(10);
+        if (first) { ok('首個法術保留但不可進下一步', vm.levelupPartial.spells[group].length === 1 && vm.levelupStep.canNext === false); first = false; }
+      }
+    }
+    ok('所有法術選滿後可進下一步', vm.levelupStep.canNext === true, vm.levelupStep.kind);
+  }
+  vm.cancelLevelup();
+
+  // ===== service-worker 檢查 =====
+  const sw = fs.readFileSync(path.join(REPO, 'v2/service-worker.js'), 'utf8');
+  ok("SW CACHE='dnd-v2-v27'", /const CACHE = 'dnd-v2-v27'/.test(sw));
+  ok('SW ASSETS 含 ../shared/level-rules.js', sw.includes("'../shared/level-rules.js'"));
+  ok('SW ASSETS 含 ../shared/levelup-wizard.js', sw.includes("'../shared/levelup-wizard.js'"));
+  ok('SW ASSETS 含 ../data/class-choices.json', sw.includes("'../data/class-choices.json'"));
+
+  finish();
+
+  function finish() {
+    console.log('\n================ B 期升級精靈 UI 結果 (jsdom) ================');
+    console.log('PASS: ' + pass + '  FAIL: ' + fail);
+    if (fail) { console.log('失敗:\n - ' + fails.join('\n - ')); process.exit(1); }
+    console.log('✅ 全部通過');
+    process.exit(0);
+  }
+})().catch(e => { console.error(e); process.exit(1); });

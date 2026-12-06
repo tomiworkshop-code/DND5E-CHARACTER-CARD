@@ -243,3 +243,20 @@
 - `fighting_style` 依職業不同：戰士 11（PHB 6＋TCE 5）、聖騎士 7、遊俠 7、劍舞學院詩人 2（`subclass: 'College of Swords'`，L3）。
 - 奇械師灌注本體 16 項（TCE），`Replicate Magic Item` 的可複製物品放在其 `sublist.levels`（2/6/10/14）子清單，不與本體並列；完整物品清單待核，記於 `_meta.uncertain`。
 - 法術位：單職奇械師 `spellSlotsFor().byClass` 必等於 `slots` 與官方表（L1–2 `{1:2}`、L3–4 `{1:3}`、L5–6 `{1:4,2:2}`、L9 `{1:4,2:3,3:2}`）。
+
+## B 期：升級精靈（升級草稿與提交）
+
+- 位置：`shared/levelup-wizard.js`（UMD；Node `require`、瀏覽器 `window.DND5E_LEVELUP_WIZARD`）。純邏輯、不碰 DOM／Vue，不改傳入角色物件；提交回傳新角色與 `updateMap`，由 `v2/app.js` 走既有 `chars` 深層 watch → `shared/store.js` 存檔（`dnd_identities_v2`／`dnd_instances_v2`），不建平行存檔。
+- 建構：`createWizardState({ characters, worlds, localWorldId, classChoices, spells, feats, abilityDefs })`；`open(state,{characterId,worldId})`、`cancel`／`dispose`、`currentStep(state)`。
+- 流程：`chooseClass` → `chooseSubclass`（選後以 `pendingSubclass` 重算同級選項）→ `setAsi`／`setChoices`／`setSpells`（`fillSpellsAuto` 為輔助）→ `next`／`prev` → `canCommit` → `commit`／`commitResult`。UI 可暫存尚未選滿的複選／法術，選滿後才送入精靈驗證；取消已選選項會用 `clearCurrentStep` 清除該步已驗證值。所有必填項已齊（`allStepsComplete`）時會直接跳到最後一頁 `type:'preview'`（確認頁）；HP 為固定平均，只列在摘要，不是獨立步驟。
+- 邊界：只有本地單人世界（`localWorldId` 或世界 `type` 為 `local`／`solo`）可 `commit`；DM 世界（在線或離線）只可預覽，`canCommit` 為 false、`commit` 回 `error: 'LOCAL_ONLY'`，不寫 mechanical、不產生離線待同步紀錄。
+- 提交前會再核對：角色 ID、世界 ID、該職業在角色上的實際等級與子職業（不符回 `MISMATCH`／`STALE`）、以凍結的升級前職業重新 `planLevelUp`（不符回 `PLAN_CHANGED`）、所有步驟已填（`STEP_INCOMPLETE`）。狀態已提交後再 `commit` 回 `ALREADY_COMMITTED`（連按只升一級）。
+- 寫入欄位（只改該角色該世界）：目標職業 `level +1`；子職業 `subclass_en`；選項寫入 `classes[i].choices[key]`（附加，不覆寫原有）；見下方 ASI／專長寫入規則；專長加入 `feats`；戲法記於 `classes[i].cantrips` 與 `cantrips`，已知／準備／法術書進 `spellbook`（去重、含 `spellsText` 區塊）；`hp.max` 加固定增量（`hp.current` 不動）；法術位上限依新等級放寬（`used` 保留，不重置）；`resources` 原樣保留。
+- **HP 體質加值**：體質調整值以「有效屬性」計算＝`abilities.con`（預設 10）+ `abilityBonus.con`，與 v2 顯示屬性一致（例：con 14、abilityBonus.con 2 → +3）。
+  若本次升級的 ASI 提高體質，**本級 HP 仍用升級前的有效體質**（5e 不追溯），新值從下一級起生效；`planLevelUp` 的 `conMod`／`abilityMods` 由精靈以升級前角色傳入。
+- **專精 expertise**：資料未提供 `options` 時，候選＝角色已熟練且尚未專精的技能（18 項技能中文名）；角色無技能資料時以 18 項技能為候選。存於 `classes[i].choices.expertise`（中文技能名陣列）。
+- ASI 寫入（與 v2 `applyASI()` 完全一致）：**只改 `abilityBonus`，絕不改 `abilities`**。單項 = +2；兩項不同屬性 = 各 +1。上限檢查以有效屬性 `abilities[k]`（預設 10）+ `abilityBonus[k]` + 本次提升 ≤ 20，`setAsi` 與 `commit` 兩處都檢查，超上限回 `ABILITY_CAPPED` 且不寫入。每次升級只套用一次增量（合併區段不重算、不累加）。`feats` 追加一筆 `{ id, type:'asi', name:'屬性值提升', detail, applied }`（`applied` 例 `{con:2}` 或 `{con:1,dex:1}`），供 `featsRemaining` 計數與 `removeFeatEntry` 還原。
+- 專長寫入：`feats` 追加一筆 `{ id, type:'feat', name, name_en, source, prereq, half, desc }`（同 v2 `addFeat()` 形狀；`desc` 留空，不放原文）。
+- `feats` 合併：只保留原本（凍結基準）已有的條目，再加上本次升級新增的條目，不重複疊加。
+- 無法安全映射的選項：整次提交以 `UNMAPPED_CHOICE` 拒絕、角色完全不變。現況只剩本身沒有選項詞表的種類（例如奇械師灌注 `infusions`、圖騰、大地地形、龍族祖先、劍聖武器、知識領域額外技能）；有詞表或無詞表的純名稱清單（戰鬥風格、戰技、專精、宿敵、自然探索者、魔法奧秘、契術師恩賜、元素戒律）皆可存入 `classes[i].choices[key]`。
+- 測試：`node archive/dev-scratch/test_levelup_wizard.js`（純邏輯）、`node archive/dev-scratch/test_levelup_ui_jsdom.js`（需 `/tmp/vue.global.prod.js`）、`node archive/dev-scratch/test_levelup_all_classes.js`（13 職業 L1→20＋兼職；奇械師灌注無安全欄位，斷言整次拒絕 `UNMAPPED_CHOICE` 且角色不變）。

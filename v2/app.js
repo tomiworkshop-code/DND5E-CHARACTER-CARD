@@ -242,6 +242,286 @@
           applyHp((sign < 0 ? -1 : 1) * amt);
           diceState.hpAmount = 0;
         };
+        /* ===== B 期：升級精靈接線（純邏輯在 shared/levelup-wizard.js）===== */
+        // Reactive wrapper; the fetched data lives in a non-reactive holder and is swapped in whole.
+        const _levelupHolder = { data: null };
+        const levelupData = Vue.reactive({ choices: null, error: '', loaded: false });
+        const levelupOpen = ref(false);
+        const levelupState = Vue.shallowRef(null);
+        const levelupStep = ref(null);
+        const levelupError = ref('');
+        const levelupResult = ref(null);
+        const levelupSelCharId = ref('');
+        const levelupAsiA = ref('str');
+        const levelupAsiB = ref('');
+        const levelupAsiMode = ref('score');
+        const levelupAsiFeat = ref('');
+        // UI-only partial picks; the wizard stores a step only when its count is complete.
+        const levelupPartial = Vue.reactive({ id: '', choice: [], spells: { cantrips: [], known: [], prepared: [], spellbook: [] } });
+
+        const loadLevelupData = async () => {
+          try {
+            const d = await loadRuleJson(activeRuleVersion.value, 'class-choices.json');
+            if (!d || !d.choices) throw new Error('class-choices.json 缺少 choices');
+            // 以 reactive 物件承載，Vue 才能追蹤載入完成。
+            _levelupHolder.data = d;
+            levelupData.choices = d;
+            levelupData.loaded = true; levelupData.error = '';
+          } catch (e) {
+            levelupData.loaded = false;
+            levelupData.error = '升級規則資料載入失敗：' + (e && e.message ? e.message : e);
+          }
+          return levelupData.loaded;
+        };
+        loadLevelupData();
+        const levelupRetryLoad = () => loadLevelupData();
+        const levelupWiz = () => window.DND5E_LEVELUP_WIZARD || null;
+        // Lazy: only evaluated once the wizard is open (avoids touching sessionMode at setup).
+        const levelupBtnEnabled = computed(() => !!(levelupData.loaded && selectedWorldObj.value && selectedChar.value));
+        const levelupCanCommit = computed(() => {
+          const W = levelupWiz();
+          if (!levelupOpen.value || !W || !levelupState.value) return false;
+          // DM-hosted worlds are preview-only (both connected and offline-dm views).
+          const w = selectedWorldObj.value;
+          if (!w || w.type === 'dm') return false;
+          if (!W.canCommit(levelupState.value)) return false;
+          return sessionMode.value === 'local';
+        });
+        const levelupSummary = computed(() => {
+          const st = levelupState.value;
+          if (!st || !st.plan) return null;
+          return { plan: st.plan, lines: levelupPreviewLines(st) };
+        });
+        function levelupPreviewLines(st) {
+          const rows = [];
+          const plan = st.plan;
+          if (!plan) return rows;
+          const lab = levelupLab(plan.class);
+          rows.push({ label: '職業等級', value: lab + ' ' + plan.currentLevel + ' → ' + plan.newLevel });
+          rows.push({ label: 'HP 上限', value: '+' + (plan.hpGain || 0) });
+          const d = st.draft;
+          if (d && d.asi) {
+            const aZh = levelupAbilityZh();
+            rows.push({ label: '屬性／專長', value: d.asi.type === 'feat' ? ('專長：' + d.asi.feat) : ('+' + (d.asi.b ? 1 : 2) + ' ' + (aZh[d.asi.a] || d.asi.a) + (d.asi.b ? '、' + (aZh[d.asi.b] || d.asi.b) : '')) });
+          }
+          if (d && d.pendingSubclass) rows.push({ label: '子職業', value: d.pendingSubclass });
+          return rows;
+        }
+        function levelupAbilityZh() {
+          const out = {};
+          (abilityDefs || []).forEach(a => { out[a.key] = a.zh; });
+          return out;
+        }
+        const levelupAbilityDefs = computed(() => abilityDefs || []);
+        const levelupFeatOptions = computed(() => (availableFeats.value || []).filter(f => f && f.name_en));
+        const levelupClasses = computed(() => {
+          const st = levelupState.value;
+          return (st && st.availableClasses) || [];
+        });
+        const levelupSpellGroups = (step) => [
+          { key: 'cantrips', label: '戲法', count: step.counts.cantrips || 0, options: step.cantripOptions || [] },
+          { key: 'known', label: '已知法術', count: step.counts.known || 0, options: step.knownOptions || [] },
+          { key: 'prepared', label: '準備法術', count: step.counts.prepared || 0, options: step.preparedOptions || [] },
+          { key: 'spellbook', label: '法術書', count: step.counts.spellbook || 0, options: step.spellbookOptions || [] }
+        ];
+        function levelupAsiText(asi) {
+          const zh = levelupAbilityZh();
+          return '+' + (asi.b ? 1 : 2) + ' ' + (zh[asi.a] || asi.a) + (asi.b ? '、' + (zh[asi.b] || asi.b) : '');
+        }
+        function levelupLab(clsKey) {
+          const c = levelupData.choices && levelupData.choices.classes && levelupData.choices.classes[clsKey];
+          return (c && c.name_zh) || clsKey;
+        }
+        function levelupClassName(k) {
+          const W = levelupWiz();
+          return (W && W.classLabel(levelupData.choices, k).name_zh) || k;
+        }
+        function levelupClassLevel(clsK) {
+          const ch = selectedChar.value;
+          if (!ch) return 0;
+          const hit = (ch.classes || []).find(c => c && String(c.name_en || c.name || '').toLowerCase() === clsK);
+          return hit ? (Number(hit.level) || 0) : 0;
+        }
+        const levelupOptionLabel = (clsK, choiceKey, name) => {
+          const def = (((levelupData.choices || {}).choices || {})[clsK] || {})[choiceKey] || null;
+          const hit = def && (def.options || []).find(o => String(o.name_en).toLowerCase() === String(name).toLowerCase());
+          return hit ? (hit.name_zh || hit.name_en || name) : name;
+        };
+
+        function levelupErrorText(code) {
+          const map = {
+            CHAR_NOT_FOUND: '找不到角色。', NOT_OPEN: '精靈未開啟。', ALREADY_COMMITTED: '這次升級已提交。',
+            LOCAL_ONLY: 'DM 託管世界只能預覽，升級請由 DM 執行。', MISMATCH: '角色資料已變更，請重新開啟精靈。',
+            STALE: '角色的職業等級已改變，請重新開啟精靈。', PLAN_CHANGED: '升級計畫已失效，請重新開啟精靈。',
+            STEP_INCOMPLETE: '尚有步驟未完成。', CHOICE_UNDER: '選項數量不足。', CHOICE_OVER: '選項數量超出上限。',
+            CHOICE_DUPLICATE: '有重複的選項。', CHOICE_NOT_AVAILABLE: '選項不符先決條件或不可選。',
+            SPELL_UNDER: '法術數量不足。', SPELL_OVER: '法術數量超出上限。', SPELL_DUPLICATE: '法術重複。',
+            SPELL_NOT_AVAILABLE: '法術不在本職業可選清單。', SPELL_ALREADY_KNOWN: '此戲法已會。',
+            ASI_SAME_ABILITY: '兩個屬性不可相同。', ABILITY_CAPPED: '屬性已達上限。', FEAT_INVALID: '專長不可選。',
+            SUBCLASS_NOT_FOUND: '子職業名稱不合法。', UNMAPPED_CHOICE: '部分選項目前無法安全存檔，整個提交已取消。'
+          };
+          return map[code] || ('升級未完成（' + code + '）。');
+        }
+        function levelupRefreshStep() {
+          const W = levelupWiz();
+          const st = levelupState.value;
+          if (!W || !st) { levelupStep.value = null; return; }
+          levelupStep.value = W.currentStep(st);
+          levelupSyncPartial(levelupStep.value);
+        }
+        function levelupSyncPartial(step, force) {
+          const id = step ? [step.kind, step.index, step.key || ''].join(':') : '';
+          if (!force && id === levelupPartial.id) return;
+          levelupPartial.id = id;
+          levelupPartial.choice = step && step.kind === 'choice' ? (step.chosen || []).slice() : [];
+          const sp = step && step.kind === 'spells' ? (step.chosen || {}) : {};
+          levelupPartial.spells = { cantrips: (sp.cantrips || []).slice(), known: (sp.known || []).slice(), prepared: (sp.prepared || []).slice(), spellbook: (sp.spellbook || []).slice() };
+        }
+        const levelupHasPick = (list, name) => (list || []).some(x => String(x).toLowerCase() === String(name).toLowerCase());
+        function levelupResetInputs() {
+          levelupAsiA.value = 'str'; levelupAsiB.value = ''; levelupAsiMode.value = 'score'; levelupError.value = '';
+        }
+        function openLevelupWizard() {
+          const W = levelupWiz();
+          if (!W) { levelupError.value = '升級精靈模組未載入。'; return; }
+          if (!levelupData.loaded) { levelupError.value = levelupData.error || '升級規則資料未載入。'; return; }
+          const ch = selectedChar.value;
+          if (!ch) { levelupError.value = '請先選擇角色。'; return; }
+          levelupSelCharId.value = ch.id;
+          const st = W.createWizardState({
+            characters: chars.value, worlds: worlds.value, localWorldId: DEFAULT_WORLD_ID,
+            classChoices: levelupData.choices, spells: availableSpells.value || [], feats: availableFeats.value || [],
+            abilityDefs: abilityDefs || []
+          });
+          const r = W.open(st, { characterId: ch.id, worldId: selectedWorldKey.value });
+          if (!r.ok) { levelupError.value = levelupErrorText(r.error); return; }
+          levelupState.value = st;
+          levelupResult.value = null;
+          levelupPartial.id = '';
+          levelupOpen.value = true;
+          levelupResetInputs();
+          levelupRefreshStep();
+        }
+        function cancelLevelup() {
+          const W = levelupWiz();
+          if (W && levelupState.value) W.cancel(levelupState.value);
+          levelupState.value = null; levelupStep.value = null; levelupOpen.value = false; levelupError.value = '';
+          levelupPartial.id = '';
+        }
+        function levelupChooseClass(clsK) {
+          const W = levelupWiz(); if (!W || !levelupState.value) return;
+          const r = W.chooseClass(levelupState.value, clsK);
+          if (!r.ok) { levelupError.value = levelupErrorText(r.error); return; }
+          levelupError.value = '';
+          levelupRefreshStep();
+        }
+        function levelupChooseSubclass(name) {
+          const W = levelupWiz(); if (!W || !levelupState.value) return;
+          const r = W.chooseSubclass(levelupState.value, name);
+          if (!r.ok) { levelupError.value = levelupErrorText(r.error); return; }
+          levelupError.value = '';
+          levelupRefreshStep();
+        }
+        function levelupApplyAsi() {
+          const W = levelupWiz(); if (!W || !levelupState.value) return;
+          let val;
+          if (levelupAsiMode.value === 'feat') val = { type: 'feat', feat: levelupAsiFeat.value };
+          else val = { type: 'score', a: levelupAsiA.value, b: levelupAsiB.value || undefined };
+          const r = W.setAsi(levelupState.value, val);
+          if (!r.ok) { levelupError.value = levelupErrorText(r.error); return; }
+          levelupError.value = '';
+          levelupRefreshStep();
+        }
+        function levelupToggleChoice(choiceKey, name) {
+          const W = levelupWiz(); const st = levelupState.value; const step = levelupStep.value;
+          if (!W || !st || !step || step.kind !== 'choice') return;
+          const cur = levelupPartial.choice.slice();
+          const i = cur.findIndex(x => String(x).toLowerCase() === String(name).toLowerCase());
+          if (i === -1) {
+            if (cur.length >= step.count) { levelupError.value = '已達應選數量（' + step.count + '），請先取消其他選項。'; return; }
+            cur.push(name);
+          } else cur.splice(i, 1);
+          levelupPartial.choice = cur;
+          if (cur.length !== step.count) {
+            if (W.clearCurrentStep) W.clearCurrentStep(st);
+            levelupError.value = '';
+            levelupStep.value = W.currentStep(st);
+            return;
+          }
+          const r = W.setChoices(st, choiceKey, cur);
+          if (!r.ok) { levelupError.value = levelupErrorText(r.error); return; }
+          levelupError.value = '';
+          levelupRefreshStep();
+        }
+        function levelupToggleSpell(group, name) {
+          const W = levelupWiz(); const st = levelupState.value; const step = levelupStep.value;
+          if (!W || !st || !step || step.kind !== 'spells') return;
+          const sel = levelupPartial.spells || {};
+          const cur = { cantrips: (sel.cantrips || []).slice(), known: (sel.known || []).slice(), prepared: (sel.prepared || []).slice(), spellbook: (sel.spellbook || []).slice() };
+          const arr = cur[group];
+          const i = arr.findIndex(x => String(x).toLowerCase() === String(name).toLowerCase());
+          if (i === -1) {
+            if (arr.length >= (step.counts[group] || 0)) { levelupError.value = '已達應選數量，請先取消其他選項。'; return; }
+            arr.push(name);
+          } else arr.splice(i, 1);
+          levelupPartial.spells = cur;
+          const groups = ['cantrips', 'known', 'prepared', 'spellbook'];
+          if (groups.some(g => cur[g].length !== (step.counts[g] || 0))) {
+            if (W.clearCurrentStep) W.clearCurrentStep(st);
+            levelupError.value = '';
+            levelupStep.value = W.currentStep(st);
+            return;
+          }
+          const r = W.setSpells(st, cur);
+          if (!r.ok) { levelupError.value = levelupErrorText(r.error); return; }
+          levelupError.value = '';
+          levelupRefreshStep();
+        }
+        function levelupNext() {
+          const W = levelupWiz(); if (!W || !levelupState.value) return;
+          const r = W.next(levelupState.value);
+          if (!r.ok) {
+            levelupError.value = levelupErrorText(r.error);
+            // 焦點移到第一個可操作的選項或提交鍵（錯誤已顯示在 #lu-error）。
+            const box = document.getElementById('levelup-wizard');
+            if (box) {
+              const focus = box.querySelector('#lu-choice-options input, #lu-spell-options input, #lu-asi-a, #lu-subclass-options input, [data-levelup-commit]');
+              if (focus && focus.focus) focus.focus();
+            }
+            return;
+          }
+          levelupError.value = '';
+          levelupRefreshStep();
+        }
+        function levelupPrev() {
+          const W = levelupWiz(); if (!W || !levelupState.value) return;
+          const r = W.prev(levelupState.value);
+          if (r.ok) { levelupError.value = ''; levelupRefreshStep(); }
+        }
+        function levelupSelectedCharChanged() {
+          if (levelupOpen.value) cancelLevelup();
+        }
+        function commitLevelup() {
+          const W = levelupWiz(); const st = levelupState.value;
+          if (!W || !st || !levelupOpen.value) return;
+          // Hard guard: never write from a DM-hosted world (UI + logic both enforce).
+          const _w = selectedWorldObj.value;
+          if (!_w || _w.type === 'dm') { levelupError.value = levelupErrorText('LOCAL_ONLY'); return; }
+          const ch = levelupSelectedChar();
+          if (!ch) { levelupError.value = levelupErrorText('CHAR_NOT_FOUND'); return; }
+          const r = W.commit(st);
+          if (!r.ok) { levelupError.value = levelupErrorText(r.error); return; }
+          const nc = r.character;
+          Object.keys(nc).forEach(k => { ch[k] = nc[k]; });
+          levelupResult.value = { name: ch.name || '角色', className: levelupClassName((st.plan && st.plan.class) || '') };
+          levelupOpen.value = false;
+          levelupState.value = null; levelupStep.value = null; levelupError.value = '';
+        }
+        function levelupSelectedChar() {
+          const id = (levelupState.value && levelupState.value.draft && levelupState.value.draft.characterId) || levelupSelCharId.value;
+          return (chars.value || []).find(c => c && c.id === id) || null;
+        }
+
         const availableSpells = ref([]);
         const newSpellQuery = ref('');
         const spellFilterLevel = ref('');
@@ -961,6 +1241,10 @@
         });
 
         // 當世界切換時，退出內頁以防狀態混亂（可選，增加安全感）
+        // 換角色或換世界（或離開本地模式）即丟棄升級草稿。
+        watch([selectedCharId, selectedWorldKey], () => {
+          if (levelupOpen.value) cancelLevelup();
+        });
         watch(selectedWorldKey, () => {
           if (activeModule.value !== 'story') {
              // activeModule.value = null; // 暫不強制關閉，讓使用者在不同世界間快速比對數值也是一種好體驗
@@ -1941,6 +2225,14 @@
         };
 
         return {
+          /* B 期升級精靈 */
+          levelupData, levelupOpen, levelupStep, levelupError, levelupResult,
+          levelupBtnEnabled, levelupCanCommit, levelupSummary, levelupSelCharId,
+          levelupAsiA, levelupAsiB, levelupAsiMode, levelupAsiFeat, levelupPartial, levelupHasPick, levelupToggleChoice, levelupToggleSpell, levelupRetryLoad,
+          openLevelupWizard, cancelLevelup, levelupChooseClass, levelupChooseSubclass,
+          levelupApplyAsi, levelupNext, levelupPrev, commitLevelup,
+          levelupClassName, levelupClassLevel, levelupOptionLabel, levelupAsiText,
+          levelupAbilityDefs, levelupFeatOptions, levelupClasses, levelupSpellGroups,
           /* PR-Local-2/3 新增暴露 */
           connectedWorldId,
           diceState,
