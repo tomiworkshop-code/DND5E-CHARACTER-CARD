@@ -522,6 +522,214 @@
           return (chars.value || []).find(c => c && c.id === id) || null;
         }
 
+        /* ===== C 期：等級紀錄與逐級修改（純邏輯在 shared/level-history.js）===== */
+        const SPELL_GROUPS_UI = ['cantrips', 'known', 'prepared', 'spellbook'];
+        const levelHistory = Vue.reactive({
+          open: false, classKey: '', editOpen: false, editLevel: 0, error: '', affected: [], result: '',
+          edit: { subclass: '', asiType: 'keep', asiA: 'str', asiB: '', feat: '', choices: {}, spells: { cantrips: [], known: [], prepared: [], spellbook: [] } },
+          free: false
+        });
+        const levelHistoryLib = () => window.DND5E_LEVEL_HISTORY || null;
+        const lhCtx = () => ({ classChoices: levelupData.choices, spells: availableSpells.value || [], feats: availableFeats.value || [],
+          abilityDefs: abilityDefs || [], worlds: worlds.value, localWorldId: DEFAULT_WORLD_ID });
+        // DM-hosted worlds are view-only: both the UI and the logic refuse writes.
+        const levelHistoryReadOnly = computed(() => {
+          const w = selectedWorldObj.value;
+          const lib = levelHistoryLib();
+          if (!levelHistoryLib()) return true;
+          return !lib.isLocalWorld(lhCtx(), selectedWorldKey.value) || sessionMode.value === 'connected';
+        });
+        const levelHistoryData = computed(() => {
+          const lib = levelHistoryLib();
+          const ch = selectedChar.value;
+          if (!lib || !ch) return { classes: [] };
+          return lib.buildHistory(lhCtx(), ch);
+        });
+        const levelHistoryClasses = computed(() => levelHistoryData.value.classes || []);
+        const levelHistoryActive = computed(() =>
+          levelHistoryClasses.value.find(c => c.classKey === levelHistory.classKey) || levelHistoryClasses.value[0] || null);
+        function _levelHistoryToggle() {
+          levelHistory.open = !levelHistory.open;
+          levelHistory.error = ''; levelHistory.result = '';
+          const first = levelHistoryClasses.value[0];
+          if (first && !levelHistoryClasses.value.some(c => c.classKey === levelHistory.classKey)) levelHistory.classKey = first.classKey;
+        }
+        function levelHistoryTab(k) { levelHistory.classKey = k; levelHistory.error = ''; }
+        function levelHistoryAbilityText(e) {
+          if (!e || !e.asi) return '';
+          if (e.asi.type === 'feat') return '專長：' + e.asi.feat;
+          const zh = levelupAbilityZh();
+          return '+' + (e.asi.b ? 1 : 2) + ' ' + (zh[e.asi.a] || e.asi.a) + (e.asi.b ? '、' + (zh[e.asi.b] || e.asi.b) : '');
+        }
+        function levelHistoryOptionLabel(clsK, ck, name) {
+          return levelupOptionLabel(clsK, ck, name);
+        }
+        // R1 #4: rows inferred from a legacy sheet show their distributed picks and leftovers.
+        function levelHistoryEntryChoices(row) {
+          const e = row && row.entry;
+          if (!e) return { items: [], unplaced: [] };
+          const clsK = levelHistoryGoodKey.value;
+          const items = Object.keys(e.choices || {}).map(ck => ({
+            key: ck, label: levelHistoryChoiceLabel(clsK, ck),
+            names: (e.choices[ck] || []).map(n => levelHistoryOptionLabel(clsK, ck, n))
+          }));
+          const unplaced = Object.keys(e.unplaced || {}).map(ck => ({
+            key: ck, label: levelHistoryChoiceLabel(clsK, ck),
+            names: (e.unplaced[ck] || []).map(n => levelHistoryOptionLabel(clsK, ck, n))
+          }));
+          return { items, unplaced };
+        }
+        function levelHistoryChoiceLabel(clsK, ck) {
+          const ctx = lhCtx();
+          const d = ((ctx.classChoices || {}).choices || {})[clsK] || {};
+          const def = d[ck] || {};
+          return def.label_zh || ck;
+        }
+        function levelHistoryEditLevel(clsK, level) {
+          const lib = levelHistoryLib();
+          if (!lib || !selectedChar.value) return;
+          if (levelHistoryReadOnly.value) { levelHistory.error = 'DM 託管世界只能查看，不可修改。'; return; }
+          const cls = (selectedChar.value.classes || []).find(c => String(c.name_en || c.name || '').toLowerCase() === clsK);
+          const view = lib.entries(lhCtx(), selectedChar.value, clsK);
+          const row = view && view.entries.find(e => e.level === level);
+          const e = row || {};
+          levelHistory.classKey = clsK;
+          levelHistory.editLevel = level;
+          levelHistory.free = false;
+          levelHistory.affected = [];
+          levelHistory.error = '';
+          levelHistory.edit = {
+            subclass: e.subclass || (cls && cls.subclass_en) || '',
+            asiType: e.asi ? e.asi.type : 'keep',
+            asiA: (e.asi && e.asi.type === 'score' && e.asi.a) || 'str',
+            asiB: (e.asi && e.asi.type === 'score' && e.asi.b) || '',
+            feat: (e.asi && e.asi.type === 'feat' && e.asi.feat) || '',
+            choices: {},
+            spells: { cantrips: [], known: [], prepared: [], spellbook: [] }
+          };
+          (view && view.entries || []).forEach(x => {
+            if (x.level < level) Object.keys(x.choices || {}).forEach(ck => { levelHistory.edit.choices[ck] = (levelHistory.edit.choices[ck] || []).concat(x.choices[ck]); });
+          });
+          Object.keys(e.choices || {}).forEach(ck => { levelHistory.edit.choices[ck] = (e.choices[ck] || []).slice(); });
+          levelHistory.subLevel = 0;
+          levelHistory.subOptions = [];
+          levelHistory.choiceDefs = [];
+          levelHistory.spellCounts = null;
+          levelHistory.classKey = clsK;
+          SPELL_GROUPS_UI.forEach(g => { levelHistory.edit.spells[g] = ((e.spells && e.spells[g]) || []).slice(); });
+          levelHistory.editOpen = true;
+        }
+        function levelHistoryCancelEdit() {
+          levelHistory.editOpen = false; levelHistory.affected = []; levelHistory.error = '';
+        }
+        function levelHistoryToggleChoice(ck, name) {
+          const cur = (levelHistory.edit.choices[ck] || []).slice();
+          const i = cur.findIndex(x => String(x).toLowerCase() === String(name).toLowerCase());
+          if (i === -1) cur.push(name); else cur.splice(i, 1);
+          levelHistory.edit.choices[ck] = cur;
+        }
+        function levelHistoryHasChoice(ck, name) {
+          return (levelHistory.edit.choices[ck] || []).some(x => String(x).toLowerCase() === String(name).toLowerCase());
+        }
+        function levelHistoryToggleSpell(g, name) {
+          const cur = (levelHistory.edit.spells[g] || []).slice();
+          const i = cur.findIndex(x => String(x).toLowerCase() === String(name).toLowerCase());
+          if (i === -1) cur.push(name); else cur.splice(i, 1);
+          levelHistory.edit.spells[g] = cur;
+        }
+        const levelHistoryGoodKey = computed(() => (levelHistoryActive.value && levelHistoryActive.value.classKey) || levelHistory.classKey);
+        // Requirements / candidate lists shown by the edit dialog (no writes).
+        const levelHistoryEditInfo = computed(() => {
+          const lib = levelHistoryLib();
+          const empty = { req: null, subOptions: [], choiceDefs: [], spellCounts: null, subLevel: 0, canSubclass: false };
+          if (!lib || !levelHistory.editOpen) return empty;
+          const clsK = levelHistoryGoodKey.value;
+          if (!clsK) return empty;
+          const ctx = lhCtx();
+          const lvl = levelHistory.editLevel;
+          const subSel = levelHistory.edit.subclass || null;
+          const req = lib.requirements(ctx, clsK, lvl, subSel);
+          const subConf = (((ctx.classChoices || {}).subclasses || {})[clsK]) || {};
+          const subLv = Number(subConf.level) || 0;
+          const subOptions = (subConf.list || []).map(x => ({ name_en: x.name_en, name_zh: x.name_zh }));
+          const canSubclass = !!subOptions.length && (levelHistory.free || lvl === subLv);
+          const map = ((ctx.classChoices || {}).choices || {})[clsK] || {};
+          const subNow = subSel || (levelHistoryActive.value && levelHistoryActive.value.subclass) || null;
+          const choiceDefs = (req.choices || []).map(c => {
+            const d = map[c.key] || {};
+            return { key: c.key, label: c.label_zh || c.key, count: c.count, kind: c.kind || d.kind,
+              options: (d.options || []).map(o => ({ name_en: o.name_en, name_zh: o.name_zh })) };
+          });
+          // Subclass-locked options exist only at that subclass's acquisition level.
+          if (subNow && (levelHistory.free || lvl === subLv)) {
+            Object.keys(map).forEach(ck => {
+              const d = map[ck] || {};
+              if (!d.subclass || String(d.subclass).toLowerCase() !== String(subNow).toLowerCase()) return;
+              if (choiceDefs.some(c => c.key === ck)) return;
+              const cnt = Number(d.total || (d.advancement && d.advancement[lvl]) || 0);
+              if (cnt <= 0) return;
+              choiceDefs.push({ key: ck, label: d.label_zh || ck, count: cnt, kind: d.kind, options: (d.options || []).map(o => ({ name_en: o.name_en, name_zh: o.name_zh })) });
+            });
+          }
+          // Current level: the level's own spell additions are not in any plan, so only show what is recorded.
+          const isCurrent = levelHistoryActive.value && lvl === levelHistoryActive.value.level;
+          const spellCounts = req.spells || null;
+          return { req, subOptions, choiceDefs, spellCounts, subLevel: subLv, canSubclass, isCurrent };
+        });
+        function levelHistoryEditPayload() {
+          const ed = levelHistory.edit;
+          const out = { choices: {}, spells: {} };
+          Object.keys(ed.choices || {}).forEach(ck => { if ((ed.choices[ck] || []).length) out.choices[ck] = ed.choices[ck].slice(); });
+          SPELL_GROUPS_UI.forEach(g => { if ((ed.spells[g] || []).length) out.spells[g] = ed.spells[g].slice(); });
+          if (ed.subclass) out.subclass = ed.subclass;
+          if (ed.asiType === 'score') out.asi = ed.asiB ? { type: 'score', a: ed.asiA, b: ed.asiB } : { type: 'score', a: ed.asiA };
+          else if (ed.asiType === 'feat') out.asi = { type: 'feat', feat: ed.feat };
+          return out;
+        }
+        function levelHistorySave() {
+          const lib = levelHistoryLib();
+          const ch = selectedChar.value;
+          if (!lib || !ch) return;
+          if (levelHistoryReadOnly.value) { levelHistory.error = 'DM 託管世界只能查看，不可修改。'; return; }
+          const payload = levelHistoryEditPayload();
+          const first = lib.applyEdit(lhCtx(), ch, levelHistory.classKey, levelHistory.editLevel, payload, { free: levelHistory.free, worldId: selectedWorldKey.value });
+          if (!first.ok && first.error === 'AFFECTED') {
+            levelHistory.affected = first.affected || [];
+            levelHistory.error = '此修改會影響之後等級，請確認。';
+            return;
+          }
+          if (!first.ok) { levelHistory.error = levelHistoryErrorText(first.error); return; }
+          levelHistoryCommit(first.character);
+        }
+        function levelHistoryConfirmAffected() {
+          const lib = levelHistoryLib();
+          const ch = selectedChar.value;
+          if (!lib || !ch || levelHistoryReadOnly.value) return;
+          const r = lib.applyEdit(lhCtx(), ch, levelHistory.classKey, levelHistory.editLevel, levelHistoryEditPayload(),
+            { free: levelHistory.free, worldId: selectedWorldKey.value, confirmAffected: true });
+          if (!r.ok) { levelHistory.error = levelHistoryErrorText(r.error); return; }
+          levelHistoryCommit(r.character);
+        }
+        function levelHistoryCommit(nc) {
+          const ch = selectedChar.value;
+          Object.keys(nc).forEach(k => { ch[k] = nc[k]; });
+          levelHistory.editOpen = false; levelHistory.affected = []; levelHistory.error = '';
+          levelHistory.result = '第 ' + levelHistory.editLevel + ' 級紀錄已更新。';
+        }
+        function levelHistoryErrorText(code) {
+          const map = {
+            DM_WORLD_READONLY: 'DM 託管世界只能查看，不可修改。', CHAR_NOT_FOUND: '找不到角色。', CLASS_NOT_FOUND: '找不到此職業。',
+            LEVEL_OVER_MAX: '等級不可超過 20。', ABOVE_CURRENT_LEVEL: '不可修改尚未到達的等級。',
+            NOT_ASI_LEVEL: '此等級不是 ASI／專長等級。', ABILITY_CAPPED: '屬性已達上限 20。', ASI_SAME_ABILITY: '兩個屬性不可相同。',
+            FEAT_INVALID: '專長不可選或無法驗證。', FEAT_DUPLICATE: '此專長已擁有。', FEAT_NOT_FOUND: '找不到此專長。',
+            SUBCLASS_INVALID: '子職業名稱不合法。', SUBCLASS_WRONG_LEVEL: '只有子職業等級可設定子職業。',
+            CHOICE_UNDER: '選項數量不足。', CHOICE_OVER: '選項數量超出上限。', CHOICE_DUPLICATE: '有重複的選項。',
+            CHOICE_NOT_AVAILABLE: '選項不在可選清單。', SPELL_UNDER: '法術數量不足。', SPELL_OVER: '法術數量超出上限。',
+            SPELL_DUPLICATE: '法術重複。', SPELL_NOT_AVAILABLE: '法術不可選。', SPELL_ALREADY_KNOWN: '此戲法已會。'
+          };
+          return map[code] || ('修改未完成（' + code + '）。');
+        }
+
         const availableSpells = ref([]);
         const newSpellQuery = ref('');
         const spellFilterLevel = ref('');
@@ -2233,6 +2441,12 @@
           levelupApplyAsi, levelupNext, levelupPrev, commitLevelup,
           levelupClassName, levelupClassLevel, levelupOptionLabel, levelupAsiText,
           levelupAbilityDefs, levelupFeatOptions, levelupClasses, levelupSpellGroups,
+          /* C 期等級紀錄 */
+          levelHistory, levelHistoryOpen: _levelHistoryToggle, levelHistoryReadOnly, levelHistoryClasses, levelHistoryActive,
+          levelHistoryTab, levelHistoryEditLevel, levelHistoryCancelEdit, levelHistorySave, levelHistoryConfirmAffected,
+          levelHistoryToggleChoice, levelHistoryHasChoice, levelHistoryToggleSpell, levelHistoryAbilityText,
+          levelHistoryOptionLabel, levelHistoryErrorText, levelHistoryEditInfo,
+          levelHistoryEntryChoices, levelHistoryChoiceLabel,
           /* PR-Local-2/3 新增暴露 */
           connectedWorldId,
           diceState,

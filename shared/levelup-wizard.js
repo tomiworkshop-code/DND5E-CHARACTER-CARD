@@ -873,6 +873,14 @@
     upd[next.id] = { worldId: d.worldId, className: d.className };
     var result = { character: next, updateMap: upd, choicesChanged: choicesChanged, base: ch, asi: d.asi, staged: next, _state: state, className: d.className };
     var merged = mergeCommitted(findCharacter(state, d.characterId) || ch, result);
+    // Phase C: record this level in the class level log (target is the merged class entry).
+    var tIdx = -1;
+    (merged.classes || []).forEach(function (c, i) { if (clsKey(c) === d.className) tIdx = i; });
+    if (tIdx !== -1) {
+      var _lg = merged.classes[tIdx].levelLog && typeof merged.classes[tIdx].levelLog === 'object' ? merged.classes[tIdx].levelLog : {};
+      _lg[String(re.newLevel)] = buildLevelLogEntry(state, d, re, merged.classes[tIdx]);
+      merged.classes[tIdx].levelLog = _lg;
+    }
     result.character = merged;
     state.result = result;
     state.status = 'committed';
@@ -880,6 +888,29 @@
   }
 
   function commitResult(state) { return state && state.result ? state.result : null; }
+
+  // Phase C entry shape; plan-level keys are kept under `plan` so later edits stay writable.
+  function buildLevelLogEntry(state, d, re, target) {
+    var e = { source: 'wizard', at: new Date().toISOString(), level: re.newLevel, hpGain: Number(re.hpGain) || 0, plan: { steps: [] } };
+    (re.steps || []).forEach(function (s) {
+      var c = { type: s.type };
+      if (s.key) { c.key = s.key; c.kind = s.kind; c.label_zh = s.label_zh; c.count = s.count; }
+      if (s.type === 'spells') { c.cantrips = s.cantrips; c.known = s.known; c.prepared = s.prepared; c.spellbook = s.spellbook; }
+      if (s.type === 'subclass') { c.level = s.level; c.options = s.options; }
+      e.plan.steps.push(c);
+    });
+    if (d.pendingSubclass && target && target.subclass_en) e.subclass = target.subclass_en;
+    if (d.asi && d.asi.type === 'score') e.asi = d.asi.b ? { type: 'score', a: d.asi.a, b: d.asi.b } : { type: 'score', a: d.asi.a };
+    else if (d.asi && d.asi.type === 'feat') e.asi = { type: 'feat', feat: d.asi.feat };
+    var ch = {};
+    Object.keys(d.chosen || {}).forEach(function (k) { var v = arrOf(d.chosen[k]); if (v.length) ch[k] = v; });
+    if (Object.keys(ch).length) e.choices = ch;
+    if (d.spells) {
+      var spm = { cantrips: arrOf(d.spells.cantrips), known: arrOf(d.spells.known), prepared: arrOf(d.spells.prepared), spellbook: arrOf(d.spells.spellbook) };
+      if (spm.cantrips.length + spm.known.length + spm.prepared.length + spm.spellbook.length) e.spells = spm;
+    }
+    return e;
+  }
 
   // @@WIZ_COMMIT8@@
 

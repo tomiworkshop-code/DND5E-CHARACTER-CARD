@@ -246,9 +246,92 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
   }
   vm.cancelLevelup();
 
+  // ===== C 期：等級紀錄查看＋嚴格模式修改＋DM 唯讀 =====
+  const lhCh = w.DND5E_CHAR.defaultChar();
+  lhCh.id = 'c_lh_rogue_' + Date.now();
+  lhCh.name = '紀錄盜賊';
+  lhCh.classes = [{ name_en: 'rogue', name: 'Rogue', level: 4, subclass_en: 'Thief' }];
+  lhCh.hp = { current: 10, max: 30, temp: 0 };
+  lhCh.abilities = { str: 10, dex: 16, con: 14, int: 10, wis: 10, cha: 10 };
+  lhCh.abilityBonus = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
+  lhCh.feats = [{ type: 'asi', applied: { dex: 2 } }];
+  lhCh.abilityBonus.dex = 2;
+  vm.chars.push(lhCh);
+  vm.selectedCharId = lhCh.id; await wait(100);
+  vm.selectedWorldKey = vm.LOCAL_WORLD_ID; await wait(100);
+  ok('等級紀錄模組已載入', !!w.DND5E_LEVEL_HISTORY);
+  const lhBtn = doc.querySelector('#level-history-btn');
+  ok('等級紀錄按鈕存在', !!lhBtn);
+  if (lhBtn) { lhBtn.dispatchEvent(new w.Event('click')); await wait(100); }
+  ok('等級紀錄面板開啟', !!doc.querySelector('#level-history-panel'));
+  ok('顯示 4 級列', doc.querySelectorAll('#level-history-panel [data-lh-level]').length === 4, doc.querySelectorAll('#level-history-panel [data-lh-level]').length);
+  ok('推定徽章出現', doc.querySelectorAll('#level-history-panel [data-lh-level]').length > 0 && /推定/.test(doc.querySelector('#level-history-panel').textContent));
+  ok('本地世界可編輯（readOnly=false）', vm.levelHistoryReadOnly === false);
+  // 嚴格模式：L4 ASI dex -> Lucky
+  vm.levelHistoryEditLevel('rogue', 4); await wait(100);
+  ok('修改對話框開啟', !!doc.querySelector('#level-history-edit'));
+  vm.levelHistory.edit.asiType = 'feat'; vm.levelHistory.edit.feat = 'Lucky'; await wait(80);
+  ok('自由修改預設關閉', vm.levelHistory.free === false);
+  const saveBtn = doc.querySelector('#lh-save');
+  ok('套用按鈕存在且可按下', !!saveBtn && saveBtn.disabled === false);
+  vm.levelHistorySave(); await wait(200);
+  const doneAffected = vm.levelHistory.affected.length > 0;
+  if (doneAffected) {
+    ok('影響警告出現', !!doc.querySelector('#lh-confirm-affected'));
+    vm.levelHistoryConfirmAffected(); await wait(200);
+  }
+  ok('Lucky 已寫入 feats', lhCh.feats.some(f => f.type === 'feat' && f.name_en === 'Lucky'), lhCh.feats.map(f => f.name_en || f.name));
+  ok('abilityBonus.dex 歸零', (lhCh.abilityBonus.dex || 0) === 0, lhCh.abilityBonus);
+  ok('levelLog.4 已記錄', !!(lhCh.classes[0].levelLog && lhCh.classes[0].levelLog['4']), lhCh.classes[0].levelLog);
+  const instLh = JSON.parse(w.localStorage.getItem('dnd_instances_v2') || '{}');
+  const instLhHit = instLh[lhCh.id + '@' + vm.LOCAL_WORLD_ID];
+  ok('改動走既有存檔路徑', !!instLhHit && !!(instLhHit.mechanical.classes[0].levelLog && instLhHit.mechanical.classes[0].levelLog['4']));
+
+  // R1 #4：舊角色（無 levelLog）的推算選項要顯示在畫面上，超出各級數量的放「未定位」
+  const lgCh = w.DND5E_CHAR.defaultChar();
+  lgCh.id = 'c_lh_legacy_' + Date.now();
+  lgCh.classes = [{ name_en: 'fighter', name: 'Fighter', level: 8, subclass_en: 'Battle Master',
+    choices: { fighting_style: ['Defense'], maneuvers: ['Riposte', 'Parry', 'Trip Attack', 'Menacing Attack', 'Precision Attack', 'Ambush'] } }];
+  lgCh.feats = []; lgCh.abilityBonus = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
+  vm.chars.push(lgCh);
+  vm.selectedWorldKey = vm.LOCAL_WORLD_ID;
+  vm.selectedCharId = lgCh.id; await wait(150);
+  if (!vm.levelHistory.open) { vm.levelHistoryOpen(); await wait(100); }
+  vm.levelHistoryTab('fighter'); await wait(100);
+  const panelLg = doc.querySelector('#level-history-panel');
+  ok('舊角色選項以職業鍵顯示（戰鬥風格）', !!panelLg.querySelector('[data-lh-choice-key="fighting_style"]'), panelLg.textContent.slice(0, 200));
+  ok('L3 顯示戰技 3 項', !!doc.querySelector('[data-lh-level="3"] [data-lh-choice-key="battle_master_maneuvers"]'));
+  ok('L7 顯示戰技 2 項', !!doc.querySelector('[data-lh-level="7"] [data-lh-choice-key="battle_master_maneuvers"]'));
+  ok('多出的戰技在未定位（未定位）', /未定位/.test(panelLg.textContent) && !!panelLg.querySelector('[data-lh-unplaced="1"]'), panelLg.textContent.slice(0, 300));
+  vm.levelHistory.editOpen = false;
+
+  // DM 世界：唯讀
+  const dmLh = w.DND5E_CHAR.defaultChar();
+  dmLh.id = 'c_lh_dm_' + Date.now();
+  dmLh.classes = [{ name_en: 'fighter', name: 'Fighter', level: 3, subclass_en: 'Champion' }];
+  dmLh.abilities = { str: 10, dex: 12, con: 14, int: 16, wis: 10, cha: 13 };
+  dmLh.abilityBonus = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
+  dmLh.feats = [];
+  vm.chars.push(dmLh);
+  vm.selectedWorldKey = 'w_dm_test';
+  vm.selectedCharId = dmLh.id; await wait(150);
+  vm.selectedWorldKey = 'w_dm_test'; await wait(150);
+  vm.levelHistory.editOpen = false; await wait(50);
+  ok('DM 世界等級紀錄唯讀', vm.levelHistoryReadOnly === true);
+  if (!vm.levelHistory.open) { vm.levelHistoryOpen(); await wait(100); }
+  ok('DM 世界顯示唯讀提示', /DM 託管世界/.test((doc.querySelector('#level-history-panel') || { textContent: '' }).textContent));
+  const dmSnap = JSON.stringify({ classes: dmLh.classes, feats: dmLh.feats, bonus: dmLh.abilityBonus });
+  vm.levelHistoryEditLevel('fighter', 3); await wait(80);
+  vm.levelHistory.edit.subclass = 'Battle Master';
+  vm.levelHistorySave(); await wait(150);
+  ok('DM 世界修改被拒（角色不變）', JSON.stringify({ classes: dmLh.classes, feats: dmLh.feats, bonus: dmLh.abilityBonus }) === dmSnap);
+  ok('DM 世界無 levelLog', !dmLh.classes[0].levelLog);
+  vm.levelHistoryCancelEdit && vm.levelHistoryCancelEdit();
+
   // ===== service-worker 檢查 =====
   const sw = fs.readFileSync(path.join(REPO, 'v2/service-worker.js'), 'utf8');
-  ok("SW CACHE='dnd-v2-v27'", /const CACHE = 'dnd-v2-v27'/.test(sw));
+  ok("SW CACHE='dnd-v2-v28'", /const CACHE = 'dnd-v2-v28'/.test(sw));
+  ok('SW ASSETS 含 ../shared/level-history.js', sw.includes("'../shared/level-history.js'"));
   ok('SW ASSETS 含 ../shared/level-rules.js', sw.includes("'../shared/level-rules.js'"));
   ok('SW ASSETS 含 ../shared/levelup-wizard.js', sw.includes("'../shared/levelup-wizard.js'"));
   ok('SW ASSETS 含 ../data/class-choices.json', sw.includes("'../data/class-choices.json'"));

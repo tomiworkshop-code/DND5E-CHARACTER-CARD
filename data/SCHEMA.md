@@ -251,7 +251,7 @@
 - 流程：`chooseClass` → `chooseSubclass`（選後以 `pendingSubclass` 重算同級選項）→ `setAsi`／`setChoices`／`setSpells`（`fillSpellsAuto` 為輔助）→ `next`／`prev` → `canCommit` → `commit`／`commitResult`。UI 可暫存尚未選滿的複選／法術，選滿後才送入精靈驗證；取消已選選項會用 `clearCurrentStep` 清除該步已驗證值。所有必填項已齊（`allStepsComplete`）時會直接跳到最後一頁 `type:'preview'`（確認頁）；HP 為固定平均，只列在摘要，不是獨立步驟。
 - 邊界：只有本地單人世界（`localWorldId` 或世界 `type` 為 `local`／`solo`）可 `commit`；DM 世界（在線或離線）只可預覽，`canCommit` 為 false、`commit` 回 `error: 'LOCAL_ONLY'`，不寫 mechanical、不產生離線待同步紀錄。
 - 提交前會再核對：角色 ID、世界 ID、該職業在角色上的實際等級與子職業（不符回 `MISMATCH`／`STALE`）、以凍結的升級前職業重新 `planLevelUp`（不符回 `PLAN_CHANGED`）、所有步驟已填（`STEP_INCOMPLETE`）。狀態已提交後再 `commit` 回 `ALREADY_COMMITTED`（連按只升一級）。
-- 寫入欄位（只改該角色該世界）：目標職業 `level +1`；子職業 `subclass_en`；選項寫入 `classes[i].choices[key]`（附加，不覆寫原有）；見下方 ASI／專長寫入規則；專長加入 `feats`；戲法記於 `classes[i].cantrips` 與 `cantrips`，已知／準備／法術書進 `spellbook`（去重、含 `spellsText` 區塊）；`hp.max` 加固定增量（`hp.current` 不動）；法術位上限依新等級放寬（`used` 保留，不重置）；`resources` 原樣保留。
+- 寫入欄位（只改該角色該世界，並寫入 `classes[i].levelLog[新等級]`，見 C 期）：目標職業 `level +1`；子職業 `subclass_en`；選項寫入 `classes[i].choices[key]`（附加，不覆寫原有）；見下方 ASI／專長寫入規則；專長加入 `feats`；戲法記於 `classes[i].cantrips` 與 `cantrips`，已知／準備／法術書進 `spellbook`（去重、含 `spellsText` 區塊）；`hp.max` 加固定增量（`hp.current` 不動）；法術位上限依新等級放寬（`used` 保留，不重置）；`resources` 原樣保留。
 - **HP 體質加值**：體質調整值以「有效屬性」計算＝`abilities.con`（預設 10）+ `abilityBonus.con`，與 v2 顯示屬性一致（例：con 14、abilityBonus.con 2 → +3）。
   若本次升級的 ASI 提高體質，**本級 HP 仍用升級前的有效體質**（5e 不追溯），新值從下一級起生效；`planLevelUp` 的 `conMod`／`abilityMods` 由精靈以升級前角色傳入。
 - **專精 expertise**：資料未提供 `options` 時，候選＝角色已熟練且尚未專精的技能（18 項技能中文名）；角色無技能資料時以 18 項技能為候選。存於 `classes[i].choices.expertise`（中文技能名陣列）。
@@ -260,3 +260,31 @@
 - `feats` 合併：只保留原本（凍結基準）已有的條目，再加上本次升級新增的條目，不重複疊加。
 - 無法安全映射的選項：整次提交以 `UNMAPPED_CHOICE` 拒絕、角色完全不變。現況只剩本身沒有選項詞表的種類（例如奇械師灌注 `infusions`、圖騰、大地地形、龍族祖先、劍聖武器、知識領域額外技能）；有詞表或無詞表的純名稱清單（戰鬥風格、戰技、專精、宿敵、自然探索者、魔法奧秘、契術師恩賜、元素戒律）皆可存入 `classes[i].choices[key]`。
 - 測試：`node archive/dev-scratch/test_levelup_wizard.js`（純邏輯）、`node archive/dev-scratch/test_levelup_ui_jsdom.js`（需 `/tmp/vue.global.prod.js`）、`node archive/dev-scratch/test_levelup_all_classes.js`（13 職業 L1→20＋兼職；奇械師灌注無安全欄位，斷言整次拒絕 `UNMAPPED_CHOICE` 且角色不變）。
+
+## C 期：等級紀錄與逐級修改（`classes[i].levelLog`）
+
+- 位置：`shared/level-history.js`（UMD；Node `require`、瀏覽器 `window.DND5E_LEVEL_HISTORY`）；另有 `LevelHistory` 全域別名。純邏輯、不碰 DOM／Vue；**不改傳入角色**，一律回傳新角色物件。規則表不重複：直接使用 `shared/level-rules.js`（`planLevelUp`／`spellsAvailableFor`／`spellSlotsFor` 等）與 `shared/levelup-wizard.js` 的選項詞表。
+- 資料位置：`classes[i].levelLog`（物件，鍵＝職業等級字串 `"1"`…`"20"`），屬既有 mechanical 區，沿用既有存檔／同步，不改 `shared/store.js`。
+- 每筆形狀：`{ level, hpGain, subclass?, asi?, choices?, spells?, source:'wizard'|'edit'|'manual'|'inferred', manual?, needsReview?, needsReviewReason?, plan?, at }`
+  - `asi`：`{type:'score', a, b?}`（b 省略＝該屬性 +2）或 `{type:'feat', feat}`。
+  - `choices`：`{ [選項鍵]: [名稱…] }`（只收實際選了的項目）。
+  - `spells`：`{ cantrips:[], known:[], prepared:[], spellbook:[] }`（只收該級新增／換入者）。
+  - 升級精靈提交時寫入新等級那一筆：`source:'wizard'`、`at`（ISO 字串）、`hpGain`，並附 `plan:{steps:[…]}`（該級計畫步驟快照，供之後逐級修改時保留選項步驟）。
+- **舊角色（無 `levelLog`）**：查看時即時推算，**不自動寫檔**。依 `planLevelUp` 逐級列出應有步驟；現有 `classes[i].choices` 依各級新增數量次序分配、`feats` 中 asi／feat 先後對應 ASI 等級，法術無法定位則顯示「未記錄」。推算項標 `inferred:true`、`source:'inferred'`，UI 顯示「推定」；不明欄位顯示「未記錄」。第一次儲存修改時，才把該職業推算結果與修改一起寫回 `levelLog`。
+- **查看 API**
+  - `buildHistory(ctx, char)` → `{ classes:[{ classKey, classNameZh, level, subclass, logged, rows:[{level, badges, summary, hpGain, entry}] }] }`；`badges` 含 `推定`／`待補`／`已手動修改`。
+  - `entries(ctx, char, classKey)` → 單一職業逐級 entries（有 `levelLog` 時以紀錄為準，缺欄位補自推定）。
+  - `summarize(ctx, char, classKey)`、`requirements(ctx, classKey, level, subclass?)`。
+- `ctx`＝`{ classChoices, spells, feats, abilityDefs, worlds, localWorldId }`（與升級精靈相同的資料）。
+- **逐級修改 API**
+  - `validateEdit(ctx, char, classKey, level, edit, {free})` → `{ok:true}` 或 `{ok:false,error}`。只改單一職業單一等級。
+  - `previewEdit(ctx, char, classKey, level, edit, {free, worldId})` → `{ok:true, affected:[…], character}` 或錯誤（不落地）。
+  - `applyEdit(ctx, char, classKey, level, edit, {free, confirmAffected, worldId})` → `{ok:true, character, affected}` 或 `{ok:false,error}`。`error:'AFFECTED'` 時另附 `affected` 並需 `confirmAffected:true` 重送。
+  - `edit` 可含 `subclass`、`asi`、`choices`、`spells`；未提供的欄位沿用該級現有紀錄。
+- **嚴格模式（預設）**：數量、重複、先決條件、屬性上限 20、專長不可重複等，與升級精靈同一套；子職業只可在子職業等級設定；ASI／專長只可在 ASI 等級新增。錯誤碼：`LEVEL_OVER_MAX`、`ABOVE_CURRENT_LEVEL`、`NOT_ASI_LEVEL`、`ABILITY_CAPPED`、`ASI_SAME_ABILITY`、`FEAT_INVALID`／`FEAT_DUPLICATE`／`FEAT_NOT_FOUND`、`SUBCLASS_INVALID`／`SUBCLASS_WRONG_LEVEL`、`CHOICE_UNDER`／`CHOICE_OVER`／`CHOICE_DUPLICATE`／`CHOICE_NOT_AVAILABLE`、`SPELL_UNDER`／`SPELL_OVER`／`SPELL_DUPLICATE`／`SPELL_NOT_AVAILABLE`／`SPELL_ALREADY_KNOWN`。舊角色目前等級的法術欄位只檢查呼叫者有提交的組別（歷史位置不明）。
+- **自由修改（`free:true`，UI 需明確開啟）**：放寬數量／先決／等級位置檢查，條目標 `manual:true`、`source:'manual'`；UI 顯示「已手動修改」。仍驗證子職業名稱、數值型別，並設硬上限（屬性總值 30）。
+- **affected 與 needsReview**：改寫已建立的子職業、專長或（無舊紀錄時的）ASI 時，回傳 `affected`；使用者確認後，依賴該值的後續等級條目標 `needsReview:true`，並移除在新子職業下不適用的子職業選項。未確認時角色完全不變。
+- **衍生欄位重建**：`abilityBonus` 為各級 ASI 增量總和（只改加值，**不改 `abilities`**）；`feats` 的 asi／feat 條目由紀錄重建（保留未被覆寫的舊條目）；`classes[i].choices` 由各級紀錄合併；`subclass_en`／`subclass_zh` 取紀錄（子職業等級的紀錄優先於舊的平面欄位）；法術書／戲法重建（被換走且無其他等級引用者移除）。HP 上限不重算（保留現行 `hp.max`）。
+- **DM 託管世界**：唯讀。UI（`levelHistoryReadOnly`、按鈕 disabled）與邏輯（`applyEdit` 回 `DM_WORLD_READONLY`）都拒絕；不寫 mechanical、不產生待同步紀錄。`isLocalWorld`／`isDmWorld` 與升級精靈同一判斷。
+- UI：角色頁「📜 等級紀錄」按鈕 → 面板（職業分頁、1–目前等級列、徽章）→ 單級「編輯」對話框（子職業、ASI／專長、職業選項、法術；「自由修改」開關；影響警告＋確認）。
+- 測試：`node archive/dev-scratch/test_level_history.js`（純邏輯，13 職業推定、精靈寫紀錄、嚴格／自由修改、拒絕、DM 唯讀、衍生重建、改後再升級、輸入不變）；`node archive/dev-scratch/test_levelup_ui_jsdom.js`（含查看、一次嚴格修改與 DM 唯讀）。
