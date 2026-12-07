@@ -239,7 +239,7 @@ group('7c. R1 #1/#2/#4：精靈紀錄不被改寫、專長與 ASI 一對一、�
   // 不相關的專長不動
   const keep = JSON.parse(JSON.stringify(r.character));
   keep.feats.push({ id: 'manual-1', type: 'feat', name_en: 'Alert', name: '警覺', desc: 'x', source: 'ASI' });
-  const r2 = LH.applyEdit(CTX, keep, 'rogue', 5, { choices: { expertise: ['Stealth', 'Perception'] } }, { worldId: LOCAL, confirmAffected: true });
+  const r2 = LH.applyEdit(CTX, keep, 'rogue', 1, { choices: { expertise: ['Stealth', 'Perception'] } }, { worldId: LOCAL, confirmAffected: true });
   ok('#2 非 ASI 級別的專長保留（Allowed）', r2.ok && r2.character.feats.some(f => f.name_en === 'Alert'), r2.ok && r2.character.feats.map(f => f.name_en));
 
   // #4：舊角色戰士 8 戰鬥大師，choices 依各級數量分佈
@@ -457,6 +457,37 @@ group('7e. R2 #2：只記錄一級的舊角色（單筆 L4 ASI）改為專長後
   ok('R2#2 完整精靈紀錄改 L4 成功', rw.ok, rw.error);
   ok('R2#2 完整紀錄其他級別原樣', ['2', '3', '5'].every(k => JSON.stringify(rw.character.classes[0].levelLog[k]) === JSON.stringify(wb[k])));
   ok('R2#2 完整紀錄 dex 0 且 feats 只有 Lucky', (rw.character.abilityBonus.dex || 0) === 0 && rw.character.feats.filter(f => f.type === 'feat').length === 1 && !rw.character.feats.some(f => f.type === 'asi'), rw.character.feats.map(f => f.type));
+}
+
+group('14. 精確級別／子職／先決條件與注入防護');
+{
+  const options = (c, lv, sub, picks) => LH.editChoices(CTX, mkChar(c, Math.max(10, lv), sub), c, lv, sub, picks || {});
+  const keys = (c, lv, sub) => options(c, lv, sub).map(d => d.key);
+  ok('戰士 L1 只有戰鬥風格，非 L3 戰技', keys('fighter', 1, 'Battle Master').includes('fighting_style') && !keys('fighter', 1, 'Battle Master').includes('battle_master_maneuvers'));
+  ok('戰士 L3 戰鬥大師有三戰技', options('fighter', 3, 'Battle Master').some(d => d.key === 'battle_master_maneuvers' && d.count === 3));
+  ok('戰士 L7 戰鬥大師另有兩戰技；L4 沒有', options('fighter', 7, 'Battle Master').some(d => d.key === 'battle_master_maneuvers' && d.count === 2) && !keys('fighter', 4, 'Battle Master').includes('battle_master_maneuvers'));
+  ok('勇士 L7 不出戰鬥大師戰技', !keys('fighter', 7, 'Champion').includes('battle_master_maneuvers'));
+  ok('盜賊 L1 專精兩項；L5 無專精；L6 再得兩項', options('rogue', 1, 'Thief').some(d => d.key === 'expertise' && d.count === 2 && d.options.some(o => o.help_zh)) && !keys('rogue', 5, 'Thief').includes('expertise') && options('rogue', 6, 'Thief').some(d => d.key === 'expertise' && d.count === 2));
+  ok('知識牧師 L1 提供技能，生命牧師不提供', keys('cleric', 1, 'Knowledge Domain').includes('knowledge_skills') && !keys('cleric', 1, 'Life Domain').includes('knowledge_skills'));
+  ok('知識學院 L6 魔法奧秘，勇氣學院沒有', options('bard', 6, 'College of Lore').some(d => d.key === 'magical_secrets' && d.count === 2) && !keys('bard', 6, 'College of Valor').includes('magical_secrets'));
+  ok('邪術師 L2 排除九級祈喚、L9 包含', !options('warlock', 2, 'The Fiend').find(d => d.key === 'eldritch_invocations').options.some(o => o.name_en === 'Ascendant Step') && options('warlock', 9, 'The Fiend').find(d => d.key === 'eldritch_invocations').options.some(o => o.name_en === 'Ascendant Step'));
+  ok('缺書契約不出對應祈喚', !options('warlock', 9, 'The Fiend').find(d => d.key === 'eldritch_invocations').options.some(o => o.name_en === 'Book of Ancient Secrets'));
+  const w = mkChar('warlock', 9, 'The Fiend');
+  ok('注入未達級祈喚被拒', LH.validateEdit(CTX, w, 'warlock', 2, { choices: { eldritch_invocations: ['Ascendant Step', 'Beast Speech'] } }).error === 'CHOICE_NOT_AVAILABLE');
+  ok('注入其他子職選擇被拒', LH.validateEdit(CTX, mkChar('fighter', 7, 'Champion'), 'fighter', 7, { choices: { battle_master_maneuvers: ['Ambush', 'Brace'] } }).error === 'CHOICE_WRONG_LEVEL');
+  ok('注入跨級專精被拒', LH.validateEdit(CTX, mkChar('rogue', 5, 'Thief'), 'rogue', 5, { choices: { expertise: ['Stealth', 'Perception'] } }).error === 'CHOICE_WRONG_LEVEL');
+  ok('舊角色的本級既有異常選項原樣帶過仍可修合法 ASI', (() => {
+    const ch = mkChar('fighter', 4, 'Champion'); ch.classes[0].levelLog = { '4': { level: 4, source: 'edit', choices: { battle_master_maneuvers: ['Ambush'] } } };
+    return LH.validateEdit(CTX, ch, 'fighter', 4, { choices: { battle_master_maneuvers: ['Ambush'] }, asi: { type: 'score', a: 'str' } }).ok;
+  })());
+  // Expertise only from existing proficiencies; Knowledge Domain limited to its PHB four.
+  const rp = mkChar('rogue', 6, 'Thief');
+  rp.skills = { '隱匿': { proficient: true }, '察覺': { proficient: true }, '運動': { proficient: false } };
+  const exO = LH.editChoices(CTX, rp, 'rogue', 1, 'Thief', {}).find(d => d.key === 'expertise').options.map(o => o.name_en);
+  ok('專精只列已熟練技能＋盜賊工具', exO.includes('隱匿') && exO.includes('察覺') && exO.includes('盜賊工具') && !exO.includes('運動'));
+  ok('未熟練技能專精被拒', LH.validateEdit(CTX, rp, 'rogue', 1, { choices: { expertise: ['運動', '隱匿'] } }).error === 'CHOICE_NOT_AVAILABLE');
+  const kn = options('cleric', 1, 'Knowledge Domain').find(d => d.key === 'knowledge_skills').options.map(o => o.alias).sort().join(',');
+  ok('知識領域只列四項技能', kn === 'Arcana,History,Nature,Religion');
 }
 
 console.log('');

@@ -1,5 +1,5 @@
 /* 冒險者之書 V2 · Service Worker（統一儀表板） */
-const CACHE = 'dnd-v2-v28';
+const CACHE = 'dnd-v2-v29';
 const ASSETS = [
   './',
   './index.html',
@@ -25,6 +25,7 @@ const ASSETS = [
   '../shared/levelup-wizard.js',
   '../shared/level-history.js',
   '../data/class-choices.json',
+  '../data/option-summaries.json',
   '../data/races.json',
   '../data/spells.json',
   '../data/items.json',

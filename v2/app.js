@@ -274,6 +274,19 @@
           return levelupData.loaded;
         };
         loadLevelupData();
+        // Optional short summaries; absence only falls back to neutral help text.
+        const optionSummaries = Vue.reactive({ subclasses: {}, options: {} });
+        loadRuleJson(activeRuleVersion.value, 'option-summaries.json').then(d => {
+          if (d) { optionSummaries.subclasses = d.subclasses || {}; optionSummaries.options = d.options || {}; }
+        }).catch(() => {});
+        const subclassSummary = (clsK, nameEn) => {
+          const own = (optionSummaries.subclasses[clsK] || {})[nameEn];
+          if (own) return own;
+          const def = (coreRules.CLASSES || []).find(k => String(k.name_en || '').toLowerCase() === clsK);
+          const s = def && (def.subclasses || []).find(x => x.name_en === nameEn);
+          return (s && s.desc_zh) || '';
+        };
+        const optionSummary = (clsK, ck, nameEn) => ((optionSummaries.options[clsK] || {})[ck] || {})[nameEn] || '';
         const levelupRetryLoad = () => loadLevelupData();
         const levelupWiz = () => window.DND5E_LEVELUP_WIZARD || null;
         // Lazy: only evaluated once the wizard is open (avoids touching sessionMode at setup).
@@ -525,7 +538,7 @@
         /* ===== C 期：等級紀錄與逐級修改（純邏輯在 shared/level-history.js）===== */
         const SPELL_GROUPS_UI = ['cantrips', 'known', 'prepared', 'spellbook'];
         const levelHistory = Vue.reactive({
-          open: false, classKey: '', editOpen: false, editLevel: 0, error: '', affected: [], result: '',
+          open: false, classKey: '', editOpen: false, editLevel: 0, error: '', affected: [], affectedPayload: '', result: '', recordedEdit: null,
           edit: { subclass: '', asiType: 'keep', asiA: 'str', asiB: '', feat: '', choices: {}, spells: { cantrips: [], known: [], prepared: [], spellbook: [] } },
           free: false
         });
@@ -607,9 +620,6 @@
             choices: {},
             spells: { cantrips: [], known: [], prepared: [], spellbook: [] }
           };
-          (view && view.entries || []).forEach(x => {
-            if (x.level < level) Object.keys(x.choices || {}).forEach(ck => { levelHistory.edit.choices[ck] = (levelHistory.edit.choices[ck] || []).concat(x.choices[ck]); });
-          });
           Object.keys(e.choices || {}).forEach(ck => { levelHistory.edit.choices[ck] = (e.choices[ck] || []).slice(); });
           levelHistory.subLevel = 0;
           levelHistory.subOptions = [];
@@ -617,10 +627,21 @@
           levelHistory.spellCounts = null;
           levelHistory.classKey = clsK;
           SPELL_GROUPS_UI.forEach(g => { levelHistory.edit.spells[g] = ((e.spells && e.spells[g]) || []).slice(); });
+          levelHistory.recordedEdit = JSON.parse(JSON.stringify(levelHistory.edit));
+          levelHistory.affectedPayload = '';
           levelHistory.editOpen = true;
         }
+        function levelHistoryResetEdit() {
+          if (!levelHistory.editOpen || levelHistoryReadOnly.value || !levelHistory.recordedEdit) return;
+          levelHistory.edit = JSON.parse(JSON.stringify(levelHistory.recordedEdit));
+          levelHistory.affected = []; levelHistory.affectedPayload = ''; levelHistory.error = '';
+        }
+        function levelHistoryClearChoice(ck) {
+          if (levelHistoryReadOnly.value) return;
+          levelHistory.edit.choices[ck] = [];
+        }
         function levelHistoryCancelEdit() {
-          levelHistory.editOpen = false; levelHistory.affected = []; levelHistory.error = '';
+          levelHistory.editOpen = false; levelHistory.affected = []; levelHistory.affectedPayload = ''; levelHistory.error = '';
         }
         function levelHistoryToggleChoice(ck, name) {
           const cur = (levelHistory.edit.choices[ck] || []).slice();
@@ -651,39 +672,47 @@
           const req = lib.requirements(ctx, clsK, lvl, subSel);
           const subConf = (((ctx.classChoices || {}).subclasses || {})[clsK]) || {};
           const subLv = Number(subConf.level) || 0;
-          const subOptions = (subConf.list || []).map(x => ({ name_en: x.name_en, name_zh: x.name_zh }));
-          const canSubclass = !!subOptions.length && (levelHistory.free || lvl === subLv);
-          const map = ((ctx.classChoices || {}).choices || {})[clsK] || {};
-          const subNow = subSel || (levelHistoryActive.value && levelHistoryActive.value.subclass) || null;
-          const choiceDefs = (req.choices || []).map(c => {
-            const d = map[c.key] || {};
-            return { key: c.key, label: c.label_zh || c.key, count: c.count, kind: c.kind || d.kind,
-              options: (d.options || []).map(o => ({ name_en: o.name_en, name_zh: o.name_zh })) };
-          });
-          // Subclass-locked options exist only at that subclass's acquisition level.
-          if (subNow && (levelHistory.free || lvl === subLv)) {
-            Object.keys(map).forEach(ck => {
-              const d = map[ck] || {};
-              if (!d.subclass || String(d.subclass).toLowerCase() !== String(subNow).toLowerCase()) return;
-              if (choiceDefs.some(c => c.key === ck)) return;
-              const cnt = Number(d.total || (d.advancement && d.advancement[lvl]) || 0);
-              if (cnt <= 0) return;
-              choiceDefs.push({ key: ck, label: d.label_zh || ck, count: cnt, kind: d.kind, options: (d.options || []).map(o => ({ name_en: o.name_en, name_zh: o.name_zh })) });
-            });
-          }
+          const subOptions = (subConf.list || []).filter(x => !x.source || ['PHB', 'XGE', 'TCE'].includes(x.source))
+            .map(x => ({ ...x, help: `${x.name_zh || x.name_en}：${subclassSummary(clsK, x.name_en) || (levelupClassName(clsK) + '的子職業路線。')}選定後，後續子職業選項會依此路線篩選。來源：${x.source || 'PHB'}。` }));
+          const canSubclass = !!subOptions.length && lvl === subLv;
+          const subNow = lvl >= subLv ? subSel : null;
+          const choiceDefs = lib.editChoices(ctx, selectedChar.value, clsK, lvl, subNow, levelHistory.edit.choices).map(c => ({
+            ...c, label: c.label_zh || c.key,
+            help: `${levelupClassName(clsK)}第 ${lvl} 級取得 ${c.count} 項${c.label_zh || c.key}；這裡只記錄本級新增的選擇。來源：${c.source}。`,
+            options: c.options.map(o => ({ ...o, help: `${o.help_zh || o.desc_zh || optionSummary(clsK, c.key, o.name_en) || ((c.label_zh || c.key) + '的可選項目；詳細效果請查閱來源。')}${o.prereq ? ' 已符合此級先決條件。' : ''}來源：${o.source || c.source}。` }))
+          }));
           // Current level: the level's own spell additions are not in any plan, so only show what is recorded.
           const isCurrent = levelHistoryActive.value && lvl === levelHistoryActive.value.level;
           const spellCounts = req.spells || null;
           return { req, subOptions, choiceDefs, spellCounts, subLevel: subLv, canSubclass, isCurrent };
         });
+        const levelHistorySubclassHelp = computed(() => {
+          const o = levelHistoryEditInfo.value.subOptions.find(x => x.name_en === levelHistory.edit.subclass);
+          return o ? o.help : '選擇此職業的子職業路線；不選則保持未記錄。';
+        });
+        const levelHistoryFeatHelp = computed(() => {
+          const f = levelupFeatOptions.value.find(x => x.name_en === levelHistory.edit.feat);
+          if (!f) return '請選一項專長；詳情以來源資料為準。';
+          const summary = (f.desc_zh || '').trim();
+          return `${summary || '此專長的詳細效果尚無本地摘要。'}${f.prereq ? ' 先決條件：' + f.prereq + '。' : ''}（${f.source || 'PHB'}）`;
+        });
         function levelHistoryEditPayload() {
           const ed = levelHistory.edit;
           const out = { choices: {}, spells: {} };
-          Object.keys(ed.choices || {}).forEach(ck => { if ((ed.choices[ck] || []).length) out.choices[ck] = ed.choices[ck].slice(); });
+          const visible = new Set(levelHistoryEditInfo.value.choiceDefs.map(c => c.key));
+          const recorded = levelHistory.recordedEdit || { choices: {}, subclass: '' };
+          const sameSub = String(recorded.subclass || '').toLowerCase() === String(ed.subclass || '').toLowerCase();
+          Object.keys(Object.assign({}, recorded.choices, ed.choices)).forEach(ck => {
+            // Hidden picks are never introduced by the dialog; legacy ones survive only if unchanged.
+            const list = visible.has(ck) || levelHistory.free ? (ed.choices[ck] || []) : (sameSub ? (recorded.choices[ck] || []) : []);
+            if (list.length || (recorded.choices[ck] || []).length) out.choices[ck] = list.slice();
+          });
           SPELL_GROUPS_UI.forEach(g => { if ((ed.spells[g] || []).length) out.spells[g] = ed.spells[g].slice(); });
-          if (ed.subclass) out.subclass = ed.subclass;
-          if (ed.asiType === 'score') out.asi = ed.asiB ? { type: 'score', a: ed.asiA, b: ed.asiB } : { type: 'score', a: ed.asiA };
-          else if (ed.asiType === 'feat') out.asi = { type: 'feat', feat: ed.feat };
+          if (ed.subclass && levelHistoryEditInfo.value.canSubclass) out.subclass = ed.subclass;
+          if (levelHistoryEditInfo.value.req && levelHistoryEditInfo.value.req.asi) {
+            if (ed.asiType === 'score') out.asi = ed.asiB ? { type: 'score', a: ed.asiA, b: ed.asiB } : { type: 'score', a: ed.asiA };
+            else if (ed.asiType === 'feat') out.asi = { type: 'feat', feat: ed.feat };
+          }
           return out;
         }
         function levelHistorySave() {
@@ -695,6 +724,7 @@
           const first = lib.applyEdit(lhCtx(), ch, levelHistory.classKey, levelHistory.editLevel, payload, { free: levelHistory.free, worldId: selectedWorldKey.value });
           if (!first.ok && first.error === 'AFFECTED') {
             levelHistory.affected = first.affected || [];
+            levelHistory.affectedPayload = JSON.stringify(payload);
             levelHistory.error = '此修改會影響之後等級，請確認。';
             return;
           }
@@ -705,6 +735,10 @@
           const lib = levelHistoryLib();
           const ch = selectedChar.value;
           if (!lib || !ch || levelHistoryReadOnly.value) return;
+          if (levelHistory.affectedPayload !== JSON.stringify(levelHistoryEditPayload())) {
+            levelHistory.affected = []; levelHistory.affectedPayload = '';
+            levelHistory.error = '選項已變更，請重新按「套用修改」檢查影響。'; return;
+          }
           const r = lib.applyEdit(lhCtx(), ch, levelHistory.classKey, levelHistory.editLevel, levelHistoryEditPayload(),
             { free: levelHistory.free, worldId: selectedWorldKey.value, confirmAffected: true });
           if (!r.ok) { levelHistory.error = levelHistoryErrorText(r.error); return; }
@@ -713,7 +747,7 @@
         function levelHistoryCommit(nc) {
           const ch = selectedChar.value;
           Object.keys(nc).forEach(k => { ch[k] = nc[k]; });
-          levelHistory.editOpen = false; levelHistory.affected = []; levelHistory.error = '';
+          levelHistory.editOpen = false; levelHistory.affected = []; levelHistory.affectedPayload = ''; levelHistory.error = '';
           levelHistory.result = '第 ' + levelHistory.editLevel + ' 級紀錄已更新。';
         }
         function levelHistoryErrorText(code) {
@@ -724,7 +758,7 @@
             FEAT_INVALID: '專長不可選或無法驗證。', FEAT_DUPLICATE: '此專長已擁有。', FEAT_NOT_FOUND: '找不到此專長。',
             SUBCLASS_INVALID: '子職業名稱不合法。', SUBCLASS_WRONG_LEVEL: '只有子職業等級可設定子職業。',
             CHOICE_UNDER: '選項數量不足。', CHOICE_OVER: '選項數量超出上限。', CHOICE_DUPLICATE: '有重複的選項。',
-            CHOICE_NOT_AVAILABLE: '選項不在可選清單。', SPELL_UNDER: '法術數量不足。', SPELL_OVER: '法術數量超出上限。',
+            CHOICE_NOT_AVAILABLE: '選項不符合此級的先決條件或不在可選清單。', CHOICE_WRONG_LEVEL: '此選項並非本職業在此級取得。', SPELL_UNDER: '法術數量不足。', SPELL_OVER: '法術數量超出上限。',
             SPELL_DUPLICATE: '法術重複。', SPELL_NOT_AVAILABLE: '法術不可選。', SPELL_ALREADY_KNOWN: '此戲法已會。'
           };
           return map[code] || ('修改未完成（' + code + '）。');
@@ -2443,9 +2477,9 @@
           levelupAbilityDefs, levelupFeatOptions, levelupClasses, levelupSpellGroups,
           /* C 期等級紀錄 */
           levelHistory, levelHistoryOpen: _levelHistoryToggle, levelHistoryReadOnly, levelHistoryClasses, levelHistoryActive,
-          levelHistoryTab, levelHistoryEditLevel, levelHistoryCancelEdit, levelHistorySave, levelHistoryConfirmAffected,
+          levelHistoryTab, levelHistoryEditLevel, levelHistoryCancelEdit, levelHistoryResetEdit, levelHistoryClearChoice, levelHistorySave, levelHistoryConfirmAffected,
           levelHistoryToggleChoice, levelHistoryHasChoice, levelHistoryToggleSpell, levelHistoryAbilityText,
-          levelHistoryOptionLabel, levelHistoryErrorText, levelHistoryEditInfo,
+          levelHistoryOptionLabel, levelHistoryErrorText, levelHistoryEditInfo, levelHistorySubclassHelp, levelHistoryFeatHelp,
           levelHistoryEntryChoices, levelHistoryChoiceLabel,
           /* PR-Local-2/3 新增暴露 */
           connectedWorldId,

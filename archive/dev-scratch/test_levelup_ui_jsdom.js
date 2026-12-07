@@ -270,7 +270,15 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
   // 嚴格模式：L4 ASI dex -> Lucky
   vm.levelHistoryEditLevel('rogue', 4); await wait(100);
   ok('修改對話框開啟', !!doc.querySelector('#level-history-edit'));
+  ok('第 4 級不展示專精或子職業', !doc.querySelector('[data-lh-edit-choice="expertise"]') && !doc.querySelector('#lh-subclass'));
+  ok('ASI 控制只出現在 ASI 級', !!doc.querySelector('#lh-feat') === false && /屬性提升/.test(doc.querySelector('#level-history-edit').textContent));
+  const recorded = JSON.stringify(lhCh);
   vm.levelHistory.edit.asiType = 'feat'; vm.levelHistory.edit.feat = 'Lucky'; await wait(80);
+  ok('專長有可見來源摘要和輔助描述', /幸運點/.test(doc.querySelector('#lh-feat-help').textContent) && doc.querySelector('#lh-feat').getAttribute('aria-describedby') === 'lh-feat-help');
+  doc.querySelector('#lh-reset').click(); await wait(60);
+  ok('還原本次未儲存修改，不關對話框', vm.levelHistory.editOpen && vm.levelHistory.edit.asiType === 'score' && vm.levelHistory.edit.feat === '');
+  ok('還原不寫角色紀錄', JSON.stringify(lhCh) === recorded);
+  vm.levelHistory.edit.asiType = 'feat'; vm.levelHistory.edit.feat = 'Lucky'; await wait(60);
   ok('自由修改預設關閉', vm.levelHistory.free === false);
   const saveBtn = doc.querySelector('#lh-save');
   ok('套用按鈕存在且可按下', !!saveBtn && saveBtn.disabled === false);
@@ -303,6 +311,26 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
   ok('L3 顯示戰技 3 項', !!doc.querySelector('[data-lh-level="3"] [data-lh-choice-key="battle_master_maneuvers"]'));
   ok('L7 顯示戰技 2 項', !!doc.querySelector('[data-lh-level="7"] [data-lh-choice-key="battle_master_maneuvers"]'));
   ok('多出的戰技在未定位（未定位）', /未定位/.test(panelLg.textContent) && !!panelLg.querySelector('[data-lh-unplaced="1"]'), panelLg.textContent.slice(0, 300));
+  const lgSnap = JSON.stringify(lgCh);
+  vm.levelHistoryEditLevel('fighter', 3); await wait(80);
+  const man = doc.querySelector('[data-lh-edit-choice="battle_master_maneuvers"]');
+  const firstMan = man && man.querySelector('input[type="checkbox"]');
+  ok('L3 戰鬥大師只顯示本級戰技', !!man && !doc.querySelector('[data-lh-edit-choice="fighting_style"]'));
+  ok('戰技有中性來源說明與 aria-describedby', !!firstMan && /來源：(PHB|XGE|TCE)/.test(doc.getElementById(firstMan.getAttribute('aria-describedby')).textContent));
+  ok('子職業選單有說明', /後續子職業選項|子職業路線/.test(doc.querySelector('#lh-subclass-help').textContent) && doc.querySelector('#lh-subclass').getAttribute('aria-describedby') === 'lh-subclass-help');
+  ok('戰鬥大師說明用本地摘要', /戰技/.test(doc.querySelector('#lh-subclass-help').textContent));
+  [...man.querySelectorAll('button')].find(b => /清除/.test(b.textContent)).click(); await wait(40);
+  ok('清除本級戰技只改草稿', (vm.levelHistory.edit.choices.battle_master_maneuvers || []).length === 0 && JSON.stringify(lgCh) === lgSnap);
+  vm.levelHistory.edit.subclass = 'Champion'; await wait(60);
+  ok('切到勇士後隱藏戰鬥大師戰技', !doc.querySelector('[data-lh-edit-choice="battle_master_maneuvers"]'));
+  doc.querySelector('#lh-reset').click(); await wait(60);
+  ok('還原恢復子職與戰技且不儲存', vm.levelHistory.edit.subclass === 'Battle Master' && vm.levelHistory.edit.choices.battle_master_maneuvers.length === 3 && JSON.stringify(lgCh) === lgSnap);
+  vm.levelHistoryCancelEdit(); await wait(40);
+  vm.levelHistoryEditLevel('fighter', 4); await wait(80);
+  ok('L4 不顯示戰技／子職業', !doc.querySelector('[data-lh-edit-choice]') && !doc.querySelector('#lh-subclass'));
+  vm.levelHistoryCancelEdit(); await wait(40);
+  vm.levelHistoryEditLevel('fighter', 7); await wait(80);
+  ok('L7 再次顯示兩項戰技', /需 2/.test((doc.querySelector('[data-lh-edit-choice="battle_master_maneuvers"] legend') || {}).textContent || ''));
   vm.levelHistory.editOpen = false;
 
   // DM 世界：唯讀
@@ -330,7 +358,7 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 
   // ===== service-worker 檢查 =====
   const sw = fs.readFileSync(path.join(REPO, 'v2/service-worker.js'), 'utf8');
-  ok("SW CACHE='dnd-v2-v28'", /const CACHE = 'dnd-v2-v28'/.test(sw));
+  ok("SW CACHE='dnd-v2-v29'", /const CACHE = 'dnd-v2-v29'/.test(sw));
   ok('SW ASSETS 含 ../shared/level-history.js', sw.includes("'../shared/level-history.js'"));
   ok('SW ASSETS 含 ../shared/level-rules.js', sw.includes("'../shared/level-rules.js'"));
   ok('SW ASSETS 含 ../shared/levelup-wizard.js', sw.includes("'../shared/levelup-wizard.js'"));

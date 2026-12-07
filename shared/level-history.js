@@ -17,6 +17,19 @@
   var ABILITY_ZH = { str: '力量', dex: '敏捷', con: '體質', int: '智力', wis: '感知', cha: '魅力' };
   var SPELL_GROUPS = ['cantrips', 'known', 'prepared', 'spellbook'];
   var SPELL_GROUP_ZH = { cantrips: '戲法', known: '已知法術', prepared: '準備法術', spellbook: '法術書' };
+  // Skill values are stored as Chinese sheet keys; English aliases keep older records valid.
+  var SKILLS = [
+    ['雜技', 'Acrobatics', '敏捷', '平衡、翻滾與靈巧移動'], ['動物馴養', 'Animal Handling', '感知', '安撫、控制或判讀動物'],
+    ['奧秘', 'Arcana', '智力', '辨識魔法、法術與奧術知識'], ['運動', 'Athletics', '力量', '攀爬、游泳、跳躍與角力'],
+    ['欺瞞', 'Deception', '魅力', '說服他人相信不實內容'], ['歷史', 'History', '智力', '回想歷史、人物與文明知識'],
+    ['洞察', 'Insight', '感知', '判讀意圖與情緒'], ['威嚇', 'Intimidation', '魅力', '以威脅或壓迫影響他人'],
+    ['調查', 'Investigation', '智力', '搜索線索並推理'], ['醫藥', 'Medicine', '感知', '診斷傷病與穩定傷者'],
+    ['自然', 'Nature', '智力', '辨識地形、動植物與自然循環'], ['察覺', 'Perception', '感知', '注意周遭細節與危險'],
+    ['表演', 'Performance', '魅力', '以音樂、舞蹈或演出吸引觀眾'], ['說服', 'Persuasion', '魅力', '以誠意、禮節或理由影響他人'],
+    ['宗教', 'Religion', '智力', '回想神祇、儀式與宗教知識'], ['巧手', 'Sleight of Hand', '敏捷', '扒竊、藏物與精細手法'],
+    ['隱匿', 'Stealth', '敏捷', '躲藏與悄然移動'], ['求生', 'Survival', '感知', '追蹤、覓食、辨向與野外生存']
+  ];
+  var SOURCE_OK = { PHB: 1, XGE: 1, TCE: 1 };
   var FEAT_UNVERIFIABLE = { 'Archery': 1, 'Defense': 1, 'Dueling': 1, 'Great Weapon Fighting': 1,
     'Protection': 1, 'Two-Weapon Fighting': 1, 'Blind Fighting': 1, 'Interception': 1,
     'Superior Technique': 1, 'Thrown Weapon Fighting': 1, 'Unarmed Fighting': 1,
@@ -171,8 +184,8 @@
     req.subclass = lv === subLv;
     req.asi = asi.indexOf(lv) !== -1 && lv < 20;
     // Probe the step from lv-1 -> lv with the real current subclass (needs the subclass at lv-1).
-    var probeLv = Math.max(1, lv - 1);
-    var probeSub = curSub || (subLevelOf(ctx, clsK) <= probeLv ? null : null);
+    var probeLv = lv - 1;
+    var probeSub = curSub || null;
     var probe = { classes: [{ name_en: clsK, level: probeLv, subclass_en: probeSub }] };
     var plan = L.planLevelUp(probe, clsK, { classChoices: ctx.classChoices, abilityMods: { int: 10, wis: 10, cha: 10 } });
     var rep = plan && !plan.error && Number(plan.newLevel) === lv;
@@ -360,7 +373,7 @@
     var out = [];
     for (var lv = 1; lv <= Math.max(1, inf.level); lv++) {
       var logged = raw.levelLog[String(lv)];
-      var base = inf.entries[lv - 1] || { level: lv };
+      var base = inf.entries.filter(function (row) { return row.level === lv; })[0] || { level: lv };
       if (!logged) { out.push(base); continue; }
       // Stored entries stay exactly as written (source/plan/picks); inference never rewrites them.
       var e = clone(logged);
@@ -442,15 +455,77 @@
 
   // ---- per-level edit: strict validation + derived-field rebuild ----
   function reqChoicesFor(ctx, clsK, e, subAtLevel) {
-    var req = requirements(ctx, clsK, e.level);
-    var out = req.choices.slice();
-    // Options only exist at the subclass acquisition level of that same subclass.
+    var req = requirements(ctx, clsK, e.level, subAtLevel);
+    var out = req.choices.filter(function (c) {
+      var d = choiceDef(ctx, clsK, c.key);
+      return !d || !d.subclass || low(d.subclass) === low(subAtLevel);
+    });
+    // Subclass grants can recur after acquisition; total is cumulative, not this level's grant.
     subclassOptionKeys(ctx, clsK, subAtLevel).forEach(function (ck) {
       var d = choiceDef(ctx, clsK, ck);
-      var tot = d ? Number(d.total || (d.advancement && d.advancement[e.level]) || 0) : 0;
+      var tot = d ? Number((d.advancement && d.advancement[e.level]) || 0) : 0;
       if (tot > 0 && !out.some(function (x) { return x.key === ck; })) out.push({ key: ck, kind: d.kind, label_zh: d.label_zh || ck, count: tot, optionOnly: true });
     });
     return out;
+  }
+  function choiceProbe(ctx, ch, clsK, lv, inf, selected) {
+    var probe = clone(ch);
+    var raw = probe.classes[inf.classIndex];
+    raw.level = lv;
+    raw.choices = {};
+    inf.entries.forEach(function (e) {
+      if (e.level >= lv) return;
+      Object.keys(e.choices || {}).forEach(function (key) {
+        raw.choices[key] = (raw.choices[key] || []).concat(arr(e.choices[key]));
+      });
+    });
+    Object.keys(selected || {}).forEach(function (key) {
+      raw.choices[key] = (raw.choices[key] || []).concat(arr(selected[key]));
+    });
+    // Do not borrow later-level picks or cantrips from the final sheet.
+    raw.cantrips = [];
+    inf.entries.forEach(function (e) { if (e.level <= lv) raw.cantrips = raw.cantrips.concat(arr((e.spells || {}).cantrips)); });
+    return probe;
+  }
+  /** Choices offered at exactly this class level, with option prerequisites evaluated at that level. */
+  function editChoices(ctx0, ch, clsK, lv, sub, selected) {
+    var ctx = ctxFrom(ctx0);
+    clsK = low(clsK);
+    var inf = entries(ctx, ch, clsK);
+    if (!inf) return [];
+    var probe = choiceProbe(ctx, ch, clsK, lv, inf, selected);
+    var prior = choiceProbe(ctx, ch, clsK, lv, inf, null).classes[inf.classIndex].choices || {};
+    return reqChoicesFor(ctx, clsK, { level: lv }, sub).map(function (c) {
+      var d = choiceDef(ctx, clsK, c.key) || {};
+      var kind = c.kind || d.kind;
+      var opts = d.options || null;
+      if (!opts && (kind === 'expertise' || d.pool === 'any_skills')) {
+        var used = {};
+        arr(prior[c.key]).forEach(function (n) { used[low(n)] = 1; });
+        var sheet = (ch && ch.skills) || {};
+        var anyProf = Object.keys(sheet).some(function (k) { return sheet[k] && sheet[k].proficient; });
+        // Expertise needs an existing proficiency (when the sheet records any).
+        var profOk = function (s) {
+          if (kind !== 'expertise' || !anyProf) return true;
+          return !!((sheet[s[0]] || {}).proficient || (sheet[s[1]] || {}).proficient);
+        };
+        // PHB Knowledge Domain: two of Arcana, History, Nature, Religion.
+        var pool = c.key === 'knowledge_skills' ? { Arcana: 1, History: 1, Nature: 1, Religion: 1 } : null;
+        opts = SKILLS.filter(function (s) {
+          return !used[low(s[0])] && !used[low(s[1])] && (!pool || pool[s[1]]) && profOk(s);
+        }).map(function (s) {
+          return { name_en: s[0], name_zh: s[0], alias: s[1], ability: s[2], help_zh: s[2] + '技能：' + s[3] + '。', source: 'PHB' };
+        });
+        if (kind === 'expertise' && clsK === 'rogue' && !used[low('盜賊工具')]) {
+          opts.push({ name_en: '盜賊工具', name_zh: '盜賊工具', alias: "Thieves' Tools", help_zh: '工具專精：開鎖、拆除陷阱等需要盜賊工具的檢定。', source: 'PHB' });
+        }
+      }
+      return { key: c.key, kind: c.kind || d.kind, label_zh: c.label_zh || d.label_zh || c.key,
+        count: c.count, source: d.src || 'PHB', options: (opts || []).filter(function (o) {
+          return o.name_en && (!o.source || SOURCE_OK[o.source]) &&
+            L.checkPrereq(o, probe, clsK).ok;
+        }) };
+    });
   }
   function reqKeyOf(rc) { return low(rc.key); }
   /** Keys held by an entry that depend on the subclass in force: subclass-only picks and subclass spells. */
@@ -515,7 +590,7 @@
     clsK = low(clsK);
     level = clampLv(level);
     if (!ch || !Array.isArray(ch.classes)) return err('CHAR_NOT_FOUND');
-    var inf = inferClass(ctx, ch, clsK);
+    var inf = entries(ctx, ch, clsK);
     if (!inf) return err('CLASS_NOT_FOUND');
     if (level < 1 || level > 20) return err('LEVEL_OVER_MAX', { level: level });
     if (level > inf.level) return err('ABOVE_CURRENT_LEVEL', { level: level, max: inf.level });
@@ -596,7 +671,19 @@
       }
     }
     // 3) choices (record the subclass on the level the pick belongs to, not only at its acquisition level)
-    var reqC = reqChoicesFor(ctx, clsK, { level: level }, (sub && sub !== curSubAt()) ? sub : curSubAt());
+    var effectiveSub = sub || curSubAt() || inf.subclass;
+    var reqC = editChoices(ctx, ch, clsK, level, effectiveSub, edit.choices);
+    if (!free && edit.choices) {
+      var recorded = ((inf.entries[level - 1] || {}).choices || {});
+      var recordedSub = (inf.entries[level - 1] || {}).subclass || curSubAt() || inf.subclass;
+      for (var ck in edit.choices) {
+        if (!Object.prototype.hasOwnProperty.call(edit.choices, ck)) continue;
+        if (reqC.some(function (c) { return c.key === ck; })) continue;
+        // Unchanged legacy picks may be carried forward, never newly introduced at a wrong level.
+        if (low(recordedSub) === low(effectiveSub) && JSON.stringify(edit.choices[ck]) === JSON.stringify(recorded[ck])) continue;
+        if (arr(edit.choices[ck]).length) return err('CHOICE_WRONG_LEVEL', { key: ck, level: level });
+      }
+    }
     for (var ci = 0; ci < reqC.length; ci++) {
       var rc = reqC[ci];
       var picked = edit.choices && edit.choices[rc.key] !== undefined ? arr(edit.choices[rc.key]) : arr(((inf.entries[level - 1] || {}).choices || {})[rc.key]);
@@ -608,7 +695,7 @@
       if (picked.length !== Number(rc.count)) return err(picked.length < rc.count ? 'CHOICE_UNDER' : 'CHOICE_OVER', { key: rc.key, need: rc.count, got: picked.length });
       var seen = {};
       var def = choiceDef(ctx, clsK, rc.key);
-      var opts = def && def.options ? def.options.map(function (o) { return o.name_en; }) : null;
+      var opts = rc.options.length ? rc.options.reduce(function (a, o) { a.push(o.name_en); if (o.alias) a.push(o.alias); return a; }, []) : null;
       for (var pi = 0; pi < picked.length; pi++) {
         var n = String(picked[pi]).trim();
         if (!n) return err('CHOICE_EMPTY', { key: rc.key });
@@ -616,7 +703,7 @@
         seen[low(n)] = 1;
         if (opts && !opts.some(function (o) { return low(o) === low(n); })) return err('CHOICE_NOT_AVAILABLE', { key: rc.key, name: n });
       }
-      if (def && def.kind === 'expertise') continue; // skills are free-form within the 18
+      void def;
     }
     // 4) spells
     var reqS = requirements(ctx, clsK, level).spells;
@@ -1131,6 +1218,7 @@
     entries: entries,
     infer: function (ctx0, ch, clsK) { return inferClass(ctxFrom(ctx0), ch, clsKey({ name_en: clsK })); },
     requirements: function (ctx0, clsK, lv) { return requirements(ctxFrom(ctx0), low(clsK), lv); },
+    editChoices: editChoices,
     validateEdit: validateEdit,
     previewEdit: previewEdit,
     applyEdit: applyEdit,

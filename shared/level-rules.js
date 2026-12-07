@@ -346,7 +346,7 @@
         def.total = levelAtLeast(level, 1) ? 6 + 2 * (level - 1) : 0;
         def.count_mode = 'per_level';
       }
-      if (total > 0 || ck === 'spellbook_extra') out.push(def);
+      if (def.total > 0 || ck === 'spellbook_extra') out.push(def);
     });
     return out;
   }

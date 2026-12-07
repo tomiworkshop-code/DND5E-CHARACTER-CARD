@@ -1,0 +1,337 @@
+{
+  "_meta": {"note":"original short summaries, not rules text","generated":"2026-12-07"},
+  "subclasses": {
+    "barbarian": {
+      "Path of the Ancestral Guardian": "召喚先祖靈體牽制敵人，擅長替隊友承受壓力並保護前線。",
+      "Path of the Storm Herald": "狂暴時散發風暴氣場，以元素力量影響周圍敵友。",
+      "Path of the Zealot": "將神聖狂熱帶上戰場，進攻猛烈且難以被死亡阻止。",
+      "Path of the Beast": "狂暴時長出獸性武器，能依戰況改變近戰與移動方式。",
+      "Path of Wild Magic": "狂暴引發不可預測的魔法效應，也能為盟友補充力量。"
+    },
+    "bard": {
+      "College of Glamour": "以妖精般的魅力鼓舞同伴、迷住旁人，擅長社交與控場。",
+      "College of Swords": "以華麗劍術配合激勵骰，兼顧武器攻擊、機動與防護。",
+      "College of Whispers": "運用恐懼、偽裝與心靈壓迫，適合秘密行動和突襲。",
+      "College of Creation": "讓吟遊靈感化成實物與活化造物，善於創意支援。",
+      "College of Eloquence": "以可靠言談說服他人，並削弱敵人抵抗法術的能力。"
+    },
+    "cleric": {
+      "Forge Domain": "以鍛造祝福強化裝備，兼具堅實防護與火焰神術。",
+      "Grave Domain": "守護生死界線，擅長扶起瀕死盟友並揭露敵人弱點。",
+      "Order Domain": "以命令和法術帶動隊友反擊，適合協調作戰的牧師。",
+      "Peace Domain": "透過羈絆分擔傷害與提升隊友表現，專注團隊支援。",
+      "Twilight Domain": "在暮色中提供視野和持續庇護，善於照顧整支隊伍。"
+    },
+    "druid": {
+      "Circle of Dreams": "借妖精夢境之力治療與庇護盟友，適合溫和的支援型德魯伊。",
+      "Circle of the Shepherd": "召喚並增強自然靈體與野獸，讓夥伴和召喚物共同作戰。",
+      "Circle of Spores": "以孢子侵蝕近身敵人，融合自然魔法與較強的前線生存力。",
+      "Circle of Stars": "化身星座施展不同支援能力，兼顧治療、攻擊與施法穩定。",
+      "Circle of Wildfire": "與野火靈同行，以火焰清場並協助隊友治療和位移。"
+    },
+    "fighter": {
+      "Arcane Archer": "將奧術效果注入箭矢，以特殊射擊擾亂或控制敵人。",
+      "Cavalier": "擅長守護附近盟友與牽制敵人，騎乘作戰時也有優勢。",
+      "Samurai": "以堅定意志換取爆發攻勢，並在社交場合展現風度。",
+      "Psi Warrior": "運用靈能強化攻防和移動，能以念力保護隊友。",
+      "Rune Knight": "刻寫巨人符文取得多樣能力，並能變大掌控近戰空間。"
+    },
+    "monk": {
+      "Way of the Drunken Master": "以看似失衡的步法穿梭敵群，擅長脫身與借力反擊。",
+      "Way of the Kensei": "專精指定武器並融入武僧技藝，靈活切換遠近攻勢。",
+      "Way of the Sun Soul": "以光芒氣勁從遠處攻敵，適合偏好遠程輸出的武僧。",
+      "Way of Mercy": "以醫者之手治療同伴、削弱敵人，兼具支援與近戰。",
+      "Way of the Astral Self": "顯現星界肢體作戰，擴展拳腳觸及與感知能力。"
+    },
+    "paladin": {
+      "Oath of Conquest": "用恐懼壓制敵人並牢牢控制戰線，適合強勢的前排守護者。",
+      "Oath of Redemption": "優先化解衝突，亦能分擔盟友傷害並反制攻擊者。",
+      "Oath of Glory": "以英勇行動激勵隊友，側重體能、機動與團隊衝鋒。",
+      "Oath of the Watchers": "專門抵禦異界威脅，增強隊伍警覺與心靈防護。"
+    },
+    "ranger": {
+      "Gloom Stalker": "擅長黑暗中的隱匿與先手突擊，探索幽暗環境尤為出色。",
+      "Horizon Walker": "偵察位面異象，以跨界移動和異界力量追擊目標。",
+      "Monster Slayer": "研究單一強敵的弱點，善於抵禦牠的特殊能力。",
+      "Fey Wanderer": "借妖精魔力強化魅力與心靈攻勢，也擅長周旋於異界。",
+      "Swarmkeeper": "指揮自然蟲群牽引敵我位置，兼具靈活控場與探索。"
+    },
+    "rogue": {
+      "Inquisitive": "從言行細節看穿謊言與破綻，擅長調查和鎖定對手。",
+      "Mastermind": "善於偽裝、操縱情報與遠距協助盟友，適合戰術策士。",
+      "Scout": "善於快速脫身與野外偵察，擅長在戰場邊緣游擊。",
+      "Swashbuckler": "以魅力和步法進行單挑，打完即走而不易遭反擊。",
+      "Phantom": "與亡靈低語相通，能借死者之力擴散偷襲傷害。",
+      "Soulknife": "以靈能刀刃無聲出擊，兼具心靈聯絡與技能強化。"
+    },
+    "sorcerer": {
+      "Divine Soul": "兼用神術與術士魔法，能治療、支援並靠天命保命。",
+      "Shadow Magic": "借暗影求生與施法，擅長黑暗中行動及追獵敵人。",
+      "Storm Sorcery": "以風雷法術配合短距移動，在戰場上靈活穿梭。",
+      "Aberrant Mind": "透過異界心靈施展精神魔法，擅長心念溝通與操控。",
+      "Clockwork Soul": "以秩序魔法修正不利變數，著重防護與穩定支援。"
+    },
+    "warlock": {
+      "The Celestial": "從天界宗主取得光與治癒之力，為隊伍補足治療。",
+      "The Hexblade": "以詛咒和魔法兵刃近身作戰，擅長聚焦單一強敵。",
+      "The Fathomless": "借深海觸手牽制敵人，並提升水域探索與防護能力。",
+      "The Genie": "與巨靈締約取得元素魔力和容器庇護，玩法多變。"
+    },
+    "wizard": {
+      "War Magic": "以迅速防禦換取施法穩定，擅長在危險戰場求生。",
+      "Bladesinging": "以劍歌提升防護與敏捷，在刀光和法術間切換。",
+      "Order of Scribes": "以活化法術書靈活整理魔法，擅長研究和改變法術屬性。"
+    }
+  },
+  "options": {
+    "barbarian": {
+      "totem": {
+        "Bear": "最堅韌的守護路線，狂暴時能抵禦大部分傷害，適合扛線。",
+        "Eagle": "強化機動與視野，方便衝鋒、脫離戰鬥或遠距偵察。",
+        "Elk": "重視奔跑與衝撞，讓你快速移動並衝破敵陣。",
+        "Tiger": "提升跳躍和野外行動能力，適合追擊與穿越地形。",
+        "Wolf": "協助隊友圍攻身邊敵人，偏向帶動團隊輸出。"
+      }
+    },
+    "bard": {
+      "fighting_style": {
+        "Dueling": "單手持近戰武器時提高傷害，適合配盾或空出一手。",
+        "Two-Weapon Fighting": "雙持武器時讓副手攻擊更有威脅，提升連擊輸出。"
+      }
+    },
+    "druid": {
+      "land_terrain": {
+        "Arctic": "取得寒地相關法術，偏向減速、困敵與寒冷環境支援。",
+        "Coast": "取得海岸相關法術，擅長水邊行動、視野與傳送移動。",
+        "Desert": "取得荒漠相關法術，涵蓋生存、隱藏與環境操控。",
+        "Forest": "取得森林相關法術，偏向自然輔助、行動與植物力量。",
+        "Grassland": "取得草原相關法術，善於隱形、速度與旅途輔助。",
+        "Mountain": "取得山地相關法術，偏向岩石、雷電與阻擋地形。",
+        "Swamp": "取得沼澤相關法術，擅長毒霧、黑暗與削弱敵人。",
+        "Underdark": "取得地底相關法術，偏向黑暗、蛛網與地下探索。"
+      }
+    },
+    "fighter": {
+      "fighting_style": {
+        "Archery": "專精遠程武器，提升命中率，適合弓弩射手。",
+        "Defense": "穿著護甲時更難被擊中，簡單可靠的防禦選擇。",
+        "Dueling": "單手持近戰武器時提高傷害，適合配盾或空出一手。",
+        "Great Weapon Fighting": "雙手重武器的傷害更穩定，減少低骰帶來的落差。",
+        "Protection": "持盾守護鄰近盟友，干擾敵人對他們的攻擊。",
+        "Two-Weapon Fighting": "雙持武器時讓副手攻擊更有威脅，提升連擊輸出。",
+        "Blind Fighting": "短距內能察覺看不見的敵人，適合黑暗或隱形對手。",
+        "Interception": "以反應替身旁盟友減少所受傷害，偏向團隊守護。",
+        "Superior Technique": "學會少量戰技並取得使用資源，增加戰術選擇。",
+        "Thrown Weapon Fighting": "讓投擲武器更順手且更有傷害，適合飛刀投矛。",
+        "Unarmed Fighting": "強化徒手攻擊與擒抱，適合摔角或拳鬥型戰士。"
+      },
+      "battle_master_maneuvers": {
+        "Ambush": "提升潛行或先攻表現，幫助你搶得先機。",
+        "Bait and Switch": "與盟友交換位置，並為其中一方提供臨時防護。",
+        "Brace": "敵人逼近時立刻反擊，適合守住要道。",
+        "Commander's Strike": "放棄自己一次攻擊，指揮隊友趁機強力出手。",
+        "Commanding Presence": "強化威嚇、表演或說服，增加社交影響力。",
+        "Disarming Attack": "攻擊同時嘗試打落敵人手中物品。",
+        "Distracting Strike": "擾亂命中的敵人，讓下一位盟友更易擊中它。",
+        "Evasive Footwork": "移動時提高防禦，方便穿越危險區域。",
+        "Feinting Attack": "先以假動作牽制鄰近敵人，再提高你的命中機會。",
+        "Goading Attack": "挑釁敵人，使它攻擊你以外的目標時較困難。",
+        "Grappling Strike": "攻擊後順勢擒抱，讓摔技更容易成功。",
+        "Lunging Attack": "延伸近戰觸及，攻擊稍遠位置的敵人。",
+        "Maneuvering Attack": "攻擊時掩護隊友安全移動到更好位置。",
+        "Menacing Attack": "以攻擊震懾敵人，可能使它陷入恐懼。",
+        "Parry": "受到近戰攻擊時格擋，減少本次傷害。",
+        "Precision Attack": "臨時提高一次攻擊命中，補救差一點的攻擊。",
+        "Pushing Attack": "攻擊同時把敵人擊退，用於控位或推離盟友。",
+        "Quick Toss": "迅速抽出並投擲武器，增加遠程攻擊機會。",
+        "Rally": "鼓舞一位盟友，給予臨時生命值。",
+        "Riposte": "敵人近戰失手時立刻反擊，提升輸出。",
+        "Sweeping Attack": "命中後波及旁邊另一個敵人。",
+        "Tactical Assessment": "強化調查、歷史或洞悉，讓你更善於判斷局勢。",
+        "Trip Attack": "攻擊同時嘗試絆倒敵人，方便隊友追擊。"
+      },
+      "arcane_archer_shots": {
+        "Banishing Arrow": "將命中的敵人短暫放逐，暫時移出戰場。",
+        "Beguiling Arrow": "以魅惑魔力讓目標對一名盟友產生好感。",
+        "Bursting Arrow": "箭矢在命中處爆發，波及周圍敵人。",
+        "Enfeebling Arrow": "削弱目標體力，減低它造成的傷害。",
+        "Grasping Arrow": "以荊棘纏住目標，使其行動受阻並在移動時受傷。",
+        "Piercing Arrow": "讓箭穿透障礙，沿直線打擊多個敵人。",
+        "Seeking Arrow": "追蹤已知目標並繞過掩護，也能暴露其位置。",
+        "Shadow Arrow": "以暗影遮蔽目標視線，削弱它觀察戰場。"
+      }
+    },
+    "monk": {
+      "four_elements_disciplines": {
+        "Breath of Winter": "噴吐大範圍寒氣，是高階的群體元素攻擊。",
+        "Clench of the North Wind": "以氣勁定住敵人，適合控制單一目標。",
+        "Elemental Attunement": "以細小元素效果助演或探索，偏向非戰鬥用途。",
+        "Eternal Mountain Defense": "以氣硬化身軀，抵抗非魔法的物理攻擊。",
+        "Fangs of the Fire Snake": "延長徒手攻擊觸及並附上火焰。",
+        "Fist of Four Thunders": "發出雷鳴震波，傷害並推開附近敵人。",
+        "Fist of Unbroken Air": "以氣流擊打遠方敵人，可擊退或擊倒對手。",
+        "Flames of the Phoenix": "釋放爆炸火焰，造成範圍傷害。",
+        "Gong of the Summit": "製造雷鳴爆響造成範圍傷害，對無機物更具破壞力。",
+        "Mist Stance": "化作霧氣穿過縫隙，用於潛入和脫身。",
+        "Ride the Wind": "借風飛行，提升探索和戰場機動。",
+        "River of Hungry Flame": "放出火牆分隔戰場並灼燒敵人。",
+        "Rush of the Gale Spirits": "噴發強風，推動敵人或吹散雲霧。",
+        "Shape the Flowing River": "操控附近水或冰，改造地形與通路。",
+        "Sweeping Cinder Strike": "揮出火焰弧光，打擊前方錐形範圍。",
+        "Water Whip": "用水鞭打擊、拉近或擊倒敵人。",
+        "Wave of Rolling Earth": "築起土石屏障，阻擋敵人並保護隊伍。"
+      }
+    },
+    "paladin": {
+      "fighting_style": {
+        "Defense": "穿著護甲時更難被擊中，簡單可靠的防禦選擇。",
+        "Dueling": "單手持近戰武器時提高傷害，適合配盾或空出一手。",
+        "Great Weapon Fighting": "雙手重武器的傷害更穩定，減少低骰帶來的落差。",
+        "Protection": "持盾守護鄰近盟友，干擾敵人對他們的攻擊。",
+        "Blind Fighting": "短距內能察覺看不見的敵人，適合黑暗或隱形對手。",
+        "Blessed Warrior": "學會牧師戲法，補足遠程攻擊或輔助手段。",
+        "Interception": "以反應替身旁盟友減少所受傷害，偏向團隊守護。"
+      }
+    },
+    "ranger": {
+      "fighting_style": {
+        "Archery": "專精遠程武器，提升命中率，適合弓弩射手。",
+        "Defense": "穿著護甲時更難被擊中，簡單可靠的防禦選擇。",
+        "Dueling": "單手持近戰武器時提高傷害，適合配盾或空出一手。",
+        "Two-Weapon Fighting": "雙持武器時讓副手攻擊更有威脅，提升連擊輸出。",
+        "Blind Fighting": "短距內能察覺看不見的敵人，適合黑暗或隱形對手。",
+        "Druidic Warrior": "學會德魯伊戲法，增加自然魔法的輔助手段。",
+        "Thrown Weapon Fighting": "讓投擲武器更順手且更有傷害，適合飛刀投矛。"
+      },
+      "hunter_prey": {
+        "Colossus Slayer": "對已受傷的敵人追加傷害，適合穩定單體輸出。",
+        "Giant Killer": "大型敵人攻擊你時可趁機反擊，專剋巨大怪物。",
+        "Horde Breaker": "攻擊時可順勢打擊另一個鄰近敵人，善對群敵。"
+      },
+      "hunter_defense": {
+        "Escape the Horde": "移動穿越敵群時，更不容易被趁機攻擊。",
+        "Multiattack Defense": "被同一敵人擊中後，更能抵擋它接下來的攻擊。",
+        "Steel Will": "更能抵抗恐懼效果，面對可怕怪物也較穩定。"
+      },
+      "hunter_attack": {
+        "Volley": "向一片區域內多個敵人放箭，擅長遠程清場。",
+        "Whirlwind Attack": "旋身攻擊身邊所有敵人，適合被包圍時反擊。"
+      },
+      "hunter_superior_defense": {
+        "Evasion": "面對範圍效果時更易躲開，大幅降低傷害。",
+        "Stand Against the Tide": "敵人近戰失手時，可把攻擊引向另一個目標。",
+        "Uncanny Dodge": "被看得見的攻擊者擊中時，可減少所受傷害。"
+      }
+    },
+    "sorcerer": {
+      "draconic_ancestor": {
+        "Black": "繼承黑龍的酸蝕力量，強化相關酸性魔法與抗性。",
+        "Blue": "繼承藍龍的雷電力量，強化相關閃電魔法與抗性。",
+        "Brass": "繼承黃銅龍的火焰力量，強化相關火焰魔法與抗性。",
+        "Bronze": "繼承青銅龍的雷電力量，強化相關閃電魔法與抗性。",
+        "Copper": "繼承赤銅龍的酸蝕力量，強化相關酸性魔法與抗性。",
+        "Gold": "繼承金龍的火焰力量，強化相關火焰魔法與抗性。",
+        "Green": "繼承綠龍的毒性力量，但不少敵人能抵抗毒素。",
+        "Red": "繼承紅龍的火焰力量，強化相關火焰魔法與抗性。",
+        "Silver": "繼承銀龍的寒冷力量，強化相關寒冷魔法與抗性。",
+        "White": "繼承白龍的寒冷力量，強化相關寒冷魔法與抗性。"
+      },
+      "metamagic": {
+        "Careful Spell": "讓盟友更容易安全避開你的範圍法術。",
+        "Distant Spell": "延長法術距離，連接觸法術也能遠距施放。",
+        "Empowered Spell": "重擲部分傷害骰，提高法術輸出穩定性。",
+        "Extended Spell": "延長法術持續時間，適合長效增益法術。",
+        "Heightened Spell": "讓目標更難抵抗一次重要的法術。",
+        "Quickened Spell": "以更短時間施法，讓一回合能做更多事。",
+        "Seeking Spell": "攻擊型法術失手時可重擲，補救關鍵一擊。",
+        "Subtle Spell": "不出聲、不做手勢地施法，適合社交暗中行動。",
+        "Transmuted Spell": "改變法術的元素傷害類型，應對抗性敵人。",
+        "Twinned Spell": "讓單一目標法術同時影響第二個目標。"
+      }
+    },
+    "warlock": {
+      "pact_boon": {
+        "Pact of the Chain": "獲得強化魔寵，可偵察、協助並受你遠距指揮。",
+        "Pact of the Blade": "隨時召喚契約武器，適合走近戰路線的邪術師。",
+        "Pact of the Tome": "取得影之書與額外戲法，擴充施法選擇。",
+        "Pact of the Talisman": "取得護符協助檢定，適合支援與穩定表現。"
+      },
+      "eldritch_invocations": {
+        "Agonizing Blast": "讓魔能爆加入魅力加值，大幅提升常用攻擊傷害。",
+        "Armor of Shadows": "隨時以法術保護自己，適合不穿護甲的邪術師。",
+        "Ascendant Step": "可隨意讓自己懸浮升降，方便越過地形。",
+        "Aspect of the Moon": "無需睡眠，休息時仍能保持警戒。",
+        "Beast Speech": "可隨意與野獸交談，增加探索與情報來源。",
+        "Beguiling Influence": "熟練欺瞞與說服，強化社交表現。",
+        "Bewitching Whispers": "偶爾以低語迫使敵人移動，打亂其陣型。",
+        "Book of Ancient Secrets": "把儀式法術抄入影之書，擴充非戰鬥工具。",
+        "Chains of Carceri": "能束縛天界、邪魔或元素生物，專門控制異界敵人。",
+        "Cloak of Flies": "以蠅群纏身傷害近敵並強化威嚇，但會影響察覺。",
+        "Devil's Sight": "能在包括魔法黑暗的環境中視物，適合配合黑暗戰術。",
+        "Dreadful Word": "偶爾使敵人陷入混亂，打亂戰場行動。",
+        "Eldritch Sight": "可隨時偵測魔法，方便找寶與辨識陷阱。",
+        "Eldritch Smite": "以契約法術位強化武器命中，可造成額外傷害並擊倒。",
+        "Eldritch Spear": "大幅延長魔能爆射程，適合遠距狙擊。",
+        "Eyes of the Rune Keeper": "能讀懂各種文字，有助解謎與調查。",
+        "Fiendish Vigor": "可隨意取得少量臨時生命值，增加生存力。",
+        "Gaze of Two Minds": "可借用自願人形生物的感官，進行遠距偵察。",
+        "Ghostly Gaze": "短時間看穿實體障礙，用於偵察與找密道。",
+        "Gift of the Depths": "能在水中呼吸並游泳，適合水域冒險。",
+        "Gift of the Ever-Living Ones": "魔寵在旁時治療效果最大化，提升續航。",
+        "Grasp of Hadar": "讓魔能爆把目標拉近，方便控位。",
+        "Improved Pact Weapon": "強化契約武器並擴展可用武器，適合刃之契約。",
+        "Lance of Lethargy": "讓魔能爆減慢目標速度，方便風箏敵人。",
+        "Lifedrinker": "契約武器命中時附加死靈傷害，提升近戰輸出。",
+        "Maddening Hex": "以靈能傷害波及受你詛咒目標附近的敵人。",
+        "Mask of Many Faces": "可隨意改變外貌，適合潛入和社交偽裝。",
+        "Master of Myriad Forms": "可隨意改變身體形態，增加探索與偽裝彈性。",
+        "Minions of Chaos": "可召喚元素生物協戰，但需留意控制與專注。",
+        "Mire the Mind": "偶爾使多個敵人行動遲緩，削弱其戰力。",
+        "Misty Visions": "可隨意製造無聲幻象，用於誘敵或掩護。",
+        "One with Shadows": "在昏暗處靜止時可隱形，適合埋伏和偵察。",
+        "Otherworldly Leap": "可隨意強化跳躍，方便越過障礙。",
+        "Relentless Hex": "可瞬移到受詛咒目標身旁，持續追擊。",
+        "Repelling Blast": "讓魔能爆擊退目標，便於阻止敵人接近。",
+        "Sculptor of Flesh": "偶爾施展變形魔法，可改造敵人或強化盟友。",
+        "Shroud of Shadow": "可隨意隱形，適合潛行、脫身與偵察。",
+        "Sign of Ill Omen": "偶爾對目標施加詛咒，削弱其戰鬥能力。",
+        "Thief of Five Fates": "偶爾降低敵人的命中與豁免表現。",
+        "Thirsting Blade": "契約武器每回合可攻擊兩次，近戰必備。",
+        "Tomb of Levistus": "危急時以冰封保護自己，暫時換取喘息。",
+        "Trickster's Escape": "偶爾讓自己擺脫束縛與減速，方便脫困。",
+        "Visions of Distant Realms": "可隨意派出魔法視線，進行安全偵察。",
+        "Voice of the Chain Master": "可遠距與魔寵溝通並借牠感官觀察。",
+        "Whispers of the Grave": "可隨意詢問亡者，取得調查線索。",
+        "Witch Sight": "近距離看穿變形者和幻象的真面目。",
+        "Bond of the Talisman": "可瞬移到護符佩戴者身邊，方便救援。",
+        "Eldritch Mind": "更易維持專注，保護關鍵持續法術。",
+        "Far Scribe": "向已在影之書留名的人遠距傳訊。",
+        "Gift of the Protectors": "名字在影之書中的同伴遭擊倒時，可能保住一命。",
+        "Investment of the Chain Master": "強化鎖鏈契約魔寵的行動、攻擊與防護。",
+        "Protection of the Talisman": "讓護符佩戴者更容易通過豁免。",
+        "Rebuke of the Talisman": "佩戴者遭攻擊時，傷害並擊退攻擊者。",
+        "Undying Servitude": "偶爾喚起亡靈僕從，增加額外戰力。"
+      }
+    },
+    "artificer": {
+      "infusions": {
+        "Armor of Magical Strength": "讓護甲提供力量助力，幫助檢定、豁免並抵抗被擊倒。",
+        "Boots of the Winding Path": "讓穿著者短距瞬移回剛到過的位置。",
+        "Enhanced Arcane Focus": "強化法器，讓法術攻擊更準並能無視部分掩護。",
+        "Enhanced Defense": "強化護甲或盾牌，提升防禦。",
+        "Enhanced Weapon": "把普通武器變成魔法武器，提升命中與傷害。",
+        "Helm of Awareness": "提升先攻反應，讓佩戴者難以被突襲。",
+        "Homunculus Servant": "製作小型構裝僕從，可偵察和協助戰鬥。",
+        "Mind Sharpener": "幫助穿戴者在專注受威脅時保住法術。",
+        "Radiant Weapon": "魔法武器可發光，並能用光芒反制攻擊者。",
+        "Repeating Shot": "強化射擊武器，免除彈藥並方便連續射擊。",
+        "Replicate Magic Item": "依藍圖製作指定魔法物品，選擇彈性很高。",
+        "Repulsion Shield": "強化盾牌，並能把近戰攻擊者推開。",
+        "Resistant Armor": "讓護甲提供一種傷害抗性，針對已知威脅。",
+        "Returning Weapon": "強化投擲武器，擲出後會自動回到手中。",
+        "Spell-Refueling Ring": "讓佩戴者偶爾恢復低環法術位，提升續航。",
+        "Arcane Propulsion Armor": "強化護甲機動並配備可回收的手甲武器。"
+      }
+    }
+  }
+}
