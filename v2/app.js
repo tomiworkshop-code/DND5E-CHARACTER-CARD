@@ -764,6 +764,130 @@
           return map[code] || ('修改未完成（' + code + '）。');
         }
 
+        /* U2: level-by-level timeline (display only; no writes). */
+        function timelineRowsForClass(ctx, lib, ch, raw, clsK, mainKey) {
+          const sum = lib.summarize(ctx, ch, clsK);
+          if (!sum) return null;
+          const inf = lib.entries(ctx, ch, clsK) || { entries: [] };
+          const def = timelineClassDef(raw);
+          const subDef = def && (def.subclasses || []).find(s => s && s.name_en === (raw.subclass_en || raw.subclass));
+          const subLv = Number((def && def.subclass_level) || 0);
+          const subZh = timelineSubZh(def, raw) || '';
+          const partial = (ch.classes || []).length > 1;
+          const isMain = !!mainKey && clsK === mainKey;
+          const rows = [];
+          for (let lv = 1; lv <= Math.max(1, sum.level); lv++) {
+            const row = (sum.rows || []).find(r => r.level === lv) || { level: lv, badges: [], summary: '', entry: null };
+            const e = (inf.entries || []).find(x => x.level === lv) || null;
+            const req = lib.requirements ? lib.requirements(ctx, clsK, lv) : { choices: [], asi: false, subclass: false, spells: {} };
+            const feats = ((def && def.features) || []).filter(x => Number(x.level) === lv);
+            const sfeats = lv >= subLv && subDef ? ((subDef.features || []).filter(x => Number(x.level) === lv)) : [];
+            // Subclass shows only once: at its acquisition level or where this row records one.
+            const ownSub = !!(e && e.subclass && String(e.subclass) !== String(raw.subclass_en || raw.subclass || ''));
+            const subclass = (subZh && (lv === subLv || ownSub)) ? subZh : '';
+            // Settings: recorded class options + spells as zh labels (ASI already in summary).
+            const settings = [];
+            const asiText = levelHistoryAbilityText(e);
+            if (asiText) settings.push(asiText);
+            levelTimelineChoiceText(ctx, lib, clsK, e).forEach(t => settings.push(t));
+            const inferred = !!(row.entry && row.entry.inferred);
+            const badges = (row.badges || []).filter((b, i, a) => a.indexOf(b) === i);
+            if (inferred && badges.indexOf('推定') === -1) badges.push('推定');
+            rows.push({ level: lv, inferred,
+              badges, subclass, partial, isMain,
+              features: feats.map(x => ({ name: x.name_zh || x.name_en, desc: x.desc_zh || x.desc || x.desc_en || '', source: 'class' }))
+                .concat(sfeats.map(x => ({ name: (x.name_zh || x.name_en) + '（子職業）', desc: x.desc_zh || x.desc || x.desc_en || '', source: 'subclass' }))),
+              settings, missing: timelineMissing(ctx, lib, clsK, e, req, subclass || subZh), row });
+          }
+          return { classIndex: (ch.classes || []).indexOf(raw), classKey: clsK, labelZh: sum.classNameZh || timelineClassZh(def) || clsK,
+            level: sum.level, partial, isMain, subclassZh: subZh, logged: !!sum.logged, rows };
+        }
+        function timelineMainKey(ch) {
+          // Main class = highest level; ties go to the class listed first.
+          const list = (ch && Array.isArray(ch.classes)) ? ch.classes : [];
+          let best = null, bestLv = -1;
+          list.forEach(c => { const lv = Number(c.level) || 0;
+            if (lv > bestLv) { bestLv = lv; best = String(c.name_en || c.name || '').toLowerCase(); } });
+          return best || '';
+        }
+        function levelTimelineRows() {
+          const lib = levelHistoryLib();
+          const ch = selectedChar.value;
+          const clsList = (ch && Array.isArray(ch.classes)) ? ch.classes : [];
+          if (!lib || !ch) return { classes: [], partial: clsList.length > 1 };
+          const ctx = lhCtx();
+          const mainKey = timelineMainKey(ch);
+          const out = clsList.map(raw => {
+            const clsK = String(raw.name_en || raw.name || '').toLowerCase();
+            return timelineRowsForClass(ctx, lib, ch, raw, clsK, mainKey);
+          }).filter(Boolean);
+          return { classes: out.filter(c => c.classKey === mainKey).concat(out.filter(c => c.classKey !== mainKey)), partial: clsList.length > 1 };
+        }
+
+        function timelineClassDef(raw) {
+          // Same source as the classes sheet: coreRules.CLASSES (core-rules + classes.json features).
+          const en = String((raw && (raw.name_en || raw.name)) || '').toLowerCase();
+          return (coreRules.CLASSES || []).find(k => String(k.name_en || '').toLowerCase() === en) || null;
+        }
+        function timelineClassZh(def) { return def ? (def.name_zh || def.name_en) : ''; }
+        function timelineSubZh(def, raw) {
+          const en = (raw && (raw.subclass_en || raw.subclass)) || '';
+          if (!en) return '';
+          const sc = def && (def.subclasses || []).find(s => s && s.name_en === en);
+          return (sc && (sc.name_zh || sc.name_en)) || en;
+        }
+        // Recorded class options and spells for one level, as zh labels.
+        function levelTimelineChoiceText(ctx, lib, clsK, e) {
+          if (!e) return [];
+          const out = [];
+          const root = (ch, k) => String(ch || '').split('_')[0].toLowerCase();
+          const defs = ((ctx.classChoices || {}).choices || {})[clsK] || {};
+          Object.keys(e.choices || {}).forEach(ck => {
+            const rootK = root(ck);
+            const hit = Object.keys(defs).filter(k => root(k) === rootK).sort((a, b) => Number(b.length) - Number(a.length))[0];
+            if (hit && hit !== ck && String(hit).length >= String(ck).length) return; // merged into a fuller key
+            const label = levelHistoryChoiceLabel(clsK, rootK);
+            const names = (e.choices[ck] || []).map(n => levelupOptionLabel(clsK, ck, n)).join('、');
+            if (names) out.push(label + '：' + names);
+          });
+          ['cantrips', 'known', 'prepared', 'spellbook'].forEach(g => {
+            const list = (e.spells || {})[g] || [];
+            if (!list.length) return;
+            out.push({ cantrips: '戲法', known: '已知法術', prepared: '準備法術', spellbook: '法術書' }[g] + '：' + list.join('、'));
+          });
+          return out;
+        }
+        function timelineSpellReplenish(g) {
+          // Wizard spellbook is durable storage, not a per-level learned new spell.
+          return g === 'spellbook';
+        }
+        // Names left over after per-level distribution: possibly already picked, never counted as done.
+        function levelTimelineUnplaced(e) {
+          return Object.keys((e && e.unplaced) || {}).filter(ck => ((e.unplaced[ck] || []).length > 0));
+        }
+        // Unfilled picks at this level. Inferred (legacy) rows are still checked except spells.
+        function timelineMissing(ctx, lib, clsK, e, req, subZh) {
+          const out = [];
+          if (!e) return out;
+          const inferred = !!e.inferred;
+          const raw = (selectedChar.value && (selectedChar.value.classes || []).filter(c => String(c.name_en || c.name || '').toLowerCase() === clsK)[0]) || {};
+          ((req && req.choices) || []).forEach(c => {
+            const got = ((e.choices || {})[c.key] || []).length;
+            const need = Number(c.count) || 0;
+            if (need > 0 && got < need) out.push((c.label_zh || c.key) + ' ' + got + '/' + need);
+          });
+          if (req && req.asi && e.asi == null && e.manualAsi === 'unrecorded') out.push('ASI／專長');
+          levelTimelineUnplaced(e).forEach(ck => out.push(levelHistoryChoiceLabel(clsK, ck) + '（可能已選但未定位）'));
+          const subEn = raw.subclass_en || raw.subclass || '';
+          if (req && req.subclass && !e.subclass && !subEn) out.push('子職業');
+          if (!inferred && e.manualSpells === 'unrecorded' && req && req.spells) {
+            const groups = ['cantrips', 'known', 'prepared', 'spellbook'];
+            if (groups.some(g => (Number(req.spells[g]) || 0) > 0 && !timelineSpellReplenish(g))) out.push('法術');
+          }
+          void subZh; void lib;
+          return out;
+        }
+        const levelTimeline = computed(() => levelTimelineRows());
         const availableSpells = ref([]);
         const newSpellQuery = ref('');
         const spellFilterLevel = ref('');
@@ -2491,6 +2615,7 @@
           levelHistoryTab, levelHistoryEditLevel, levelHistoryCancelEdit, levelHistoryResetEdit, levelHistoryClearChoice, levelHistorySave, levelHistoryConfirmAffected,
           levelHistoryToggleChoice, levelHistoryHasChoice, levelHistoryToggleSpell, levelHistoryAbilityText,
           levelHistoryOptionLabel, levelHistoryErrorText, levelHistoryEditInfo, levelHistorySubclassHelp, levelHistoryFeatHelp,
+          levelTimelineRows: levelTimelineRows, levelTimelineData: levelTimeline, levelTimelineClasses: levelTimeline,
           levelHistoryEntryChoices, levelHistoryChoiceLabel,
           /* PR-Local-2/3 新增暴露 */
           connectedWorldId,

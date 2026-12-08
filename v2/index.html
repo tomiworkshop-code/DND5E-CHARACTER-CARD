@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.0 · Build 1208.1';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.2 · Build 1208.3';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -252,7 +252,7 @@
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.9.0 · Build 1208.1
+          v2.9.2 · Build 1208.3
         </div>
       </div>
     </transition>
@@ -387,27 +387,49 @@
               </button>
             </div>
             <div v-if="levelHistoryActive">
-              <div class="text-[11px] text-gray-500 mb-1">此職業 1–{{ levelHistoryActive.level }} 級記錄；「推定」為依現有資料推算，未自動寫檔。</div>
-              <div v-for="r in levelHistoryActive.rows" :key="r.level" class="border-b border-gray-100 py-1.5 flex items-start gap-2" :data-lh-level="r.level">
-                <div class="font-bold text-sm text-gray-700 w-10 shrink-0">L{{ r.level }}</div>
-                <div class="flex-1">
-                  <div class="flex flex-wrap gap-1 mb-0.5">
-                    <span v-for="b in r.badges" :key="b" class="text-[10px] px-1.5 py-0.5 rounded border" :class="b === '推定' ? 'bg-gray-100 text-gray-500 border-gray-200' : b === '待補' ? 'bg-amber-100 text-amber-700 border-amber-200' : b === '已手動修改' ? 'bg-purple-100 text-purple-700 border-purple-200' : 'bg-blue-50 text-blue-600 border-blue-200'">{{ b }}</span>
+              <div class="text-[11px] text-gray-500 mb-1">此職業 1–{{ levelHistoryActive.level }} 級：由低至高逐級列出當級取得的特性與記錄；「推定」為依現有資料推算，未自動寫檔。</div>
+              <nav v-if="levelTimelineClasses.classes.length > 1" class="flex flex-wrap gap-1 mb-2" aria-label="切換職業逐級檢視">
+                <button v-for="c in levelTimelineClasses.classes" :key="'nav-' + c.classKey" type="button" @click="levelHistoryTab(c.classKey)"
+                  class="text-[11px] px-2 py-0.5 rounded border" :class="levelHistoryActive.classKey === c.classKey ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-white text-gray-600 border-gray-200'"
+                  :aria-current="levelHistoryActive.classKey === c.classKey ? 'true' : null">{{ c.labelZh }}{{ (c.partial && !c.isMain) ? '（兼職）' : '' }} 1–{{ c.level }} 級</button>
+              </nav>
+              <ol data-lh-timeline class="space-y-2 list-none" :aria-label="(levelTimelineClasses.classes.find(x => x.classKey === levelHistoryActive.classKey) || {}).labelZh + ' 逐級紀錄'">
+                <li v-for="r in ((levelTimelineClasses.classes.find(x => x.classKey === levelHistoryActive.classKey) || {}).rows || [])" :key="'tl-' + r.level"
+                  :data-lh-level="r.level" :data-lh-missing="r.missing.length ? '1' : null" class="timeline-level rounded-xl border p-2"
+                  :class="r.missing.length ? 'border-amber-300 bg-amber-50' : 'border-gray-200 bg-white'">
+                  <div class="flex items-start gap-2">
+                    <span class="timeline-level__badge shrink-0">{{ r.level }} 級</span>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex flex-wrap gap-1 mb-0.5">
+                        <span v-for="b in r.badges" :key="b" class="text-[10px] px-1.5 py-0.5 rounded border" :class="b === '推定' ? 'bg-gray-100 text-gray-600 border-gray-200' : b === '待補' ? 'bg-amber-100 text-amber-700 border-amber-200' : b === '已手動修改' ? 'bg-purple-100 text-purple-700 border-purple-200' : 'bg-blue-50 text-blue-600 border-blue-200'">{{ b }}</span>
+                        <span v-if="r.inferred && r.badges.indexOf('推定') === -1" class="text-[10px] px-1.5 py-0.5 rounded border bg-gray-100 text-gray-600 border-gray-200">推定</span>
+                      </div>
+                      <p v-if="r.missing.length" class="text-xs text-amber-800 font-medium" role="note">此級尚有未記錄的必選項目：{{ r.missing.join('、') }}</p>
+                      <div v-if="r.features.length" data-lh-features class="space-y-1 mt-1">
+                        <div v-for="(f, i) in r.features" :key="'f-' + i" :data-lh-source="f.source">
+                          <div class="font-bold text-[13px]" :class="f.source === 'subclass' ? 'text-purple-800' : 'text-gray-700'">{{ f.name }}</div>
+                          <div v-if="f.desc" class="text-[11px] text-gray-500 whitespace-pre-wrap">{{ f.desc }}</div>
+                        </div>
+                      </div>
+                      <p v-else class="text-[11px] text-gray-400" data-lh-features>此級無新職業特性</p>
+                      <div v-if="r.settings.length" class="mt-1 text-[11px] text-gray-600"><span class="font-bold">當級記錄：</span>{{ r.settings.join(' · ') }}</div>
+                      <div v-if="r.subclass" class="text-[11px] text-purple-700" data-lh-subclass>子職業：{{ r.subclass }}</div>
+                    </div>
+                    <button type="button" data-lh-edit @click="levelHistoryEditLevel(levelHistoryActive.classKey, r.level)" :disabled="levelHistoryReadOnly"
+                      :aria-label="'編輯' + levelHistoryActive.classNameZh + ' 第 ' + r.level + ' 級' + (levelHistoryReadOnly ? '（唯讀）' : '')"
+                      class="text-xs px-2 py-0.5 rounded border disabled:opacity-40 shrink-0" :class="levelHistoryReadOnly ? 'border-gray-200 text-gray-400' : 'border-indigo-200 text-indigo-600 hover:bg-indigo-50'">編輯</button>
                   </div>
-                  <div class="text-xs text-gray-600">{{ r.summary || '未記錄' }}</div>
                   <!-- R1 #4：舊角色推算出的選項分佈與未定位 -->
-                  <div v-if="levelHistoryEntryChoices(r).items.length || levelHistoryEntryChoices(r).unplaced.length" class="mt-1 text-[11px] text-gray-500 space-y-0.5" data-lh-choices>
-                    <div v-for="it in levelHistoryEntryChoices(r).items" :key="'c-' + it.key" :data-lh-choice-key="it.key">
+                  <div v-if="levelHistoryEntryChoices(r.row).items.length || levelHistoryEntryChoices(r.row).unplaced.length" class="mt-1 ml-10 text-[11px] text-gray-500 space-y-0.5" data-lh-choices>
+                    <div v-for="it in levelHistoryEntryChoices(r.row).items" :key="'c-' + it.key" :data-lh-choice-key="it.key">
                       <span class="text-gray-600">{{ it.label }}：</span>{{ it.names.join('、') }}
                     </div>
-                    <div v-for="it in levelHistoryEntryChoices(r).unplaced" :key="'u-' + it.key" class="text-amber-700" data-lh-unplaced="1" :data-lh-choice-key="it.key">
-                      {{ it.label }}（未定位）：{{ it.names.join('、') }}
+                    <div v-for="it in levelHistoryEntryChoices(r.row).unplaced" :key="'u-' + it.key" class="text-amber-700" data-lh-unplaced="1" :data-lh-choice-key="it.key">
+                      {{ it.label }}（未定位，屬推定而非確證）：{{ it.names.join('、') }}
                     </div>
                   </div>
-                </div>
-                <button type="button" @click="levelHistoryEditLevel(levelHistoryActive.classKey, r.level)" :disabled="levelHistoryReadOnly"
-                  class="text-xs px-2 py-0.5 rounded border disabled:opacity-40" :class="levelHistoryReadOnly ? 'border-gray-200 text-gray-400' : 'border-indigo-200 text-indigo-600 hover:bg-indigo-50'">編輯</button>
-              </div>
+                </li>
+              </ol>
             </div>
             <div v-if="levelHistory.error" class="mt-2 text-xs text-red-600" role="alert">{{ levelHistory.error }}</div>
             <div v-if="levelHistory.result" class="mt-2 text-xs text-green-700">{{ levelHistory.result }}</div>
@@ -611,37 +633,43 @@
                 
                 <!-- CLASSES 職業 -->
                 <div v-if="activeModule === 'classes'" class="space-y-4">
-                  <div v-if="!isEditMode" class="space-y-2">
+                  <div v-if="!isEditMode" class="space-y-4" data-classes-timeline>
                     <div v-if="!selectedChar.classes || selectedChar.classes.length === 0" class="text-gray-400 text-sm">無職業資料</div>
-                    <div v-for="(cls, idx) in (selectedChar.classes || [])" :key="idx" class="flex flex-col border-b border-gray-100 py-2">
-                      <div class="flex justify-between items-center">
+                    <div v-for="c in levelTimelineClasses.classes" :key="'cls-' + c.classKey" class="border border-gray-200 rounded-lg p-3 bg-white" data-cls-block>
+                      <div class="flex justify-between items-center mb-2">
                         <div>
-                          <div class="font-bold text-gray-800">{{ getClassName(cls) || '未知職業' }}</div>
-                          <div class="text-xs text-gray-500">{{ getSubclassName(cls) || '無子職業' }}</div>
+                          <div class="font-bold text-gray-800">{{ c.labelZh }}<span v-if="c.partial && !c.isMain" class="text-xs text-gray-500 font-normal"> （兼職）</span></div>
+                          <div v-if="(c.rows.find(r => r.subclass) || {}).subclass" class="text-xs text-purple-700" data-cls-sub>{{ (c.rows.find(r => r.subclass) || {}).subclass }}</div>
                         </div>
-                        <div class="text-sm font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-100">Lv {{ cls.level || 0 }}</div>
+                        <div class="text-sm font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-100">Lv {{ c.level }}</div>
                       </div>
-                      
-                      <!-- View 模式特性顯示 -->
-                      <div v-if="classFeaturesFor(cls).length > 0 || subclassFeaturesFor(cls).length > 0" class="mt-2">
-                        <button @click="toggleFeat(idx)" class="text-xs text-blue-500 flex items-center gap-1 font-medium">
-                          <span>{{ featOpen[idx] ? '收合特性' : '展開特性' }}</span>
-                        </button>
-                        <div v-if="featOpen[idx]" class="mt-2 space-y-2 text-sm bg-white p-2 rounded border border-gray-100 shadow-sm">
-                          <div v-for="(f, i) in classFeaturesFor(cls)" :key="'cf-'+i">
-                            <div class="font-bold text-gray-700">{{ f?.name_zh || f?.name_en }} <span class="text-[10px] text-gray-400 font-normal ml-1">Lv {{ f.level }}</span></div>
-                            <div class="text-xs text-gray-500 whitespace-pre-wrap">{{ f.desc || f.desc_zh || f.desc_en }}</div>
+                      <ol class="space-y-2 list-none" data-cls-levels :aria-label="c.labelZh + ' 1 至 ' + c.level + ' 級'">
+                        <li v-for="r in c.rows" :key="'cl-' + c.classKey + '-' + r.level" :data-cls-level="r.level" :data-cls-missing="r.missing.length ? '1' : null"
+                          class="timeline-level rounded-lg border p-2" :class="r.missing.length ? 'border-amber-300 bg-amber-50' : 'border-gray-200 bg-white'">
+                          <div class="flex items-start gap-2">
+                            <span class="timeline-level__badge shrink-0">{{ r.level }} 級</span>
+                            <div class="flex-1 min-w-0">
+                              <div v-if="r.subclass" class="text-[11px] text-purple-700">取得子職業：{{ r.subclass }}</div>
+                              <p v-if="r.missing.length" class="text-xs text-amber-800 font-medium" role="note">此級尚未設定：{{ r.missing.join('、') }}</p>
+                              <div v-if="r.features.length" data-cls-features class="space-y-1 mt-1">
+                                <details v-for="(f, i) in r.features" :key="'f-' + i">
+                                  <summary class="cursor-pointer text-[13px] font-bold" :class="f.source === 'subclass' ? 'text-purple-800' : 'text-gray-700'">{{ f.name }}</summary>
+                                  <div v-if="f.desc" class="text-[11px] text-gray-500 whitespace-pre-wrap mt-1">{{ f.desc }}</div>
+                                </details>
+                              </div>
+                              <p v-else class="text-[11px] text-gray-400" data-cls-features>此級無新職業特性</p>
+                              <div v-if="r.settings.length" class="mt-1 text-[11px] text-gray-600"><span class="font-bold">已選設定：</span>{{ r.settings.join(' · ') }}</div>
+                            </div>
+                            <button v-if="r.missing.length" type="button" data-cls-edit @click="levelHistoryEditLevel(c.classKey, r.level)" :disabled="levelHistoryReadOnly"
+                              :aria-label="'編輯' + c.labelZh + ' 第 ' + r.level + ' 級' + (levelHistoryReadOnly ? '（唯讀）' : '')"
+                              class="text-xs px-2 py-0.5 rounded border shrink-0" :class="levelHistoryReadOnly ? 'border-gray-200 text-gray-400' : 'border-indigo-200 text-indigo-600 hover:bg-indigo-50'">編輯第 {{ r.level }} 級</button>
                           </div>
-                          <div v-for="(f, i) in subclassFeaturesFor(cls)" :key="'sf-'+i">
-                            <div class="font-bold text-gray-700 text-purple-700">{{ f?.name_zh || f?.name_en }} <span class="text-[10px] text-purple-400 font-normal ml-1">Lv {{ f.level }} (子職業)</span></div>
-                            <div class="text-xs text-gray-500 whitespace-pre-wrap">{{ f.desc || f.desc_zh || f.desc_en }}</div>
-                          </div>
-                        </div>
-                      </div>
+                        </li>
+                      </ol>
                     </div>
                   </div>
                   <div v-else class="space-y-4">
-                    <div v-for="(cls, idx) in (selectedChar.classes || [])" :key="idx" class="border border-gray-200 p-4 rounded-lg bg-gray-50 relative">
+                    <div v-for="(cls, idx) in (selectedChar.classes || [])" :key="idx" data-cls-edit-form class="border border-gray-200 p-4 rounded-lg bg-gray-50 relative">
                       <button @click="selectedChar.classes.splice(idx, 1)" class="absolute top-2 right-2 text-gray-400 hover:text-red-500 p-1">
                         <plush-icon name="close"></plush-icon>
                       </button>

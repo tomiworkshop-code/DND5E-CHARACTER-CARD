@@ -96,3 +96,14 @@ main input:focus, main select:focus, main textarea:focus { outline: 2px dashed #
 .world-chip.is-on { background: #e8efdf; box-shadow: inset 0 0 0 2.5px #6f8569; }
 .world-chip:focus-visible { outline: 3px solid var(--plum); outline-offset: 2px; }
 .rec-sum { padding: .65rem .7rem; border-radius: 16px; background: #f7f0e4; min-width: 0; }
+/* U2: level timeline (felt level tabs, ordered list) */
+.timeline-level { box-shadow: 0 2px 6px rgba(74,59,53,.06); }
+.timeline-level__badge { display: inline-block; min-width: 3.2em; text-align: center; padding: .1rem .45rem;
+  border-radius: 10px; background: var(--cream); color: var(--plum); font-weight: 700; font-size: .78rem;
+  box-shadow: inset 0 0 0 1.5px var(--stitch); }
+[data-lh-missing="1"] .timeline-level__badge { background: #fbecc4; color: #7a5314; }
+[data-lh-timeline] > li[data-lh-missing="1"] { border-style: dashed; }
+[data-cls-levels] > li[data-cls-missing="1"] { border-style: dashed; }
+[data-cls-levels] summary { list-style-position: outside; }
+[data-cls-levels] summary::-webkit-details-marker { color: var(--plum); }
+@media (max-width: 420px) { .timeline-level__badge { min-width: 2.6em; font-size: .72rem; } }
