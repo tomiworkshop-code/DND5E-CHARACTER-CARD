@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.8.0 · Build 1206.8';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.0 · Build 1208.1';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -20,6 +20,7 @@
     gtag('config','G-5HRH4CH1N7',{app_name:window.APP_ID,app_version:window.APP_VERSION});
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./plush-tw.js"></script>
   <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
   <script src="../shared/character-schema.js"></script>
   <script src="../shared/class-resource-rules.js"></script>
@@ -39,6 +40,18 @@
   <script src="../shared/level-rules.js"></script>
   <script src="../shared/levelup-wizard.js"></script>
   <script src="../shared/level-history.js"></script>
+  <script src="../shared/plush/parts-race.js"></script>
+  <script src="../shared/plush/parts-race-more.js"></script>
+  <script src="../shared/plush/class-fighter.js"></script>
+  <script src="../shared/plush/class-wizard.js"></script>
+  <script src="../shared/plush/class-rogue.js"></script>
+  <script src="../shared/plush/class-artificer.js"></script>
+  <script src="../shared/plush/class-generic.js"></script>
+  <script src="../shared/plush/doll.js"></script>
+  <script src="../shared/plush/icons.js"></script>
+  <script src="../shared/plush/icons-2.js"></script>
+  <script src="../shared/plush/icons-3.js"></script>
+  <script src="../shared/plush/adapter.js"></script>
   <style>
     /* 基礎模塊化變數，不預設立場，先用乾淨的灰階與安全色 */
     :root {
@@ -92,6 +105,7 @@
     .action-parchment:hover { border-color: #9c7441; }
     .action-parchment:focus-visible { outline: 3px solid #69462c; outline-offset: 2px; }
   </style>
+  <link rel="stylesheet" href="./plush-theme.css">
 </head>
 <body>
   <!-- 開場 Loading Screen（Vue 挂載完成後淡出） -->
@@ -103,37 +117,27 @@
   <div id="app" class="min-h-screen flex flex-col relative" v-cloak>
     
     <!-- 頂部導覽列 (Top Header) -->
-    <header class="sticky top-0 z-20 flex items-center justify-between p-4 bg-white shadow-sm">
-      <button @click="isMenuOpen = true" class="p-2 -ml-2 text-gray-600 hover:text-gray-900 focus:outline-none">
-        <!-- Hamburger Icon -->
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-        </svg>
+    <header class="plush-header sticky top-0 z-20 flex items-center justify-between p-3 sm:p-4">
+      <button @click="isMenuOpen = true" class="p-1 -ml-1 focus:outline-none" aria-label="開啟選單">
+        <plush-icon name="menu" style="width:34px;height:34px"></plush-icon>
       </button>
-      <h1 class="text-lg font-bold tracking-wider">{{ viewTitle }}</h1>
+      <h1 class="plush-title text-lg font-bold">{{ viewTitle }}</h1>
       <div class="flex items-center gap-2">
         <!-- PR-Local-1/2：sessionMode 模式徽章（🏠本地 / 📡連線 / 🕳️離線待提案）
              手機版(sm 以下)只顯示 icon（節省空間仍可辨識模式）；sm+ 顯示 icon+文字。 -->
         <span v-if="selectedChar" :class="['inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold whitespace-nowrap', sessionModeBadge.cls]" :title="'目前模式：' + sessionModeBadge.label">
-          <span>{{ sessionModeBadge.icon }}</span><span class="hidden sm:inline">{{ sessionModeBadge.label }}</span>
+          <plush-icon :name="sessionModeBadge.icon"></plush-icon><span class="hidden sm:inline">{{ sessionModeBadge.label }}</span>
         </span>
         <button @click="openGlobalSwitcher" class="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-full px-3 py-1.5 hover:bg-gray-100 transition shadow-sm max-w-[200px]">
-          <div class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-xs font-bold text-blue-700 shrink-0 overflow-hidden">
-            <template v-if="selectedChar?.avatar">
-              <img :src="selectedChar.avatar" class="w-full h-full object-cover">
-            </template>
-            <template v-else-if="selectedChar">
-              {{ selectedChar?.name ? selectedChar?.name.charAt(0) : '未' }}
-            </template>
-            <template v-else>
-              🧙
-            </template>
+          <div class="plush-avatar w-8 h-8 flex items-center justify-center shrink-0">
+            <img v-if="selectedChar?.avatar" :src="selectedChar.avatar" alt="" class="w-full h-full object-cover">
+            <plush-doll v-else :char="selectedChar || null"></plush-doll>
           </div>
           <div class="flex flex-col items-start truncate">
             <div class="text-xs font-bold text-gray-800 truncate w-full">{{ selectedChar ? (selectedChar?.name || '未命名') : '選擇角色' }}</div>
-            <div class="text-[10px] text-gray-500 truncate w-full">{{ selectedChar ? (selectedWorldKey === LOCAL_WORLD_ID ? '🧳 單人冒險' : '🌍 ' + (selectedChar.worldProgress?.[selectedWorldKey]?.name || selectedWorldKey)) : '點擊切換' }}</div>
+            <div class="text-[10px] text-gray-500 truncate w-full">{{ selectedChar ? (selectedWorldKey === LOCAL_WORLD_ID ? '單人冒險' : '' + (selectedChar.worldProgress?.[selectedWorldKey]?.name || selectedWorldKey)) : '點擊切換' }}</div>
           </div>
-          <div class="text-gray-400 ml-1 text-xs">▼</div>
+          <div class="text-gray-400 ml-1 text-xs"><plush-icon name="chevron"></plush-icon></div>
         </button>
       </div>
     </header>
@@ -150,7 +154,7 @@
           <template v-if="switcherStep === 'char'">
             <div class="p-3 border-b bg-gray-50 flex justify-between items-center">
               <div class="font-bold text-gray-700 text-sm">選擇角色</div>
-              <button @click="isGlobalSwitcherOpen = false" class="text-gray-400 hover:text-gray-600">✕</button>
+              <button @click="isGlobalSwitcherOpen = false" class="text-gray-400 hover:text-gray-600"><plush-icon name="close"></plush-icon></button>
             </div>
             <div class="overflow-y-auto p-2 space-y-1">
               <button v-for="ch in chars" :key="ch.id" @click="selectSwitcherChar(ch)" class="w-full flex items-center gap-3 p-2 hover:bg-blue-50 rounded-lg transition text-left">
@@ -162,7 +166,7 @@
                   <div class="font-bold text-gray-800 text-sm truncate">{{ ch?.name || '未命名' }}</div>
                   <div class="text-xs text-gray-500 truncate">{{ ch.race || '未設定種族' }}</div>
                 </div>
-                <div class="text-gray-300">▶</div>
+                <plush-icon name="chevron" style="transform:rotate(-90deg)"></plush-icon>
               </button>
               <div v-if="chars.length === 0" class="p-4 text-center text-gray-400 text-sm">無可用角色</div>
             </div>
@@ -172,7 +176,7 @@
           <template v-if="switcherStep === 'world'">
             <div class="p-3 border-b bg-gray-50 flex flex-col gap-2">
               <button @click="switcherStep = 'char'" class="text-xs text-blue-500 hover:text-blue-700 flex items-center gap-1 font-medium w-fit">
-                <span>←</span> 返回角色列表
+                <plush-icon name="back"></plush-icon> 返回角色列表
               </button>
               <div class="flex items-center gap-2">
                 <div class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-xs font-bold text-blue-700 shrink-0 overflow-hidden">
@@ -184,7 +188,7 @@
             </div>
             <div class="overflow-y-auto p-2 space-y-1">
               <button @click="confirmSwitcherWorld(LOCAL_WORLD_ID)" class="w-full flex items-center gap-3 p-2 hover:bg-blue-50 rounded-lg transition text-left">
-                <div class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-lg">🧳</div>
+                <div class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-lg"><plush-icon name="home"></plush-icon></div>
                 <div class="flex-1">
                   <div class="font-bold text-gray-800 text-sm">單人冒險</div>
                   <div class="text-xs text-gray-500">自由編輯模式</div>
@@ -193,7 +197,7 @@
               
               <template v-if="switcherTempChar?.worldProgress">
                 <button v-for="(progress, key) in switcherTempChar.worldProgress" :key="key" v-show="key !== LOCAL_WORLD_ID" @click="confirmSwitcherWorld(key)" class="w-full flex items-center gap-3 p-2 hover:bg-blue-50 rounded-lg transition text-left">
-                  <div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-lg">🌍</div>
+                  <div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-lg"><plush-icon name="world"></plush-icon></div>
                   <div class="flex-1 truncate">
                     <div class="font-bold text-gray-800 text-sm truncate">{{ progress?.name || key }}</div>
                     <div class="text-xs text-gray-500 truncate">DM 批准模式</div>
@@ -218,37 +222,37 @@
       <div v-if="isMenuOpen" @click="isMenuOpen = false" class="fixed inset-0 bg-black bg-opacity-50 z-30"></div>
     </transition>
     <transition name="sidebar">
-      <div v-if="isMenuOpen" class="fixed inset-y-0 left-0 w-64 bg-white shadow-xl z-40 flex flex-col">
+      <div v-if="isMenuOpen" class="fixed inset-y-0 left-0 w-64 bg-white shadow-xl z-40 flex flex-col" style="border-radius:0 26px 26px 0">
         <div class="p-6 border-b border-gray-100">
-          <h2 class="text-xl font-bold text-gray-800">冒險者之書</h2>
+          <h2 class="plush-title text-xl font-bold">冒險者之書</h2>
           <p class="text-xs text-gray-500 mt-1">角色 · 世界 · 出團</p>
         </div>
         <nav class="flex-1 p-4 overflow-y-auto">
           <div class="grid grid-cols-2 gap-4">
-            <a href="#" @click.prevent="switchView('dashboard')" :class="['flex flex-col items-center justify-center p-4 rounded-xl shadow-sm border transition', currentView === 'dashboard' ? 'bg-blue-50 border-blue-200 text-blue-600' : 'bg-white border-gray-100 text-gray-600 hover:bg-gray-50']">
-              <span class="text-3xl mb-2">📊</span>
+            <a href="#" @click.prevent="switchView('dashboard')" :class="['plush-tile', currentView === 'dashboard' ? 'is-lilac font-bold' : '']">
+              <plush-icon name="home" style="width:48px;height:48px"></plush-icon>
               <span class="font-medium text-sm">儀表板</span>
             </a>
-            <a href="#" @click.prevent="switchView('characters')" :class="['flex flex-col items-center justify-center p-4 rounded-xl shadow-sm border transition', currentView === 'characters' ? 'bg-blue-50 border-blue-200 text-blue-600' : 'bg-white border-gray-100 text-gray-600 hover:bg-gray-50']">
-              <span class="text-3xl mb-2">🧙</span>
+            <a href="#" @click.prevent="switchView('characters')" :class="['plush-tile', currentView === 'characters' ? 'is-lilac font-bold' : '']">
+              <plush-icon name="character" style="width:48px;height:48px"></plush-icon>
               <span class="font-medium text-sm">角色</span>
             </a>
-            <a href="#" @click.prevent="switchView('worlds')" :class="['flex flex-col items-center justify-center p-4 rounded-xl shadow-sm border transition', currentView === 'worlds' ? 'bg-blue-50 border-blue-200 text-blue-600' : 'bg-white border-gray-100 text-gray-600 hover:bg-gray-50']">
-              <span class="text-3xl mb-2">🌍</span>
+            <a href="#" @click.prevent="switchView('worlds')" :class="['plush-tile', currentView === 'worlds' ? 'is-lilac font-bold' : '']">
+              <plush-icon name="world" style="width:48px;height:48px"></plush-icon>
               <span class="font-medium text-sm">世界</span>
             </a>
-            <a href="#" @click.prevent="switchView('session')" :class="['flex flex-col items-center justify-center p-4 rounded-xl shadow-sm border transition', currentView === 'session' ? 'bg-blue-50 border-blue-200 text-blue-600' : 'bg-white border-gray-100 text-gray-600 hover:bg-gray-50']">
-              <span class="text-3xl mb-2">🎲</span>
+            <a href="#" @click.prevent="switchView('session')" :class="['plush-tile', currentView === 'session' ? 'is-lilac font-bold' : '']">
+              <plush-icon name="session" style="width:48px;height:48px"></plush-icon>
               <span class="font-medium text-sm">出團</span>
             </a>
-            <a href="#" @click.prevent="switchView('settings')" :class="['flex flex-col items-center justify-center p-4 rounded-xl shadow-sm border transition', currentView === 'settings' ? 'bg-blue-50 border-blue-200 text-blue-600' : 'bg-white border-gray-100 text-gray-600 hover:bg-gray-50']">
-              <span class="text-3xl mb-2">⚙️</span>
+            <a href="#" @click.prevent="switchView('settings')" :class="['plush-tile', currentView === 'settings' ? 'is-lilac font-bold' : '']">
+              <plush-icon name="settings" style="width:48px;height:48px"></plush-icon>
               <span class="font-medium text-sm">設定</span>
             </a>
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.8.0 · Build 1206.8
+          v2.9.0 · Build 1208.1
         </div>
       </div>
     </transition>
@@ -258,45 +262,55 @@
       
       <!-- 模塊：個人儀表板 (Dashboard) -->
       <template v-if="currentView === 'dashboard'">
-        <!-- 歡迎與大數據摘要 -->
-        <div class="module-card">
-          <h2 class="text-gray-500 text-sm mb-4">冒險生涯摘要</h2>
-          <div class="grid grid-cols-3 gap-4 text-center">
-            <div class="p-3 bg-gray-50 rounded-lg">
-              <div class="text-2xl font-bold text-gray-800">{{ stats.totalChars }}</div>
-              <div class="text-xs text-gray-500 mt-1">建立角色</div>
-            </div>
-            <div class="p-3 bg-gray-50 rounded-lg">
-              <div class="text-2xl font-bold text-gray-800">{{ stats.totalWorlds }}</div>
-              <div class="text-xs text-gray-500 mt-1">接觸世界</div>
-            </div>
-            <div class="p-3 bg-gray-50 rounded-lg">
-              <div class="text-2xl font-bold text-gray-800">{{ stats.totalEvents }}</div>
-              <div class="text-xs text-gray-500 mt-1">遭遇事件</div>
+        <!-- Hero: current character doll on stage -->
+        <section class="plush-hero" aria-label="目前角色">
+          <div class="plush-doll-wrap">
+            <img v-if="selectedChar?.avatar" :src="selectedChar.avatar" alt="" class="w-28 h-28 rounded-full object-cover border-4 border-white">
+            <plush-doll v-else :char="selectedChar || null" race="human" cls="adventurer"></plush-doll>
+          </div>
+          <div class="relative min-w-0">
+            <span class="plush-tag">{{ selectedChar ? '目前冒險者' : '歡迎回來' }}</span>
+            <h2 class="text-2xl font-bold mt-2 truncate">{{ selectedChar ? (selectedChar.name || '未命名') : '冒險者之書' }}</h2>
+            <p class="text-sm opacity-90 mt-1">{{ selectedChar ? ((selectedChar.race || '未定種族') + ' · ' + (selectedChar.classes?.map(c => (c?.name || '') + (c?.level || '')).join(' / ') || '尚無職業')) : '選擇或建立角色，開始布偶們的冒險。' }}</p>
+            <div class="flex gap-2 mt-3 text-xs">
+              <span class="stat-chip"><b>{{ stats.totalChars }}</b> 角色</span>
+              <span class="stat-chip"><b>{{ stats.totalWorlds }}</b> 世界</span>
+              <span class="stat-chip"><b>{{ stats.totalEvents }}</b> 事件</span>
             </div>
           </div>
+        </section>
+
+        <!-- Three main entries -->
+        <div class="grid grid-cols-3 gap-3 mb-4">
+          <button type="button" @click="switchView('characters')" class="plush-tile is-rose">
+            <plush-icon name="character"></plush-icon><span class="font-bold">角色</span>
+            <span class="text-[11px] text-gray-500 hidden sm:block">身份、職業與等級</span>
+          </button>
+          <button type="button" @click="switchView('worlds')" class="plush-tile is-sage">
+            <plush-icon name="world"></plush-icon><span class="font-bold">世界</span>
+            <span class="text-[11px] text-gray-500 hidden sm:block">進度、任務與紀錄</span>
+          </button>
+          <button type="button" @click="switchView('session')" class="plush-tile is-lilac">
+            <plush-icon name="session"></plush-icon><span class="font-bold">出團</span>
+            <span class="text-[11px] text-gray-500 hidden sm:block">線下擲骰、線上房間</span>
+          </button>
         </div>
 
         <!-- 模塊：近期活動 / 活躍角色 -->
         <div class="module-card">
           <div class="flex justify-between items-center mb-4">
-            <h2 class="text-gray-500 text-sm">最近活躍的角色</h2>
+            <h2 class="font-bold text-gray-700">最近活躍的角色</h2>
             <button @click="switchView('characters')" class="text-xs text-blue-500 font-medium">查看全部</button>
           </div>
-          <div v-if="chars.length > 0" class="space-y-3">
-            <div v-for="ch in chars.slice(0, 3)" :key="ch.id" class="flex items-center justify-between p-3 border border-gray-100 rounded-lg hover:shadow-sm">
-              <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-xl overflow-hidden shrink-0">
-                  <img v-if="ch.avatar" :src="ch.avatar" class="w-full h-full object-cover">
-                  <span v-else>🧙</span>
-                </div>
-                <div>
-                  <div class="font-bold text-gray-800">{{ ch?.name || '未命名' }}</div>
-                  <div class="text-xs text-gray-500">{{ worlds.find(w => w.id === ch.worldId)?.name || '未綁定世界' }} · {{ ch.classes?.map(c=>c?.name).join('/') || '無職業' }}</div>
-                </div>
-              </div>
-              <button @click="switchView('characters'); selectedCharId = ch.id" class="px-3 py-1 bg-gray-100 text-gray-700 text-xs rounded font-medium hover:bg-gray-200">進入</button>
-            </div>
+          <div v-if="chars.length > 0" class="doll-shelf">
+            <button v-for="ch in chars.slice(0, 6)" :key="ch.id" type="button" @click="switchView('characters'); selectedCharId = ch.id" class="doll-card" :aria-label="'進入 ' + (ch?.name || '未命名')">
+              <span class="doll-card-art">
+                <img v-if="ch.avatar" :src="ch.avatar" alt="" loading="lazy" class="w-full h-full object-cover rounded-2xl">
+                <plush-doll v-else :char="ch"></plush-doll>
+              </span>
+              <span class="block font-bold text-sm truncate">{{ ch?.name || '未命名' }}</span>
+              <span class="block text-[11px] text-gray-500 truncate">{{ ch.classes?.map(c => (c?.name || '') + (c?.level || '')).join(' / ') || '無職業' }}</span>
+            </button>
           </div>
           <div v-else class="text-center py-6 text-sm text-gray-400">
             尚無角色紀錄
@@ -305,20 +319,17 @@
 
         <!-- 模塊：快速行動區 -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <button type="button" @click="openSessionSection('offline')" class="action-parchment rounded-xl p-4 text-left transition">
-            <span class="text-2xl" aria-hidden="true">🎲</span>
-            <span class="block font-bold text-sm mt-1">線下出團</span>
-            <span class="block text-xs mt-1">打開本地擲骰與紀錄</span>
+          <button type="button" @click="openSessionSection('offline')" class="plush-tile quick-tile">
+            <plush-icon name="dice"></plush-icon>
+            <span><span class="block font-bold text-sm">線下出團</span><span class="block text-xs mt-1">打開本地擲骰與紀錄</span></span>
           </button>
-          <button type="button" @click="openSessionSection('online')" class="action-parchment rounded-xl p-4 text-left transition">
-            <span class="text-2xl" aria-hidden="true">🚪</span>
-            <span class="block font-bold text-sm mt-1">線上出團</span>
-            <span class="block text-xs mt-1">輸入 DM 房號加入</span>
+          <button type="button" @click="openSessionSection('online')" class="plush-tile quick-tile">
+            <plush-icon name="door"></plush-icon>
+            <span><span class="block font-bold text-sm">線上出團</span><span class="block text-xs mt-1">輸入 DM 房號加入</span></span>
           </button>
-          <button type="button" @click.prevent="createNewChar" class="action-parchment rounded-xl p-4 text-left transition">
-            <span class="text-2xl" aria-hidden="true">✍️</span>
-            <span class="block font-bold text-sm mt-1">創建新角色</span>
-            <span class="block text-xs mt-1">展開新的冒險</span>
+          <button type="button" @click.prevent="createNewChar" class="plush-tile quick-tile">
+            <plush-icon name="plus"></plush-icon>
+            <span><span class="block font-bold text-sm">創建新角色</span><span class="block text-xs mt-1">展開新的冒險</span></span>
           </button>
         </div>
       </template>
@@ -327,7 +338,7 @@
       <template v-if="currentView === 'characters'">
         <!-- 防呆：未選取角色時 -->
         <div v-if="!selectedChar" class="module-card text-center py-10">
-          <div class="text-3xl mb-3">🧙</div>
+          <div class="text-3xl mb-3"><plush-icon name="character"></plush-icon></div>
           <div class="text-gray-500 mb-4">請先從儀表板選擇角色</div>
           <button @click="switchView('dashboard')" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition">返回儀表板</button>
         </div>
@@ -337,9 +348,9 @@
           <!-- 頂部區：角色基本資訊與世界切換器 -->
           <div class="module-card mb-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-full bg-blue-100 border border-blue-200 flex items-center justify-center text-2xl overflow-hidden shrink-0">
-                <img v-if="selectedChar?.avatar" :src="selectedChar.avatar" class="w-full h-full object-cover">
-                <span v-else>🧙</span>
+              <div class="plush-avatar w-16 h-16 flex items-center justify-center shrink-0">
+                <img v-if="selectedChar?.avatar" :src="selectedChar.avatar" alt="" class="w-full h-full object-cover">
+                <plush-doll v-else :char="selectedChar"></plush-doll>
               </div>
               <div>
                 <h2 class="text-xl font-bold text-gray-800">{{ selectedChar?.name || '未命名' }}</h2>
@@ -349,13 +360,13 @@
 
             <div class="flex items-center gap-2 self-start md:self-auto">
               <button type="button" @click="openLevelupWizard" :disabled="!levelupBtnEnabled" :title="sessionMode === 'local' ? (levelupData.error || '升級（本地單人世界）') : 'DM 託管世界只能預覽，請由 DM 升級'" class="text-sm px-3 py-1.5 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed">
-                ⬆️ 升級
+                <plush-icon name="levelup"></plush-icon> 升級
               </button>
               <button type="button" id="level-history-btn" @click="levelHistoryOpen" class="text-sm px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition flex items-center gap-1">
-                📜 等級紀錄
+                <plush-icon name="scroll"></plush-icon> 等級紀錄
               </button>
               <button @click="deleteCharacter(selectedChar.id)" class="text-sm px-3 py-1.5 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition flex items-center gap-1" title="刪除此角色及其所有世界存檔">
-                🗑️ 刪除角色
+                <plush-icon name="trash"></plush-icon> 刪除角色
               </button>
             </div>
           </div>
@@ -363,8 +374,8 @@
           <!-- C 期：等級紀錄（查看＋逐級修改） -->
           <div v-if="levelHistory.open" id="level-history-panel" class="module-card mb-4">
             <div class="flex items-center justify-between mb-2">
-              <h3 class="font-bold text-gray-800">📜 等級紀錄</h3>
-              <button type="button" @click="levelHistoryOpen" class="text-gray-400 hover:text-gray-600" aria-label="關閉等級紀錄">✕</button>
+              <h3 class="font-bold text-gray-800"><plush-icon name="scroll"></plush-icon> 等級紀錄</h3>
+              <button type="button" @click="levelHistoryOpen" class="text-gray-400 hover:text-gray-600" aria-label="關閉等級紀錄"><plush-icon name="close"></plush-icon></button>
             </div>
             <div v-if="levelHistoryReadOnly" class="mb-2 text-xs bg-amber-50 border border-amber-200 text-amber-700 rounded-lg p-2">
               DM 託管世界：只能查看，不可修改。
@@ -407,73 +418,73 @@
             
             <!-- 全域模塊：故事背景 -->
             <button @click="activeModule = 'story'" class="col-span-2 md:col-span-3 bg-white border border-purple-200 rounded-xl p-4 text-left shadow-sm hover:shadow-md hover:border-purple-300 transition relative overflow-hidden group">
-              <div class="absolute top-0 right-0 bg-purple-100 text-purple-700 text-[10px] px-2 py-1 rounded-bl-lg font-bold tracking-wider">🌐 全域跨世界</div>
-              <div class="text-2xl mb-2 group-hover:scale-110 transition-transform origin-left">📜</div>
+              <div class="absolute top-0 right-0 bg-purple-100 text-purple-700 text-[10px] px-2 py-1 rounded-bl-lg font-bold tracking-wider"><plush-icon name="globe"></plush-icon> 全域跨世界</div>
+              <div class="module-tile-icon"><plush-icon name="scroll"></plush-icon></div>
               <div class="font-bold text-gray-800">故事背景</div>
               <div class="text-xs text-gray-500 mt-1">名稱、種族、背景故事與外貌等核心設定</div>
             </button>
 
             <!-- 綁定世界的模塊 -->
             <!-- 職業 -->
-            <button @click="activeModule = 'classes'" class="bg-white border border-blue-100 rounded-xl p-4 text-left shadow-sm hover:shadow-md hover:border-blue-300 transition relative group">
-              <div class="absolute top-0 right-0 bg-blue-50 text-blue-500 text-[9px] px-1.5 py-0.5 rounded-bl-lg rounded-tr-xl font-medium">📍 當前世界</div>
-              <div class="text-2xl mb-2 group-hover:scale-110 transition-transform origin-left">⚔️</div>
+            <button @click="activeModule = 'classes'" class="module-tile relative group">
+              <div class="absolute top-0 right-0 bg-blue-50 text-blue-500 text-[9px] px-1.5 py-0.5 rounded-bl-lg rounded-tr-xl font-medium"><plush-icon name="pin"></plush-icon> 當前世界</div>
+              <div class="module-tile-icon"><plush-icon name="sword"></plush-icon></div>
               <div class="font-bold text-gray-800">職業與等級</div>
               <div class="text-xs text-gray-400 mt-1">管理各世界的職業與經驗</div>
             </button>
 
             <!-- 能力值 -->
-            <button @click="activeModule = 'stats'" class="bg-white border border-blue-100 rounded-xl p-4 text-left shadow-sm hover:shadow-md hover:border-blue-300 transition relative group">
-              <div class="absolute top-0 right-0 bg-blue-50 text-blue-500 text-[9px] px-1.5 py-0.5 rounded-bl-lg rounded-tr-xl font-medium">📍 當前世界</div>
-              <div class="text-2xl mb-2 group-hover:scale-110 transition-transform origin-left">💪</div>
+            <button @click="activeModule = 'stats'" class="module-tile relative group">
+              <div class="absolute top-0 right-0 bg-blue-50 text-blue-500 text-[9px] px-1.5 py-0.5 rounded-bl-lg rounded-tr-xl font-medium"><plush-icon name="pin"></plush-icon> 當前世界</div>
+              <div class="module-tile-icon"><plush-icon name="fist"></plush-icon></div>
               <div class="font-bold text-gray-800">能力值</div>
               <div class="text-xs text-gray-400 mt-1">屬性、豁免與加值</div>
             </button>
 
             <!-- 物品 -->
-            <button @click="activeModule = 'inventory'" class="bg-white border border-blue-100 rounded-xl p-4 text-left shadow-sm hover:shadow-md hover:border-blue-300 transition relative group">
-              <div class="absolute top-0 right-0 bg-blue-50 text-blue-500 text-[9px] px-1.5 py-0.5 rounded-bl-lg rounded-tr-xl font-medium">📍 當前世界</div>
-              <div class="text-2xl mb-2 group-hover:scale-110 transition-transform origin-left">🎒</div>
+            <button @click="activeModule = 'inventory'" class="module-tile relative group">
+              <div class="absolute top-0 right-0 bg-blue-50 text-blue-500 text-[9px] px-1.5 py-0.5 rounded-bl-lg rounded-tr-xl font-medium"><plush-icon name="pin"></plush-icon> 當前世界</div>
+              <div class="module-tile-icon"><plush-icon name="bag"></plush-icon></div>
               <div class="font-bold text-gray-800">裝備與背包</div>
               <div class="text-xs text-gray-400 mt-1">裝備、道具與金幣</div>
             </button>
 
             <!-- 魔寵 -->
-            <button @click="activeModule = 'familiar'" class="bg-white border border-blue-100 rounded-xl p-4 text-left shadow-sm hover:shadow-md hover:border-blue-300 transition relative group">
-              <div class="absolute top-0 right-0 bg-blue-50 text-blue-500 text-[9px] px-1.5 py-0.5 rounded-bl-lg rounded-tr-xl font-medium">📍 當前世界</div>
-              <div class="text-2xl mb-2 group-hover:scale-110 transition-transform origin-left">🦉</div>
+            <button @click="activeModule = 'familiar'" class="module-tile relative group">
+              <div class="absolute top-0 right-0 bg-blue-50 text-blue-500 text-[9px] px-1.5 py-0.5 rounded-bl-lg rounded-tr-xl font-medium"><plush-icon name="pin"></plush-icon> 當前世界</div>
+              <div class="module-tile-icon"><plush-icon name="owl"></plush-icon></div>
               <div class="font-bold text-gray-800">魔寵</div>
               <div class="text-xs text-gray-400 mt-1">狀態與能力</div>
             </button>
 
             <!-- 法術 -->
-            <button @click="activeModule = 'spells'" class="bg-white border border-blue-100 rounded-xl p-4 text-left shadow-sm hover:shadow-md hover:border-blue-300 transition relative group">
-              <div class="absolute top-0 right-0 bg-blue-50 text-blue-500 text-[9px] px-1.5 py-0.5 rounded-bl-lg rounded-tr-xl font-medium">📍 當前世界</div>
-              <div class="text-2xl mb-2 group-hover:scale-110 transition-transform origin-left">✨</div>
+            <button @click="activeModule = 'spells'" class="module-tile relative group">
+              <div class="absolute top-0 right-0 bg-blue-50 text-blue-500 text-[9px] px-1.5 py-0.5 rounded-bl-lg rounded-tr-xl font-medium"><plush-icon name="pin"></plush-icon> 當前世界</div>
+              <div class="module-tile-icon"><plush-icon name="sparkle"></plush-icon></div>
               <div class="font-bold text-gray-800">法術</div>
               <div class="text-xs text-gray-400 mt-1">法術書與消耗紀錄</div>
             </button>
 
             <!-- 技能 -->
-            <button @click="activeModule = 'skills'" class="bg-white border border-blue-100 rounded-xl p-4 text-left shadow-sm hover:shadow-md hover:border-blue-300 transition relative group">
-              <div class="absolute top-0 right-0 bg-blue-50 text-blue-500 text-[9px] px-1.5 py-0.5 rounded-bl-lg rounded-tr-xl font-medium">📍 當前世界</div>
-              <div class="text-2xl mb-2 group-hover:scale-110 transition-transform origin-left">🎯</div>
+            <button @click="activeModule = 'skills'" class="module-tile relative group">
+              <div class="absolute top-0 right-0 bg-blue-50 text-blue-500 text-[9px] px-1.5 py-0.5 rounded-bl-lg rounded-tr-xl font-medium"><plush-icon name="pin"></plush-icon> 當前世界</div>
+              <div class="module-tile-icon"><plush-icon name="target"></plush-icon></div>
               <div class="font-bold text-gray-800">技能</div>
               <div class="text-xs text-gray-400 mt-1">專長與技能熟練度</div>
             </button>
 
             <!-- 專長 / 強化 -->
-            <button @click="activeModule = 'feats'" class="bg-white border border-blue-100 rounded-xl p-4 text-left shadow-sm hover:shadow-md hover:border-blue-300 transition relative group">
-              <div class="absolute top-0 right-0 bg-amber-50 text-amber-600 text-[9px] px-1.5 py-0.5 rounded-bl-lg rounded-tr-xl font-medium">🌟 強化</div>
-              <div class="text-2xl mb-2 group-hover:scale-110 transition-transform origin-left">🌟</div>
+            <button @click="activeModule = 'feats'" class="module-tile relative group">
+              <div class="absolute top-0 right-0 bg-amber-50 text-amber-600 text-[9px] px-1.5 py-0.5 rounded-bl-lg rounded-tr-xl font-medium"><plush-icon name="star"></plush-icon> 強化</div>
+              <div class="module-tile-icon"><plush-icon name="star"></plush-icon></div>
               <div class="font-bold text-gray-800">專長 / 強化</div>
               <div class="text-xs text-gray-400 mt-1">4/8/12… 級的專長與屬性值提升</div>
             </button>
 
             <!-- 職業資源 -->
-            <button @click="activeModule = 'resources'" class="bg-white border border-amber-100 rounded-xl p-4 text-left shadow-sm hover:shadow-md hover:border-amber-300 transition relative group">
-              <div class="absolute top-0 right-0 bg-amber-50 text-amber-600 text-[9px] px-1.5 py-0.5 rounded-bl-lg rounded-tr-xl font-medium">⚡ 資源</div>
-              <div class="text-2xl mb-2 group-hover:scale-110 transition-transform origin-left">⚡</div>
+            <button @click="activeModule = 'resources'" class="module-tile relative group">
+              <div class="absolute top-0 right-0 bg-amber-50 text-amber-600 text-[9px] px-1.5 py-0.5 rounded-bl-lg rounded-tr-xl font-medium"><plush-icon name="bolt"></plush-icon> 資源</div>
+              <div class="module-tile-icon"><plush-icon name="bolt"></plush-icon></div>
               <div class="font-bold text-gray-800">職業資源與技能</div>
               <div class="text-xs text-gray-400 mt-1">狂暴、氣、聖療池、二次風與自訂資源</div>
             </button>
@@ -485,22 +496,22 @@
             <!-- 內頁標題與返回 -->
             <div class="flex items-center justify-between mb-4 border-b pb-3">
               <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
-                <span v-if="activeModule === 'story'">📜 故事背景與頭像</span>
-                <span v-else-if="activeModule === 'classes'">⚔️ 職業與等級</span>
-                <span v-else-if="activeModule === 'stats'">💪 能力值</span>
-                <span v-else-if="activeModule === 'inventory'">🎒 裝備與背包</span>
-                <span v-else-if="activeModule === 'familiar'">🦉 魔寵</span>
-                <span v-else-if="activeModule === 'spells'">✨ 法術</span>
-                <span v-else-if="activeModule === 'skills'">🎯 技能</span>
-                <span v-else-if="activeModule === 'feats'">🌟 專長 / 強化</span>
-                <span v-else-if="activeModule === 'resources'">⚡ 職業資源與技能</span>
+                <span v-if="activeModule === 'story'"><plush-icon name="scroll"></plush-icon> 故事背景與頭像</span>
+                <span v-else-if="activeModule === 'classes'"><plush-icon name="sword"></plush-icon> 職業與等級</span>
+                <span v-else-if="activeModule === 'stats'"><plush-icon name="fist"></plush-icon> 能力值</span>
+                <span v-else-if="activeModule === 'inventory'"><plush-icon name="bag"></plush-icon> 裝備與背包</span>
+                <span v-else-if="activeModule === 'familiar'"><plush-icon name="owl"></plush-icon> 魔寵</span>
+                <span v-else-if="activeModule === 'spells'"><plush-icon name="sparkle"></plush-icon> 法術</span>
+                <span v-else-if="activeModule === 'skills'"><plush-icon name="target"></plush-icon> 技能</span>
+                <span v-else-if="activeModule === 'feats'"><plush-icon name="star"></plush-icon> 專長 / 強化</span>
+                <span v-else-if="activeModule === 'resources'"><plush-icon name="bolt"></plush-icon> 職業資源與技能</span>
               </h3>
               <div class="flex gap-2">
                 <button @click="isEditMode = !isEditMode" :class="isEditMode ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'" class="px-3 py-1 text-sm rounded-lg hover:bg-gray-200 font-medium transition">
-                  {{ isEditMode ? '✏️ 編輯中' : '👁️ 檢視模式' }}
+                  {{ isEditMode ? '編輯中' : '檢視模式' }}
                 </button>
                 <button @click="activeModule = null; isEditMode = false;" class="px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-lg hover:bg-gray-200 font-medium transition">
-                  ← 返回
+                  <plush-icon name="back"></plush-icon> 返回
                 </button>
               </div>
             </div>
@@ -508,7 +519,7 @@
             <!-- 全域模塊內頁：故事背景 -->
             <div v-if="activeModule === 'story'" class="space-y-4">
               <div class="bg-purple-50 text-purple-700 text-xs p-2 rounded-md mb-2 flex items-center gap-2 border border-purple-100">
-                <span class="text-base">🌐</span> 此為全域跨世界設定，修改會自動套用到所有世界。
+                <span class="text-base"><plush-icon name="globe"></plush-icon></span> 此為全域跨世界設定，修改會自動套用到所有世界。
               </div>
               
               <div v-if="!isEditMode" class="space-y-4">
@@ -517,8 +528,8 @@
                     <div><span class="text-xs text-gray-500 block">名稱</span><div class="font-bold text-lg">{{ selectedChar?.name || '未命名' }}</div></div>
                   </div>
                   <div class="w-20 h-20 shrink-0 rounded-xl border border-gray-200 overflow-hidden bg-gray-50 flex items-center justify-center">
-                    <img v-if="selectedChar.avatar" :src="selectedChar.avatar" class="w-full h-full object-cover">
-                    <span v-else class="text-3xl">🧙</span>
+                    <img v-if="selectedChar.avatar" :src="selectedChar.avatar" alt="" class="w-full h-full object-cover">
+                    <plush-doll v-else :char="selectedChar" class="w-full h-full p-1"></plush-doll>
                   </div>
                 </div>
                 <div class="grid grid-cols-3 gap-3">
@@ -537,7 +548,7 @@
                       <input v-model="selectedChar.avatar" type="text" class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-purple-500 focus:border-purple-500 outline-none" placeholder="輸入圖片網址，或下方上傳...">
                       <div class="flex items-center gap-2 mt-2">
                         <label class="cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 bg-purple-100 text-purple-700 text-xs font-medium rounded-lg hover:bg-purple-200 transition">
-                          📷 上傳圖片
+                          <plush-icon name="camera"></plush-icon> 上傳圖片
                           <input type="file" accept="image/*" class="hidden" @change="onAvatarPick">
                         </label>
                         <button v-if="selectedChar.avatar" @click="selectedChar.avatar = ''" class="px-3 py-1.5 bg-gray-100 text-gray-600 text-xs font-medium rounded-lg hover:bg-gray-200 transition">清除</button>
@@ -549,8 +560,8 @@
                     </div>
                   </div>
                   <div class="w-20 h-20 shrink-0 rounded-xl border border-gray-200 overflow-hidden bg-gray-50 flex items-center justify-center">
-                    <img v-if="selectedChar.avatar" :src="selectedChar.avatar" class="w-full h-full object-cover">
-                    <span v-else class="text-3xl">🧙</span>
+                    <img v-if="selectedChar.avatar" :src="selectedChar.avatar" alt="" class="w-full h-full object-cover">
+                    <plush-doll v-else :char="selectedChar" class="w-full h-full p-1"></plush-doll>
                   </div>
                 </div>
                 <div class="grid grid-cols-3 gap-3">
@@ -585,14 +596,14 @@
             <div v-else class="space-y-4">
               <!-- DM 提示與單人提示 -->
               <div v-if="isDMWorld" class="bg-blue-50 text-blue-700 text-xs p-3 rounded-md mb-4 border border-blue-200 flex items-start gap-2">
-                <span class="text-lg mt-0.5">🛡️</span>
+                <span class="text-lg mt-0.5"><plush-icon name="shield"></plush-icon></span>
                 <div>
                   <div class="font-bold mb-0.5">DM 世界模式</div>
                   <div>當前顯示為此世界中經 DM 確認的狀態。您的修改將作為提案發送，需 DM 批准後生效。</div>
                 </div>
               </div>
               <div v-else class="bg-gray-50 text-gray-600 text-xs p-3 rounded-md mb-4 border border-gray-200 flex items-center gap-2">
-                <span class="text-lg">🧳</span> 單人模式：您可以自由修改並儲存這些數值。
+                <span class="text-lg"><plush-icon name="home"></plush-icon></span> 單人模式：您可以自由修改並儲存這些數值。
               </div>
 
               <!-- 內容區塊 -->
@@ -614,7 +625,7 @@
                       <!-- View 模式特性顯示 -->
                       <div v-if="classFeaturesFor(cls).length > 0 || subclassFeaturesFor(cls).length > 0" class="mt-2">
                         <button @click="toggleFeat(idx)" class="text-xs text-blue-500 flex items-center gap-1 font-medium">
-                          <span>{{ featOpen[idx] ? '▼ 收合特性' : '▶ 展開特性' }}</span>
+                          <span>{{ featOpen[idx] ? '收合特性' : '展開特性' }}</span>
                         </button>
                         <div v-if="featOpen[idx]" class="mt-2 space-y-2 text-sm bg-white p-2 rounded border border-gray-100 shadow-sm">
                           <div v-for="(f, i) in classFeaturesFor(cls)" :key="'cf-'+i">
@@ -632,7 +643,7 @@
                   <div v-else class="space-y-4">
                     <div v-for="(cls, idx) in (selectedChar.classes || [])" :key="idx" class="border border-gray-200 p-4 rounded-lg bg-gray-50 relative">
                       <button @click="selectedChar.classes.splice(idx, 1)" class="absolute top-2 right-2 text-gray-400 hover:text-red-500 p-1">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        <plush-icon name="close"></plush-icon>
                       </button>
                       <div class="grid grid-cols-2 gap-3 mb-2 pr-6">
                         <div>
@@ -664,7 +675,7 @@
                       <!-- Edit 模式特性顯示 -->
                       <div v-if="classFeaturesFor(cls).length > 0 || subclassFeaturesFor(cls).length > 0" class="mt-3 pt-3 border-t border-gray-200 border-dashed">
                         <button @click="toggleFeat(idx)" class="text-xs text-blue-500 flex items-center gap-1 font-medium">
-                          <span>{{ featOpen[idx] ? '▼ 收合特性' : '▶ 展開特性' }}</span>
+                          <span>{{ featOpen[idx] ? '收合特性' : '展開特性' }}</span>
                         </button>
                         <div v-if="featOpen[idx]" class="mt-2 space-y-2 text-sm bg-white p-2 rounded border border-gray-100 shadow-sm">
                           <div v-for="(f, i) in classFeaturesFor(cls)" :key="'cf-'+i">
@@ -755,13 +766,13 @@
                     <div>
                       <!-- Equipped -->
                       <div class="mb-4">
-                        <div class="text-xs font-bold text-gray-500 mb-2 border-b pb-1">⚔️ 穿戴裝備 (Equipped)</div>
+                        <div class="text-xs font-bold text-gray-500 mb-2 border-b pb-1"><plush-icon name="sword"></plush-icon> 穿戴裝備 (Equipped)</div>
                         <div v-if="equippedItems.length > 0" class="space-y-2">
                           <div v-for="(item, idx) in equippedItems" :key="'eq-'+idx" class="px-3 py-2 bg-blue-50/50 border border-blue-100 rounded-lg flex flex-col gap-1">
                             <div class="flex justify-between items-center w-full">
                               <span class="font-bold text-sm text-blue-900 flex items-center gap-1">
                                 {{ item?.name || item }}
-                                <span v-if="hasStatEffect(item?.name||item, item?.desc)" class="text-[9px] bg-red-50 text-red-600 border border-red-200 px-1 py-0.5 rounded shrink-0 leading-none">⚠️ 影響數值</span>
+                                <span v-if="hasStatEffect(item?.name||item, item?.desc)" class="text-[9px] bg-red-50 text-red-600 border border-red-200 px-1 py-0.5 rounded shrink-0 leading-none"><plush-icon name="warning"></plush-icon> 影響數值</span>
                               </span>
                               <div class="flex items-center gap-2">
                                 <span class="text-xs text-blue-700 bg-blue-100 px-2 py-0.5 rounded">x{{ item?.qty || 1 }}</span>
@@ -771,7 +782,7 @@
                             <div v-if="item?.desc" class="mt-1">
                               <div class="text-xs text-gray-600 whitespace-pre-wrap" :class="!descOpen['inv-eq-'+idx] && needsExpand(item?.desc) ? 'line-clamp-3' : ''">{{ item?.desc }}</div>
                               <button v-if="needsExpand(item?.desc)" @click="toggleDesc('inv-eq-'+idx)" class="text-xs text-blue-500 hover:text-blue-700 mt-0.5">
-                                {{ descOpen['inv-eq-'+idx] ? '▲ 收起' : '... 更多' }}
+                                {{ descOpen['inv-eq-'+idx] ? '收起' : '... 更多' }}
                               </button>
                             </div>
                           </div>
@@ -781,7 +792,7 @@
                       
                       <!-- Backpack -->
                       <div>
-                        <div class="text-xs font-bold text-gray-500 mb-2 border-b pb-1">🎒 背包物品 (Backpack)</div>
+                        <div class="text-xs font-bold text-gray-500 mb-2 border-b pb-1"><plush-icon name="bag"></plush-icon> 背包物品 (Backpack)</div>
                         <div v-if="backpackItems.length > 0" class="space-y-2">
                           <div v-for="(item, idx) in backpackItems" :key="'bp-'+idx" class="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg flex flex-col gap-1 opacity-90">
                             <div class="flex justify-between items-center w-full">
@@ -794,7 +805,7 @@
                             <div v-if="item?.desc" class="mt-1">
                               <div class="text-xs text-gray-500 whitespace-pre-wrap" :class="!descOpen['inv-bp-'+idx] && needsExpand(item?.desc) ? 'line-clamp-3' : ''">{{ item?.desc }}</div>
                               <button v-if="needsExpand(item?.desc)" @click="toggleDesc('inv-bp-'+idx)" class="text-xs text-blue-500 hover:text-blue-700 mt-0.5">
-                                {{ descOpen['inv-bp-'+idx] ? '▲ 收起' : '... 更多' }}
+                                {{ descOpen['inv-bp-'+idx] ? '收起' : '... 更多' }}
                               </button>
                             </div>
                           </div>
@@ -819,13 +830,13 @@
                         <div v-for="(item, idx) in selectedChar.inventory" :key="idx" class="px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm flex justify-between items-start shadow-sm gap-2" :class="item?.equipped ? 'border-blue-300 bg-blue-50/30' : ''">
                           <div class="shrink-0 pt-0.5">
                             <button @click="toggleEquip(item)" class="text-xl" :title="item?.equipped ? '卸下' : '裝備'">
-                              {{ item?.equipped ? '🛡️' : '🎒' }}
+                              <plush-icon :name="item?.equipped ? 'shield' : 'bag'"></plush-icon>
                             </button>
                           </div>
                           <div class="flex-1 min-w-0">
                             <div class="font-bold text-gray-800 flex items-center gap-1 min-w-0">
                               <span class="truncate" :class="item?.equipped ? 'text-blue-900' : ''">{{ item?.name || item }}</span>
-                              <span v-if="hasStatEffect(item?.name||item, item?.desc)" class="text-[9px] bg-red-50 text-red-600 border border-red-200 px-1 py-0.5 rounded shrink-0 leading-none">⚠️ 數值</span>
+                              <span v-if="hasStatEffect(item?.name||item, item?.desc)" class="text-[9px] bg-red-50 text-red-600 border border-red-200 px-1 py-0.5 rounded shrink-0 leading-none"><plush-icon name="warning"></plush-icon> 數值</span>
                             </div>
                             <div v-if="item?.desc" class="text-xs text-gray-400 mt-1 line-clamp-2" :title="item?.desc">{{ item?.desc }}</div>
                           </div>
@@ -839,7 +850,7 @@
                     </div>
 
                     <div class="border border-blue-100 bg-blue-50/30 p-4 rounded-xl space-y-3">
-                      <label class="block text-sm font-bold text-blue-800">🎒 加入物品</label>
+                      <label class="block text-sm font-bold text-blue-800"><plush-icon name="bag"></plush-icon> 加入物品</label>
                       
                       <div class="flex gap-2">
                         <input type="text" v-model="itemSearch" placeholder="搜尋物品名稱..." class="flex-1 border border-gray-300 rounded-lg p-2 text-sm focus:ring-blue-500 focus:border-blue-500 outline-none">
@@ -850,7 +861,7 @@
                           <div class="flex-1 min-w-0">
                             <div class="font-bold text-sm text-gray-800 flex items-center gap-1">
                               <span class="truncate">{{ it?.name_zh || it?.name_en || it?.name }}</span>
-                              <span v-if="hasStatEffect(it?.name_zh || it?.name_en || it?.name, '', it)" class="text-[9px] bg-red-50 text-red-600 border border-red-200 px-1 py-0.5 rounded shrink-0 leading-none">⚠️ 影響數值</span>
+                              <span v-if="hasStatEffect(it?.name_zh || it?.name_en || it?.name, '', it)" class="text-[9px] bg-red-50 text-red-600 border border-red-200 px-1 py-0.5 rounded shrink-0 leading-none"><plush-icon name="warning"></plush-icon> 影響數值</span>
                             </div>
                             <div class="text-[10px] text-gray-500 flex items-center gap-1 mt-0.5">
                               <span v-if="it.category || it.type" class="shrink-0 bg-gray-100 px-1 rounded">{{ it.category || it.type }}</span>
@@ -883,7 +894,7 @@
                 <div v-if="activeModule === 'familiar'" class="space-y-3">
                   <!-- 從範本中匯入 (Familiar Preset Import) -->
                   <div v-if="isEditMode" class="flex items-center justify-between gap-2 mb-4">
-                    <button @click="openFamiliarPresetPicker" class="px-3 py-1.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg text-sm font-bold hover:bg-indigo-100 transition">🐾 從範本中匯入</button>
+                    <button @click="openFamiliarPresetPicker" class="px-3 py-1.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg text-sm font-bold hover:bg-indigo-100 transition"><plush-icon name="owl"></plush-icon> 從範本中匯入</button>
                     <button @click="if(!selectedChar.familiars) selectedChar.familiars=[]; selectedChar.familiars.push({name:'', type:'', speed:'', ac:10, hp:{current:1, max:1}, abilities:{str:10, dex:10, con:10, int:10, wis:10, cha:10}, senses:'', resistances:'', story:'', skills:[], attacks:[]})" class="px-3 py-1.5 bg-gray-100 text-gray-600 border border-gray-200 rounded-lg text-sm font-bold hover:bg-gray-200 transition">＋ 新增魔寵</button>
                     <span v-if="familiarImportCtx.mode==='dm' && familiarImportCtx.started" class="text-[11px] text-amber-600">已開團 · 機制面需 DM 調整</span>
                   </div>
@@ -892,7 +903,7 @@
                     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full max-h-[80vh] overflow-y-auto">
                       <div class="flex items-center justify-between px-4 py-3 border-b sticky top-0 bg-white z-10">
                         <div class="font-bold text-gray-800">從範本中匯入魔寵</div>
-                        <button @click="closeFamiliarPresetPicker" class="text-gray-400 hover:text-gray-600 text-lg leading-none">✕</button>
+                        <button @click="closeFamiliarPresetPicker" class="text-gray-400 hover:text-gray-600 text-lg leading-none"><plush-icon name="close"></plush-icon></button>
                       </div>
                       <div class="p-4 space-y-4">
                         <div v-for="grp in familiarPresetGroups" :key="grp.tier">
@@ -906,7 +917,7 @@
                                 <span class="text-[10px] text-gray-500 shrink-0">AC {{ entry.preset.ac }} · HP {{ entry.preset.hp.max }}</span>
                               </div>
                               <div class="text-[11px] text-gray-500 mt-0.5">{{ entry.preset.speed }}</div>
-                              <div v-if="!entry.allowed && entry.reason" class="text-[10px] text-amber-600 mt-1">🔒 {{ entry.reason }}</div>
+                              <div v-if="!entry.allowed && entry.reason" class="text-[10px] text-amber-600 mt-1"><plush-icon name="lock"></plush-icon> {{ entry.reason }}</div>
                             </button>
                           </div>
                         </div>
@@ -959,12 +970,12 @@
                       </div>
                       
                       <div v-if="fam.story" class="bg-gray-50 p-3 rounded-lg border border-gray-100 mt-2">
-                        <div class="text-xs font-bold text-gray-500 mb-1">📖 故事背景</div>
+                        <div class="text-xs font-bold text-gray-500 mb-1"><plush-icon name="book"></plush-icon> 故事背景</div>
                         <div class="text-sm text-gray-700 whitespace-pre-wrap">{{ fam.story }}</div>
                       </div>
 
                       <div v-if="fam.skills && fam.skills.length > 0">
-                        <div class="text-xs font-bold text-gray-500 mb-2">✨ 技能與特性</div>
+                        <div class="text-xs font-bold text-gray-500 mb-2"><plush-icon name="sparkle"></plush-icon> 技能與特性</div>
                         <div class="space-y-2">
                           <div v-for="(sk, i) in fam.skills" :key="i" class="bg-blue-50/50 p-2 rounded border border-blue-100">
                             <div class="font-bold text-sm text-blue-900">{{ sk.name }}</div>
@@ -974,7 +985,7 @@
                       </div>
                       
                       <div v-if="fam.attacks && fam.attacks.length > 0">
-                        <div class="text-xs font-bold text-gray-500 mt-3 mb-2">⚔️ 動作與攻擊</div>
+                        <div class="text-xs font-bold text-gray-500 mt-3 mb-2"><plush-icon name="sword"></plush-icon> 動作與攻擊</div>
                         <div class="space-y-2">
                           <div v-for="(atk, i) in fam.attacks" :key="i" class="bg-red-50/50 p-2 rounded border border-red-100">
                             <div class="font-bold text-sm text-red-900 flex justify-between">
@@ -1118,7 +1129,7 @@
                           <div v-if="spell.desc" class="mt-1">
                             <div class="text-xs text-gray-500 whitespace-pre-wrap" :class="!descOpen['spl-'+idx] && needsExpand(spell.desc) ? 'line-clamp-3' : ''">{{ spell.desc }}</div>
                             <button v-if="needsExpand(spell.desc)" @click="toggleDesc('spl-'+idx)" class="text-xs text-blue-500 hover:text-blue-700 mt-0.5">
-                              {{ descOpen['spl-'+idx] ? '▲ 收起' : '... 更多' }}
+                              {{ descOpen['spl-'+idx] ? '收起' : '... 更多' }}
                             </button>
                           </div>
                         </div>
@@ -1160,7 +1171,7 @@
                     </div>
 
                     <div class="border border-blue-100 bg-blue-50/30 p-4 rounded-xl space-y-3">
-                      <label class="block text-sm font-bold text-blue-800">📖 加入法術</label>
+                      <label class="block text-sm font-bold text-blue-800"><plush-icon name="book"></plush-icon> 加入法術</label>
                       
                       <div class="flex gap-2">
                         <input type="text" v-model="newSpellQuery" placeholder="搜尋法術名稱..." class="flex-1 border border-gray-300 rounded-lg p-2 text-sm focus:ring-blue-500 focus:border-blue-500 outline-none">
@@ -1216,9 +1227,9 @@
                     <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
                       <div v-for="(skData, skName) in selectedChar.skills" :key="skName" class="p-2 border rounded-lg flex items-center justify-between" :class="skData.proficient ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-100'">
                         <div class="flex items-center gap-2 min-w-0">
-                          <span v-if="skData.expertise" class="text-amber-500 font-bold" title="專精 (Expertise)">★★</span>
-                          <span v-else-if="skData.proficient" class="text-blue-500 font-bold">★</span>
-                          <span v-else class="text-gray-300">☆</span>
+                          <span v-if="skData.expertise" class="text-amber-500 font-bold" title="專精 (Expertise)"><plush-icon name="star"></plush-icon><plush-icon name="star"></plush-icon></span>
+                          <span v-else-if="skData.proficient" class="text-blue-500 font-bold"><plush-icon name="star"></plush-icon></span>
+                          <span v-else class="text-gray-300"><plush-icon name="star-off"></plush-icon></span>
                           <span class="text-sm truncate" :class="skData.proficient ? 'font-bold text-blue-900' : 'text-gray-600'">{{ skName }}</span>
                           <span class="text-[10px] text-gray-400 shrink-0">{{ skillAttrZh(skName) }}</span>
                         </div>
@@ -1257,8 +1268,8 @@
                     <div v-if="!isEditMode" class="grid grid-cols-2 md:grid-cols-3 gap-2">
                       <div v-for="sv in SAVE_LIST" :key="sv.key" class="p-2 border rounded-lg flex items-center justify-between" :class="(selectedChar.profSaves && selectedChar.profSaves[sv.key]) ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-100'">
                         <div class="flex items-center gap-2">
-                          <span v-if="selectedChar.profSaves && selectedChar.profSaves[sv.key]" class="text-blue-500 font-bold">★</span>
-                          <span v-else class="text-gray-300">☆</span>
+                          <span v-if="selectedChar.profSaves && selectedChar.profSaves[sv.key]" class="text-blue-500 font-bold"><plush-icon name="star"></plush-icon></span>
+                          <span v-else class="text-gray-300"><plush-icon name="star-off"></plush-icon></span>
                           <span class="text-sm" :class="(selectedChar.profSaves && selectedChar.profSaves[sv.key]) ? 'font-bold text-blue-900' : 'text-gray-600'">{{ sv.zh }}</span>
                         </div>
                         <div class="text-lg font-black" :class="saveValue(sv.key) >= 0 ? 'text-blue-600' : 'text-red-600'">{{ fmtMod(saveValue(sv.key)) }}</div>
@@ -1311,7 +1322,7 @@
                           </div>
                           <div v-if="f.prereq" class="text-[10px] text-rose-500 mt-0.5">需求：{{ f.prereq }}</div>
                           <div v-if="f.desc" class="text-xs text-gray-500 mt-1 whitespace-pre-wrap" :class="!descOpen['ft-'+idx] && needsExpand(f.desc) ? 'line-clamp-2' : ''">{{ f.desc }}</div>
-                          <button v-if="f.desc && needsExpand(f.desc)" @click="toggleDesc('ft-'+idx)" class="text-xs text-blue-500 hover:text-blue-700 mt-0.5">{{ descOpen['ft-'+idx] ? '▲ 收起' : '... 更多' }}</button>
+                          <button v-if="f.desc && needsExpand(f.desc)" @click="toggleDesc('ft-'+idx)" class="text-xs text-blue-500 hover:text-blue-700 mt-0.5">{{ descOpen['ft-'+idx] ? '收起' : '... 更多' }}</button>
                         </div>
                         <button v-if="isEditMode" @click="removeFeatEntry(idx)" class="text-red-500 hover:text-red-700 text-xs px-2 py-1 rounded bg-red-50 shrink-0">移除</button>
                       </div>
@@ -1324,7 +1335,7 @@
                     <template v-else>
                       <!-- ASI -->
                       <div class="border border-blue-100 bg-blue-50/40 p-4 rounded-xl space-y-3">
-                        <div class="text-sm font-bold text-blue-800">💪 屬性值提升 (ASI)</div>
+                        <div class="text-sm font-bold text-blue-800"><plush-icon name="fist"></plush-icon> 屬性值提升 (ASI)</div>
                         <p class="text-[11px] text-gray-500">選單一屬性 +2，或兩項各 +1（上限 20）。</p>
                         <div class="flex flex-wrap items-center gap-2">
                           <select v-model="featAsi.a" class="border border-gray-300 rounded-lg p-2 text-sm bg-white outline-none">
@@ -1341,7 +1352,7 @@
 
                       <!-- 專長選擇器 -->
                       <div class="border border-amber-100 bg-amber-50/40 p-4 rounded-xl space-y-3">
-                        <div class="text-sm font-bold text-amber-800">🌟 選擇專長</div>
+                        <div class="text-sm font-bold text-amber-800"><plush-icon name="star"></plush-icon> 選擇專長</div>
                         <input type="text" v-model="featSearch" placeholder="搜尋專長名稱（中/英）..." class="w-full border border-gray-300 rounded-lg p-2 text-sm outline-none focus:border-amber-500">
                         <div class="max-h-64 overflow-y-auto border border-gray-200 rounded-lg bg-white">
                           <div v-for="ft in filteredAvailableFeats" :key="ft.name_en" class="flex justify-between items-start p-2 border-b last:border-b-0 hover:bg-gray-50 gap-2">
@@ -1382,20 +1393,20 @@
                     </div>
                     <div class="flex items-center gap-1.5 text-xs">
                       <button @click="restResetResources('short')" class="px-2 py-1 rounded bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition font-medium">
-                        ☕ 短休重置
+                        <plush-icon name="cup"></plush-icon> 短休重置
                       </button>
                       <button @click="restResetResources('long')" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition font-medium">
-                        🏕️ 長休重置
+                        <plush-icon name="tent"></plush-icon> 長休重置
                       </button>
                       <button @click="isAddingResource = !isAddingResource" class="px-2 py-1 rounded bg-blue-600 text-white hover:bg-blue-700 transition font-medium">
-                        {{ isAddingResource ? '✕ 取消' : '➕ 新增自訂資源' }}
+                        {{ isAddingResource ? '取消' : '新增自訂資源' }}
                       </button>
                     </div>
                   </div>
 
                   <!-- 新增自訂資源 Form -->
                   <div v-if="isAddingResource" class="bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-2 text-xs">
-                    <div class="font-bold text-blue-800">✨ 新增自訂資源</div>
+                    <div class="font-bold text-blue-800"><plush-icon name="sparkle"></plush-icon> 新增自訂資源</div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div>
                         <label class="block text-gray-600 mb-0.5">資源名稱</label>
@@ -1478,11 +1489,11 @@
                             +1
                           </button>
                           <button v-if="res.kind === 'dice' && res.diceValue" @click="rollResourceDice(res)" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition shadow-xs flex items-center gap-1">
-                            🎲 擲骰 <span class="text-[10px] opacity-80">({{ res.diceValue }})</span>
+                            <plush-icon name="dice"></plush-icon> 擲骰 <span class="text-[10px] opacity-80">({{ res.diceValue }})</span>
                           </button>
                         </template>
                         <button v-if="res.custom || isEditMode" @click="removeResource(idx)" class="text-gray-300 hover:text-red-500 transition px-1" title="刪除資源">
-                          ✕
+                          <plush-icon name="close"></plush-icon>
                         </button>
                       </div>
                     </div>
@@ -1493,10 +1504,10 @@
               <!-- 修改操作區 -->
               <div v-if="isEditMode" class="pt-4 border-t border-gray-100 flex justify-end">
                 <button v-if="isDMWorld" @click="requestDMApproval(); isEditMode = false;" class="px-5 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition shadow-sm flex items-center gap-2">
-                  <span>✉️</span> 送出修改申請 (Propose)
+                  <span><plush-icon name="mail"></plush-icon></span> 送出修改申請 (Propose)
                 </button>
                 <button v-else @click="isEditMode = false" class="px-5 py-2.5 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition shadow-sm flex items-center gap-2">
-                  <span>💾</span> 儲存設定
+                  <span><plush-icon name="save"></plush-icon></span> 儲存設定
                 </button>
               </div>
             </div>
@@ -1510,7 +1521,7 @@
 
           <!-- 🎯 出團作戰台：角色即時狀態常駐（不用再點回角色頁） -->
           <div v-if="!selectedChar" class="module-card p-6 text-center">
-            <div class="text-3xl mb-2">🧙</div>
+            <div class="text-3xl mb-2"><plush-icon name="character"></plush-icon></div>
             <div class="text-gray-500 mb-4 text-sm">出團前請先選一位角色，作戰台才會顯示他的即時狀態。</div>
             <button @click="switchView('dashboard')" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition">前往選角色</button>
           </div>
@@ -1518,20 +1529,20 @@
           <div v-else class="module-card p-3 sm:p-4 sticky top-2 z-20 shadow-md border border-blue-100">
             <!-- 情境條：世界 / 規則版本 / 位置 / 時間 / 任務 -->
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-gray-500 mb-3 pb-2 border-b border-gray-100">
-              <span class="font-bold text-gray-700">🌍 {{ sessionContext.worldName }}</span>
-              <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">📐 {{ sessionContext.ruleLabel }}</span>
-              <span>📍 {{ sessionContext.location }}</span>
-              <span>🕒 {{ sessionContext.time }}</span>
-              <span class="truncate max-w-[45%]">📜 {{ sessionContext.quest }}</span>
+              <span class="font-bold text-gray-700"><plush-icon name="world"></plush-icon> {{ sessionContext.worldName }}</span>
+              <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold"><plush-icon name="ruler"></plush-icon> {{ sessionContext.ruleLabel }}</span>
+              <span><plush-icon name="pin"></plush-icon> {{ sessionContext.location }}</span>
+              <span><plush-icon name="clock"></plush-icon> {{ sessionContext.time }}</span>
+              <span class="truncate max-w-[45%]"><plush-icon name="scroll"></plush-icon> {{ sessionContext.quest }}</span>
             </div>
 
             <!-- 身份 + HP -->
             <div class="flex items-stretch gap-3">
               <!-- 身份 -->
               <div class="flex items-center gap-2 min-w-0 shrink-0">
-                <div class="w-11 h-11 rounded-full bg-blue-100 border border-blue-200 flex items-center justify-center text-2xl overflow-hidden shrink-0">
-                  <img v-if="selectedChar.avatar" :src="selectedChar.avatar" class="w-full h-full object-cover">
-                  <span v-else>🧙</span>
+                <div class="plush-avatar w-12 h-12 flex items-center justify-center shrink-0">
+                  <img v-if="selectedChar.avatar" :src="selectedChar.avatar" alt="" class="w-full h-full object-cover">
+                  <plush-doll v-else :char="selectedChar"></plush-doll>
                 </div>
                 <div class="min-w-0">
                   <div class="font-bold text-gray-800 truncate leading-tight">{{ selectedChar.name || '未命名' }}</div>
@@ -1543,7 +1554,7 @@
               <!-- HP 區 -->
               <div class="flex-1 min-w-0 bg-gray-50 border border-gray-100 rounded-xl px-3 py-2">
                 <div class="flex items-baseline justify-between">
-                  <span class="text-[11px] font-bold text-gray-500">❤️ HP</span>
+                  <span class="text-[11px] font-bold text-gray-500"><plush-icon name="heart"></plush-icon> HP</span>
                   <span class="text-sm font-black text-gray-800">
                     {{ (selectedChar.hp && selectedChar.hp.current) || 0 }}<span class="text-gray-400 font-bold"> / {{ (selectedChar.hp && selectedChar.hp.max) || 0 }}</span><span v-if="selectedChar.hp && selectedChar.hp.temp" class="text-blue-500 text-xs"> (+{{ selectedChar.hp.temp }})</span>
                   </span>
@@ -1557,26 +1568,26 @@
                   <button @click="nudgeHp(1)" class="px-2 py-0.5 rounded text-xs font-bold bg-green-50 text-green-700 hover:bg-green-100 transition">+1</button>
                   <button @click="nudgeHp(5)" class="px-2 py-0.5 rounded text-xs font-bold bg-green-100 text-green-700 hover:bg-green-200 transition">+5</button>
                 </div>
-                <div v-else class="text-[10px] text-amber-600 text-center">🔒 連線模式：HP 由 DM 下指令</div>
+                <div v-else class="text-[10px] text-amber-600 text-center"><plush-icon name="lock"></plush-icon> 連線模式：HP 由 DM 下指令</div>
               </div>
             </div>
 
             <!-- 核心數值 chips -->
             <div class="grid grid-cols-4 gap-1.5 mt-3">
               <div class="bg-gray-50 border border-gray-100 rounded-lg py-1.5 text-center">
-                <div class="text-[10px] text-gray-400 leading-none">🛡️ AC</div>
+                <div class="text-[10px] text-gray-400 leading-none"><plush-icon name="shield"></plush-icon> AC</div>
                 <div class="text-base font-black text-gray-800 leading-tight">{{ computedAC }}</div>
               </div>
               <div class="bg-gray-50 border border-gray-100 rounded-lg py-1.5 text-center">
-                <div class="text-[10px] text-gray-400 leading-none">⚡ 先攻</div>
+                <div class="text-[10px] text-gray-400 leading-none"><plush-icon name="bolt"></plush-icon> 先攻</div>
                 <div class="text-base font-black text-gray-800 leading-tight">{{ fmtMod(charInitiative) }}</div>
               </div>
               <div class="bg-gray-50 border border-gray-100 rounded-lg py-1.5 text-center">
-                <div class="text-[10px] text-gray-400 leading-none">🎯 熟練</div>
+                <div class="text-[10px] text-gray-400 leading-none"><plush-icon name="target"></plush-icon> 熟練</div>
                 <div class="text-base font-black text-gray-800 leading-tight">{{ fmtMod(profBonus) }}</div>
               </div>
               <div class="bg-gray-50 border border-gray-100 rounded-lg py-1.5 text-center">
-                <div class="text-[10px] text-gray-400 leading-none">👁️ 被動</div>
+                <div class="text-[10px] text-gray-400 leading-none"><plush-icon name="eye"></plush-icon> 被動</div>
                 <div class="text-base font-black text-gray-800 leading-tight">{{ charPassivePerception }}</div>
               </div>
             </div>
@@ -1592,24 +1603,24 @@
 
             <!-- 狀態快切：激勵 / 專注 / 力竭 / 狀態異常 -->
             <div class="flex flex-wrap items-center gap-1.5 mt-3 pt-2 border-t border-gray-100">
-              <button @click="toggleInspiration" :class="['px-2 py-1 rounded-full text-[11px] font-bold border transition', selectedChar.inspiration ? 'bg-yellow-100 text-yellow-700 border-yellow-300' : 'bg-gray-50 text-gray-400 border-gray-200 hover:bg-gray-100']">✨ 激勵</button>
-              <button @click="toggleConcentration" :class="['px-2 py-1 rounded-full text-[11px] font-bold border transition', selectedChar.concentration ? 'bg-purple-100 text-purple-700 border-purple-300' : 'bg-gray-50 text-gray-400 border-gray-200 hover:bg-gray-100']">🌀 專注</button>
-              <button @click="cycleExhaustion" :class="['px-2 py-1 rounded-full text-[11px] font-bold border transition', (selectedChar.exhaustion || 0) > 0 ? 'bg-orange-100 text-orange-700 border-orange-300' : 'bg-gray-50 text-gray-400 border-gray-200 hover:bg-gray-100']">😩 力竭 {{ selectedChar.exhaustion || 0 }}</button>
+              <button @click="toggleInspiration" :class="['px-2 py-1 rounded-full text-[11px] font-bold border transition', selectedChar.inspiration ? 'bg-yellow-100 text-yellow-700 border-yellow-300' : 'bg-gray-50 text-gray-400 border-gray-200 hover:bg-gray-100']"><plush-icon name="sparkle"></plush-icon> 激勵</button>
+              <button @click="toggleConcentration" :class="['px-2 py-1 rounded-full text-[11px] font-bold border transition', selectedChar.concentration ? 'bg-purple-100 text-purple-700 border-purple-300' : 'bg-gray-50 text-gray-400 border-gray-200 hover:bg-gray-100']"><plush-icon name="target"></plush-icon> 專注</button>
+              <button @click="cycleExhaustion" :class="['px-2 py-1 rounded-full text-[11px] font-bold border transition', (selectedChar.exhaustion || 0) > 0 ? 'bg-orange-100 text-orange-700 border-orange-300' : 'bg-gray-50 text-gray-400 border-gray-200 hover:bg-gray-100']"><plush-icon name="tent"></plush-icon> 力竭 {{ selectedChar.exhaustion || 0 }}</button>
 
               <!-- 狀態異常選單（原生 details，免額外 state） -->
               <details class="relative">
-                <summary class="list-none cursor-pointer px-2 py-1 rounded-full text-[11px] font-bold border bg-gray-50 text-gray-500 border-gray-200 hover:bg-gray-100">➕ 狀態異常</summary>
+                <summary class="list-none cursor-pointer px-2 py-1 rounded-full text-[11px] font-bold border bg-gray-50 text-gray-500 border-gray-200 hover:bg-gray-100"><plush-icon name="plus"></plush-icon> 狀態異常</summary>
                 <div class="absolute z-30 mt-1 left-0 bg-white border border-gray-200 rounded-xl shadow-lg p-2 w-56 max-h-64 overflow-y-auto">
                   <div v-if="!CONDITIONS || !CONDITIONS.length" class="text-[11px] text-gray-400 p-2">尚未載入狀態清單</div>
                   <button v-for="cond in CONDITIONS" :key="(cond.name_zh || cond.name || cond)" @click="toggleCondition(cond.name_zh || cond.name || cond)"
                     :class="['w-full text-left px-2 py-1 rounded text-[12px] mb-0.5 transition', isConditionOn(cond.name_zh || cond.name || cond) ? 'bg-red-100 text-red-700 font-bold' : 'text-gray-600 hover:bg-gray-100']">
-                    {{ isConditionOn(cond.name_zh || cond.name || cond) ? '✔️ ' : '' }}{{ cond.name_zh || cond.name || cond }}
+                    {{ isConditionOn(cond.name_zh || cond.name || cond) ? '' : '' }}{{ cond.name_zh || cond.name || cond }}
                   </button>
                 </div>
               </details>
 
               <!-- 已開啟狀態 chips -->
-              <span v-for="cn in activeConditionsList" :key="'on_'+cn" @click="toggleCondition(cn)" class="px-2 py-1 rounded-full text-[11px] font-bold bg-red-100 text-red-700 border border-red-300 cursor-pointer hover:bg-red-200 transition" title="點一下移除">{{ cn }} ✕</span>
+              <span v-for="cn in activeConditionsList" :key="'on_'+cn" @click="toggleCondition(cn)" class="px-2 py-1 rounded-full text-[11px] font-bold bg-red-100 text-red-700 border border-red-300 cursor-pointer hover:bg-red-200 transition" title="點一下移除">{{ cn }} <plush-icon name="close"></plush-icon></span>
             </div>
           </div>
 
@@ -1618,28 +1629,28 @@
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-gray-100">
               <div class="flex items-center gap-2">
                 <span class="text-base font-bold text-gray-800 flex items-center gap-1.5">
-                  <span>⚡</span> 職業資源與技能
+                  <span><plush-icon name="bolt"></plush-icon></span> 職業資源與技能
                 </span>
                 <span v-if="selectedChar.classes && selectedChar.classes.length > 1" class="text-[10px] px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 font-bold border border-purple-200">
-                  🔀 兼職 ({{ selectedChar.classes.length }})
+                  <plush-icon name="swap"></plush-icon> 兼職 ({{ selectedChar.classes.length }})
                 </span>
               </div>
               <div class="flex items-center gap-1.5 text-xs">
                 <button @click="restResetResources('short')" class="px-2 py-1 rounded bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition font-medium" title="重置短休可恢復的資源">
-                  ☕ 短休重置
+                  <plush-icon name="cup"></plush-icon> 短休重置
                 </button>
                 <button @click="restResetResources('long')" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition font-medium" title="重置短休與長休資源">
-                  🏕️ 長休重置
+                  <plush-icon name="tent"></plush-icon> 長休重置
                 </button>
                 <button @click="isAddingResource = !isAddingResource" class="px-2 py-1 rounded bg-blue-600 text-white hover:bg-blue-700 transition font-medium">
-                  {{ isAddingResource ? '✕ 取消' : '➕ 新增自訂資源' }}
+                  {{ isAddingResource ? '取消' : '新增自訂資源' }}
                 </button>
               </div>
             </div>
 
             <!-- 新增自訂資源 Form -->
             <div v-if="isAddingResource" class="bg-blue-50 border border-blue-200 rounded-xl p-3 mb-3 space-y-2 text-xs">
-              <div class="font-bold text-blue-800">✨ 新增自訂資源</div>
+              <div class="font-bold text-blue-800"><plush-icon name="sparkle"></plush-icon> 新增自訂資源</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label class="block text-gray-600 mb-0.5">資源名稱</label>
@@ -1729,13 +1740,13 @@
 
                     <!-- 🎲 擲骰按鈕 (kind === 'dice') -->
                     <button v-if="res.kind === 'dice' && res.diceValue" @click="rollResourceDice(res)" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition shadow-xs flex items-center gap-1">
-                      🎲 擲骰 <span class="text-[10px] opacity-80">({{ res.diceValue }})</span>
+                      <plush-icon name="dice"></plush-icon> 擲骰 <span class="text-[10px] opacity-80">({{ res.diceValue }})</span>
                     </button>
                   </template>
 
                   <!-- 刪除自訂資源 -->
                   <button v-if="res.custom" @click="removeResource(idx)" class="text-gray-300 hover:text-red-500 transition px-1" title="刪除資源">
-                    ✕
+                    <plush-icon name="close"></plush-icon>
                   </button>
                 </div>
               </div>
@@ -1746,7 +1757,7 @@
             <!-- PR-Local-3：本地擲骰器 + 一鍵套用 HP（僅需已選角色） -->
             <div v-if="selectedChar" id="local-dice-entry" class="module-card p-4 sm:p-6">
               <h3 class="text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
-                <span>🎲 本地擲骰器</span>
+                <span><plush-icon name="dice"></plush-icon> 本地擲骰器</span>
                 <span class="text-[11px] font-normal text-gray-400">結果自動記入「戰報與大事紀」</span>
               </h3>
 
@@ -1754,8 +1765,8 @@
               <div class="flex items-center gap-2 mb-3">
                 <span class="text-xs text-gray-400">模式：</span>
                 <button @click="setDiceMode('normal')" :class="['px-3 py-1 rounded-full text-xs font-bold transition', diceState.mode==='normal' ? 'bg-blue-600 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200']">一般</button>
-                <button @click="setDiceMode('adv')" :class="['px-3 py-1 rounded-full text-xs font-bold transition', diceState.mode==='adv' ? 'bg-green-600 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200']">⬆️ 優勢</button>
-                <button @click="setDiceMode('dis')" :class="['px-3 py-1 rounded-full text-xs font-bold transition', diceState.mode==='dis' ? 'bg-red-600 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200']">⬇️ 劣勢</button>
+                <button @click="setDiceMode('adv')" :class="['px-3 py-1 rounded-full text-xs font-bold transition', diceState.mode==='adv' ? 'bg-green-600 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200']"><plush-icon name="levelup"></plush-icon> 優勢</button>
+                <button @click="setDiceMode('dis')" :class="['px-3 py-1 rounded-full text-xs font-bold transition', diceState.mode==='dis' ? 'bg-red-600 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200']"><plush-icon name="levelup" style="transform:rotate(180deg)"></plush-icon>劣勢</button>
               </div>
 
               <!-- 快捷骰 -->
@@ -1768,13 +1779,13 @@
               <div class="flex gap-2 mb-3">
                 <input v-model="diceState.expr" @keyup.enter="rollCustom" type="text" placeholder="自訂骰式如 1d20+5 / 2d6-1"
                   class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-indigo-500">
-                <button @click="rollCustom" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-indigo-700 transition shadow-sm whitespace-nowrap">🎲 擲骰</button>
+                <button @click="rollCustom" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-indigo-700 transition shadow-sm whitespace-nowrap"><plush-icon name="dice"></plush-icon> 擲骰</button>
               </div>
 
               <!-- 結果顯示 -->
               <div v-if="diceState.lastResult" class="bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-100 rounded-xl p-4 mb-3">
                 <div class="flex items-baseline justify-between">
-                  <div class="text-xs text-gray-500">{{ diceState.lastResult.expr }}<span v-if="diceState.lastResult.mode==='adv'"> · ⬆️優勢</span><span v-else-if="diceState.lastResult.mode==='dis'"> · ⬇️劣勢</span></div>
+                  <div class="text-xs text-gray-500">{{ diceState.lastResult.expr }}<span v-if="diceState.lastResult.mode==='adv'"> · <plush-icon name="levelup"></plush-icon>優勢</span><span v-else-if="diceState.lastResult.mode==='dis'"> · <plush-icon name="levelup" style="transform:rotate(180deg)"></plush-icon>劣勢</span></div>
                   <div class="text-3xl font-extrabold text-indigo-700">{{ diceState.lastResult.total }}</div>
                 </div>
                 <div class="text-xs text-gray-500 mt-1 whitespace-pre-wrap">{{ diceState.lastResult.formula }}</div>
@@ -1782,39 +1793,39 @@
 
               <!-- 一鍵套用 HP（D5：MVP 僅 HP；R4：連線模式停用） -->
               <div class="bg-gray-50 border border-gray-100 rounded-xl p-3">
-                <div class="text-xs font-bold text-gray-600 mb-2 flex items-center gap-1">❤️ 一鍵套用 HP
+                <div class="text-xs font-bold text-gray-600 mb-2 flex items-center gap-1"><plush-icon name="heart"></plush-icon> 一鍵套用 HP
                   <span class="font-normal text-gray-400">（目前 {{ (selectedChar.hp && selectedChar.hp.current) || 0 }}<span v-if="selectedChar.hp && selectedChar.hp.max"> / {{ selectedChar.hp.max }}</span>）</span>
                 </div>
                 <div v-if="!canApplyHp" class="text-xs text-amber-600 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
-                  🔒 連線 DM 模式下停用一鍵套用（避免偽造版本領先）。HP 變更請由 DM 下指令。
+                  <plush-icon name="lock"></plush-icon> 連線 DM 模式下停用一鍵套用（避免偽造版本領先）。HP 變更請由 DM 下指令。
                 </div>
                 <div v-else class="space-y-2">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xs text-gray-400">從最後擲骰({{ diceState.lastResult ? diceState.lastResult.total : '-' }})：</span>
-                    <button @click="applyHpFromDice(-1)" :disabled="!diceState.lastResult" class="px-3 py-1 rounded-lg text-xs font-bold bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 transition disabled:opacity-40">💥 扣為傷害</button>
-                    <button @click="applyHpFromDice(1)" :disabled="!diceState.lastResult" class="px-3 py-1 rounded-lg text-xs font-bold bg-green-50 text-green-700 border border-green-100 hover:bg-green-100 transition disabled:opacity-40">➕ 當治療</button>
+                    <button @click="applyHpFromDice(-1)" :disabled="!diceState.lastResult" class="px-3 py-1 rounded-lg text-xs font-bold bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 transition disabled:opacity-40"><plush-icon name="bolt"></plush-icon> 扣為傷害</button>
+                    <button @click="applyHpFromDice(1)" :disabled="!diceState.lastResult" class="px-3 py-1 rounded-lg text-xs font-bold bg-green-50 text-green-700 border border-green-100 hover:bg-green-100 transition disabled:opacity-40"><plush-icon name="plus"></plush-icon> 當治療</button>
                   </div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xs text-gray-400">手填：</span>
                     <input v-model.number="diceState.hpAmount" type="number" min="0" class="w-20 border border-gray-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:border-indigo-500" placeholder="0">
-                    <button @click="applyHpManual(-1)" class="px-3 py-1 rounded-lg text-xs font-bold bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 transition">💥 扣血</button>
-                    <button @click="applyHpManual(1)" class="px-3 py-1 rounded-lg text-xs font-bold bg-green-50 text-green-700 border border-green-100 hover:bg-green-100 transition">➕ 加血</button>
+                    <button @click="applyHpManual(-1)" class="px-3 py-1 rounded-lg text-xs font-bold bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 transition"><plush-icon name="bolt"></plush-icon> 扣血</button>
+                    <button @click="applyHpManual(1)" class="px-3 py-1 rounded-lg text-xs font-bold bg-green-50 text-green-700 border border-green-100 hover:bg-green-100 transition"><plush-icon name="plus"></plush-icon> 加血</button>
                   </div>
                 </div>
               </div>
             </div>
 
             <!-- 輕量級世界紀錄板塊 -->
-            <div v-if="selectedChar" class="module-card p-4 sm:p-6">
+            <div v-if="selectedChar" id="world-records-board" class="module-card p-4 sm:p-6">
               <h3 class="text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
-                <span>📝 世界紀錄與筆記</span>
+                <span><plush-icon name="note"></plush-icon> 世界紀錄與筆記</span>
               </h3>
               
               <!-- 分類 Tabs -->
               <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
                 <button v-for="rtab in recordTabs" :key="rtab.id" @click="activeRecordTab = rtab.id"
                   :class="['border rounded-lg p-3 text-center text-sm transition', activeRecordTab === rtab.id ? 'border-blue-500 bg-blue-50 text-blue-700 font-bold shadow-sm' : 'border-gray-200 bg-gray-50 text-gray-500 hover:bg-gray-100']">
-                  <div class="text-xl mb-1">{{ rtab.icon }}</div>
+                  <div class="text-xl mb-1"><plush-icon :name="rtab.icon"></plush-icon></div>
                   {{ rtab.label }}
                 </button>
               </div>
@@ -1832,13 +1843,13 @@
               
               <div v-else class="space-y-3 max-h-[300px] overflow-y-auto pr-2">
                 <div v-for="rec in activeWorldProgress.records[activeRecordTab]" :key="rec.id" class="p-3 bg-white border border-gray-100 rounded-lg shadow-sm flex gap-3 group relative">
-                  <div class="text-lg">{{ recordTabs.find(t=>t.id===activeRecordTab)?.icon }}</div>
+                  <div class="text-lg"><plush-icon :name="recordTabs.find(t=>t.id===activeRecordTab)?.icon"></plush-icon></div>
                   <div class="flex-1">
                     <div class="text-xs text-gray-400 mb-1">{{ rec.time }}</div>
                     <div class="text-gray-700 text-sm whitespace-pre-wrap">{{ rec.text }}</div>
                   </div>
                   <button v-if="selectedWorldObj?.type === 'local' || selectedWorldKey === LOCAL_WORLD_ID" @click="removeWorldRecord(rec.id)" class="text-red-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition p-1">
-                    ✕
+                    <plush-icon name="close"></plush-icon>
                   </button>
                 </div>
               </div>
@@ -1848,7 +1859,7 @@
           <!-- 未連線：加入房間 UI -->
           <div v-if="room.status !== 'connected'" id="online-room-entry" class="module-card p-6">
             <div class="text-center mb-5">
-              <div class="text-5xl mb-3">🎲</div>
+              <div class="text-5xl mb-3"><plush-icon name="dice"></plush-icon></div>
               <h2 class="text-2xl font-bold text-gray-800 mb-1">出團連線</h2>
               <p class="text-gray-500 text-sm">輸入 DM 提供的房號即可入座。</p>
             </div>
@@ -1868,14 +1879,14 @@
                 :disabled="room.status === 'connecting' || !room.inputRoomId"
                 class="w-full px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
                 <span v-if="room.status === 'connecting'">連線中…</span>
-                <span v-else>🚪 加入房間</span>
+                <span v-else><plush-icon name="door"></plush-icon> 加入房間</span>
               </button>
 
               <p v-if="room.error" class="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg p-2 text-center">{{ room.error }}</p>
 
               <div class="text-center pt-1">
                 <button disabled class="text-xs text-gray-400 border border-dashed border-gray-300 rounded-lg px-3 py-1.5 cursor-not-allowed" title="之後支援相機掃描">
-                  📷 掃描 QR（之後支援）
+                  <plush-icon name="camera"></plush-icon> 掃描 QR（之後支援）
                 </button>
               </div>
             </div>
@@ -1899,7 +1910,7 @@
 
             <!-- 同房玩家名單 -->
             <div class="module-card p-4">
-              <h3 class="text-sm font-bold text-gray-700 mb-3 flex items-center gap-1">👥 隊伍名單
+              <h3 class="text-sm font-bold text-gray-700 mb-3 flex items-center gap-1"><plush-icon name="people"></plush-icon> 隊伍名單
                 <span class="text-xs text-gray-400 font-normal">({{ Object.keys(room.players || {}).length }})</span>
               </h3>
               <div v-if="!Object.keys(room.players || {}).length" class="text-xs text-gray-400">尚無其他玩家資料…</div>
@@ -1912,8 +1923,8 @@
                   </div>
                   <div class="text-xs text-gray-500 flex items-center gap-2">
                     <span v-if="p.level">Lv.{{ p.level }}</span>
-                    <span v-if="p.hp">❤️ {{ p.hp.current }}/{{ p.hp.max }}</span>
-                    <span v-if="p.ac">🛡️ {{ p.ac }}</span>
+                    <span v-if="p.hp"><plush-icon name="heart"></plush-icon> {{ p.hp.current }}/{{ p.hp.max }}</span>
+                    <span v-if="p.ac"><plush-icon name="shield"></plush-icon> {{ p.ac }}</span>
                   </div>
                 </div>
               </div>
@@ -1922,7 +1933,7 @@
             
             <!-- 衝突對照 UI -->
             <div v-if="room.showConflict" class="module-card p-4 border border-red-300 bg-red-50">
-              <h3 class="text-sm font-bold text-red-700 mb-2">⚠️ 存檔版本衝突</h3>
+              <h3 class="text-sm font-bold text-red-700 mb-2"><plush-icon name="warning"></plush-icon> 存檔版本衝突</h3>
               <p class="text-xs text-red-600 mb-3">本機的進度似乎比 DM 伺服器新（可能離線遊玩過）。DM 存檔為世界權威，請選擇如何處理：</p>
               <div v-if="conflictDiff.length" class="mb-3 overflow-hidden rounded border border-red-200 bg-white">
                 <table class="w-full text-xs">
@@ -1951,7 +1962,7 @@
 
             <!-- 向 DM 提問 / 請求 UI -->
             <div class="module-card p-4">
-              <h3 class="text-sm font-bold text-gray-700 mb-3 flex items-center gap-1">✋ 玩家請求</h3>
+              <h3 class="text-sm font-bold text-gray-700 mb-3 flex items-center gap-1"><plush-icon name="hand"></plush-icon> 玩家請求</h3>
               <div class="flex flex-col gap-2">
                 <textarea id="reqText" placeholder="向 DM 提問..." class="w-full text-sm border border-gray-200 rounded p-2 focus:ring-2 focus:ring-blue-400"></textarea>
                 <button onclick="document.getElementById('reqBtn').click()" class="self-end px-4 py-1.5 bg-blue-100 text-blue-700 text-xs rounded hover:bg-blue-200">送出提問</button>
@@ -1959,7 +1970,7 @@
               </div>
               <!-- 請求新增物品（kind:'add'）表單，與 ask 並存 -->
               <div class="mt-3 pt-3 border-t border-gray-100">
-                <div class="text-xs font-semibold text-gray-500 mb-2">🎒 請求新增物品</div>
+                <div class="text-xs font-semibold text-gray-500 mb-2"><plush-icon name="bag"></plush-icon> 請求新增物品</div>
                 <div class="flex flex-col gap-2">
                   <div class="flex gap-2">
                     <input v-model="addRequestForm.itemName" type="text" placeholder="物品名稱" class="flex-1 text-sm border border-gray-200 rounded p-2 focus:ring-2 focus:ring-blue-400">
@@ -1973,7 +1984,7 @@
 
             <!-- 訊息列（廣播 vs 密報） -->
             <div class="module-card p-4">
-              <h3 class="text-sm font-bold text-gray-700 mb-3 flex items-center gap-1">📨 桌面訊息</h3>
+              <h3 class="text-sm font-bold text-gray-700 mb-3 flex items-center gap-1"><plush-icon name="mail"></plush-icon> 桌面訊息</h3>
               <div v-if="!room.messages.length" class="text-xs text-gray-400">等待 DM 訊息…</div>
               <div v-else class="space-y-2 max-h-80 overflow-y-auto">
                 <div v-for="m in sortedMessages" :key="m.type + '_' + m._key"
@@ -1982,7 +1993,7 @@
                   <div class="flex items-center gap-2 mb-0.5">
                     <span class="text-[10px] px-1.5 py-0.5 rounded font-medium"
                           :class="m.type === 'inbox' ? 'bg-purple-200 text-purple-800' : 'bg-blue-200 text-blue-800'">
-                      {{ m.type === 'inbox' ? '🔒 密報' : '📢 廣播' }}
+                      {{ m.type === 'inbox' ? '密報' : '廣播' }}
                     </span>
                     <span class="text-xs text-gray-500">{{ m.from || 'DM' }}</span>
                   </div>
@@ -1998,6 +2009,37 @@
       <!-- 模塊：世界列表 (Worlds Placeholder) -->
       <template v-if="currentView === 'worlds'">
         <div class="space-y-4">
+          <!-- L8: world list for current character -->
+          <section v-if="selectedChar" class="module-card" aria-labelledby="world-list-title">
+            <div class="flex items-center justify-between mb-3">
+              <h2 id="world-list-title" class="font-bold text-gray-700 flex items-center gap-2"><plush-icon name="world"></plush-icon> {{ selectedChar.name || '未命名' }} 的世界</h2>
+              <button type="button" @click="openSessionSection('online')" class="text-xs px-3 py-1.5 bg-blue-50 text-blue-700 rounded-full font-bold flex items-center gap-1"><plush-icon name="door"></plush-icon> 加入 DM 世界</button>
+            </div>
+            <div class="world-shelf">
+              <button v-for="wk in [LOCAL_WORLD_ID, ...Object.keys(selectedChar.worldProgress || {}).filter(k => k !== LOCAL_WORLD_ID)]" :key="wk" type="button"
+                @click="selectedWorldKey = wk" :aria-pressed="selectedWorldKey === wk" :class="['world-chip', selectedWorldKey === wk ? 'is-on' : '']">
+                <plush-icon :name="wk === LOCAL_WORLD_ID ? 'tent' : 'world'"></plush-icon>
+                <span class="block font-bold text-sm truncate">{{ wk === LOCAL_WORLD_ID ? '單人冒險' : (selectedChar.worldProgress?.[wk]?.name || wk) }}</span>
+                <span class="block text-[11px] text-gray-500">{{ wk === LOCAL_WORLD_ID ? '自由編輯' : 'DM 世界' }}</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- L9: world records summary; full board lives in 出團 -->
+          <section v-if="selectedChar" class="module-card" aria-labelledby="world-rec-title">
+            <div class="flex items-center justify-between mb-3">
+              <h2 id="world-rec-title" class="font-bold text-gray-700 flex items-center gap-2"><plush-icon name="note"></plush-icon> 世界紀錄</h2>
+              <button type="button" @click="openSessionSection('records')" class="text-xs px-3 py-1.5 bg-blue-50 text-blue-700 rounded-full font-bold">開啟紀錄板</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div v-for="rtab in recordTabs" :key="rtab.id" class="rec-sum">
+                <div class="flex items-center gap-1 text-xs font-bold text-gray-600"><plush-icon :name="rtab.icon"></plush-icon>{{ rtab.label }}</div>
+                <div class="text-2xl font-bold text-gray-800 mt-1">{{ (activeWorldProgress.records?.[rtab.id] || []).length }}</div>
+                <div class="text-[11px] text-gray-500 truncate">{{ (activeWorldProgress.records?.[rtab.id] || [])[0]?.text || '尚無紀錄' }}</div>
+              </div>
+            </div>
+          </section>
+
           <!-- 當前世界詳細資訊 (第一階段：世界概況) -->
           <div class="module-card" v-if="selectedWorldObj">
             <div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-3">
@@ -2010,21 +2052,21 @@
                 </template>
                 <span v-if="selectedWorldObj.type === 'local' || selectedWorldKey === LOCAL_WORLD_ID" class="px-2 py-0.5 rounded text-xs bg-gray-200 text-gray-700 font-normal">本地單人</span>
                 <span v-else class="px-2 py-0.5 rounded text-xs bg-purple-100 text-purple-700 border border-purple-200 flex items-center gap-1 font-normal">
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.078 2.027-.231 3.021M15.328 14.304c.52.87 1.01 1.776 1.467 2.715m-4.577-4.577l.035.012M12 21a9.003 9.003 0 008.354-5.646"></path></svg>
+                  <plush-icon name="online"></plush-icon>
                   DM 連線
                 </span>
                 <!-- PR-Local-2：世界卡模式徽章（依目前檢視世界 vs 連線目標判定）
                      本地單人時與上方「本地單人」type 標籤重複，故僅在連線／離線狀態才顯示。 -->
                 <span v-if="selectedChar && sessionModeBadge.key !== 'local'" :class="['px-2 py-0.5 rounded-full text-[11px] font-bold flex items-center gap-1', sessionModeBadge.cls]" :title="'目前模式：' + sessionModeBadge.label">
-                  <span>{{ sessionModeBadge.icon }}</span><span>{{ sessionModeBadge.label }}</span>
+                  <plush-icon :name="sessionModeBadge.icon"></plush-icon><span>{{ sessionModeBadge.label }}</span>
                 </span>
                 <!-- 規則版本徽章（掛世界層，出團時依此載入對應資料集） -->
-                <span class="px-2 py-0.5 rounded text-[11px] bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold" :title="'規則版本（屬於世界）：' + ruleVersionLabel(activeRuleVersion)">📐 {{ ruleVersionLabel(activeRuleVersion) }}</span>
+                <span class="px-2 py-0.5 rounded text-[11px] bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold" :title="'規則版本（屬於世界）：' + ruleVersionLabel(activeRuleVersion)"><plush-icon name="ruler"></plush-icon> {{ ruleVersionLabel(activeRuleVersion) }}</span>
               </h2>
               <div class="flex items-center gap-2">
                 <div v-if="selectedWorldObj.type === 'local' || selectedWorldKey === LOCAL_WORLD_ID">
                   <button v-if="!isWorldEditMode" @click="startWorldEdit" class="text-sm px-3 py-1.5 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition flex items-center gap-1">
-                    ✏️ 編輯
+                    <plush-icon name="edit"></plush-icon> 編輯
                   </button>
                   <div v-else class="flex items-center gap-2">
                     <button @click="isWorldEditMode = false" class="text-sm px-3 py-1.5 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition">取消</button>
@@ -2032,7 +2074,7 @@
                   </div>
                 </div>
                 <button v-if="selectedWorldKey !== LOCAL_WORLD_ID && selectedChar" @click="removeCurrentWorldRecord" class="text-sm px-3 py-1.5 bg-red-50 text-red-600 rounded hover:bg-red-100 transition flex items-center gap-1 whitespace-nowrap" title="移除目前角色在此世界的存檔（不影響其他角色）">
-                  🗑️ 移除此世界的紀錄
+                  <plush-icon name="trash"></plush-icon> 移除此世界的紀錄
                 </button>
               </div>
             </div>
@@ -2040,19 +2082,19 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div class="space-y-4">
                 <div class="bg-gray-50 p-3 rounded-lg border border-gray-100">
-                  <div class="text-xs text-gray-400 mb-1 flex items-center gap-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>  當前位置</div>
+                  <div class="text-xs text-gray-400 mb-1 flex items-center gap-1"><plush-icon name="pin"></plush-icon>  當前位置</div>
                   <div v-if="!isWorldEditMode" class="font-bold text-gray-800">{{ activeWorldProgress.location || '未設定' }}</div>
                   <input v-else v-model="worldEditTemp.location" class="border border-gray-300 p-1 w-full rounded text-sm bg-white" placeholder="未設定" />
                 </div>
                 <div class="bg-gray-50 p-3 rounded-lg border border-gray-100">
-                  <div class="text-xs text-gray-400 mb-1 flex items-center gap-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>  遊戲時間</div>
+                  <div class="text-xs text-gray-400 mb-1 flex items-center gap-1"><plush-icon name="clock"></plush-icon>  遊戲時間</div>
                   <div v-if="!isWorldEditMode" class="font-bold text-gray-800">{{ activeWorldProgress.time || '未設定' }}</div>
                   <input v-else v-model="worldEditTemp.time" class="border border-gray-300 p-1 w-full rounded text-sm bg-white" placeholder="未設定" />
                 </div>
               </div>
               <div class="space-y-4">
                 <div class="bg-gray-50 p-3 rounded-lg border border-gray-100 h-full flex flex-col">
-                  <div class="text-xs text-gray-400 mb-1 flex items-center gap-1 shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>  當前主要任務</div>
+                  <div class="text-xs text-gray-400 mb-1 flex items-center gap-1 shrink-0"><plush-icon name="scroll"></plush-icon>  當前主要任務</div>
                   <div v-if="!isWorldEditMode" class="text-gray-700 leading-relaxed flex-1 whitespace-pre-wrap">{{ activeWorldProgress.quest || '自由探索' }}</div>
                   <textarea v-else v-model="worldEditTemp.quest" class="border border-gray-300 p-2 w-full rounded text-sm bg-white flex-1 min-h-[60px]" placeholder="自由探索"></textarea>
                 </div>
@@ -2067,7 +2109,7 @@
       <template v-if="currentView === 'settings'">
         <!-- 內容來源設定 -->
         <div class="module-card">
-          <h2 class="text-base font-bold text-gray-800 mb-1 flex items-center gap-2"><span>📚</span> 內容來源設定</h2>
+          <h2 class="text-base font-bold text-gray-800 mb-1 flex items-center gap-2"><span><plush-icon name="book"></plush-icon></span> 內容來源設定</h2>
           <p class="text-xs text-gray-500 mb-4">這是全域「檢視」設定（所有角色共用，不隨角色匯出）。只影響可選清單；已加入角色卡的項目仍會顯示。</p>
 
           <label class="flex items-center gap-3 text-sm mb-4 p-3 bg-gray-50 rounded-lg border border-gray-100 cursor-pointer">
@@ -2086,7 +2128,7 @@
           <div class="max-h-96 overflow-auto pr-1">
             <div v-for="g in sourceGroups" :key="g.key" class="mb-3">
               <div class="flex items-center justify-between py-1 mb-1 border-b border-gray-100">
-                <span class="text-xs font-bold text-gray-700 flex items-center gap-1"><span>{{ g.icon }}</span>{{ g.label }}</span>
+                <span class="text-xs font-bold text-gray-700 flex items-center gap-1"><plush-icon :name="g.icon"></plush-icon>{{ g.label }}</span>
                 <button class="px-2 py-0.5 text-[11px] bg-gray-100 rounded hover:bg-gray-200 text-gray-600" @click="toggleGroup(g)">
                   {{ groupAllEnabled(g) ? '取消本組' : '選取本組' }}
                 </button>
@@ -2105,12 +2147,12 @@
 
         <!-- 帳號與登入（TC-A2：Google 登入，跨裝置雲備份基礎）-->
         <div class="module-card">
-          <h2 class="text-base font-bold text-gray-800 mb-1 flex items-center gap-2"><span>👤</span> 帳號與登入</h2>
+          <h2 class="text-base font-bold text-gray-800 mb-1 flex items-center gap-2"><span><plush-icon name="user"></plush-icon></span> 帳號與登入</h2>
           <!-- 未登入 -->
           <template v-if="!authState.user">
             <p class="text-xs text-gray-500 mb-3">登入後可跨裝置雲端備份角色資料。不登入也能正常使用與跑團，登入只是加值。</p>
             <button @click="signInGoogleUI" :disabled="authState.busy" class="px-4 py-2 text-sm flex items-center justify-center gap-2 text-gray-700 bg-white border border-gray-300 rounded-lg w-full font-medium shadow-sm hover:bg-gray-50 transition disabled:opacity-50">
-              <span>🔐</span> {{ authState.busy ? '登入中…' : '使用 Google 登入' }}
+              <span><plush-icon name="lock"></plush-icon></span> {{ authState.busy ? '登入中…' : '使用 Google 登入' }}
             </button>
           </template>
           <!-- 已登入 -->
@@ -2124,7 +2166,7 @@
             </div>
             <div v-if="authState.lastCloudSync" class="text-[11px] text-gray-400 mb-2">最後雲端同步：{{ authState.lastCloudSync }}</div>
             <button @click="signOutUI" :disabled="authState.busy" class="px-4 py-2 text-sm flex items-center justify-center gap-2 text-gray-700 bg-gray-100 border border-gray-200 rounded-lg w-full font-medium shadow-sm hover:bg-gray-200 transition disabled:opacity-50">
-              🚪 登出
+              <plush-icon name="door"></plush-icon> 登出
             </button>
           </template>
           <p v-if="authState.error" class="text-[11px] text-red-500 mt-2 leading-relaxed">{{ authState.error }}</p>
@@ -2132,14 +2174,14 @@
 
         <!-- 資料備份與還原 -->
         <div class="module-card">
-          <h2 class="text-base font-bold text-gray-800 mb-1 flex items-center gap-2"><span>💾</span> 資料備份與還原</h2>
+          <h2 class="text-base font-bold text-gray-800 mb-1 flex items-center gap-2"><span><plush-icon name="save"></plush-icon></span> 資料備份與還原</h2>
           <p class="text-xs text-gray-500 mb-4">將所有角色、世界與冒險進度打包成 JSON 檔案保存，或從備份檔還原。還原會<span class="text-red-500 font-bold">覆寫</span>目前資料。</p>
           <div class="flex flex-col gap-2">
             <button @click="exportData" class="px-4 py-2 text-sm flex items-center justify-center gap-2 text-white rounded-lg w-full font-medium shadow-sm hover:opacity-90 transition" style="background-color:#2563eb;">
-              ⬇️ 匯出備份（下載 JSON）
+              <plush-icon name="save"></plush-icon> 匯出備份（下載 JSON）
             </button>
             <label class="px-4 py-2 text-sm flex items-center justify-center gap-2 text-gray-700 bg-gray-100 border border-gray-200 rounded-lg w-full font-medium shadow-sm hover:bg-gray-200 transition cursor-pointer">
-              ⬆️ 匯入備份（選擇 JSON）
+              <plush-icon name="levelup"></plush-icon> 匯入備份（選擇 JSON）
               <input type="file" accept="application/json,.json" @change="importData" class="hidden">
             </label>
 
@@ -2147,10 +2189,10 @@
             <div class="border-t border-dashed border-gray-200 my-2"></div>
             <div class="flex flex-col gap-2">
               <button @click="backupToCloudUI" :disabled="!authState.user || cloudState.busy" class="px-4 py-2 text-sm flex items-center justify-center gap-2 text-white rounded-lg w-full font-medium shadow-sm hover:opacity-90 transition disabled:opacity-50" style="background-color:#0ea5e9;">
-                ☁️ {{ cloudState.busy ? '處理中…' : '備份到雲端' }}
+                <plush-icon name="cloud"></plush-icon> {{ cloudState.busy ? '處理中…' : '備份到雲端' }}
               </button>
               <button @click="restoreFromCloudUI" :disabled="!authState.user || cloudState.busy" class="px-4 py-2 text-sm flex items-center justify-center gap-2 text-gray-700 bg-white border border-sky-300 rounded-lg w-full font-medium shadow-sm hover:bg-sky-50 transition disabled:opacity-50">
-                ☁️ {{ cloudState.busy ? '處理中…' : '從雲端還原' }}
+                <plush-icon name="cloud"></plush-icon> {{ cloudState.busy ? '處理中…' : '從雲端還原' }}
               </button>
             </div>
             <p v-if="!authState.user" class="text-[11px] text-gray-400">請先用 Google 登入才能使用雲端備份／還原。</p>
@@ -2169,19 +2211,19 @@
               Building small, useful AI-powered tools — for work and play.<br>Always free.
             </p>
             <a href="https://ko-fi.com/tomiworkshop" target="_blank" rel="noopener noreferrer" class="mt-3 px-4 py-2 text-sm flex items-center justify-center gap-2 text-white rounded-lg w-full font-medium shadow-sm hover:opacity-90 transition" style="background-color:#29abe0;">
-              ☕ 請 Tomi 喝杯咖啡
+              <plush-icon name="cup"></plush-icon> 請 Tomi 喝杯咖啡
             </a>
           </div>
 
-          <h3 class="text-base font-bold text-gray-800 mb-2 mt-4 border-t pt-4 flex items-center gap-2"><span>📖</span> 冒險者之書（5E）<span class="text-xs font-normal text-gray-400">v2.8.0</span></h3>
+          <h3 class="text-base font-bold text-gray-800 mb-2 mt-4 border-t pt-4 flex items-center gap-2"><span><plush-icon name="book"></plush-icon></span> 冒險者之書（5E）<span class="text-xs font-normal text-gray-400">v2.8.0</span></h3>
 
           <div class="text-sm text-gray-700 mb-3">
-            <div class="font-bold text-gray-800 mb-1">💡 功能許願 / 意見回饋</div>
+            <div class="font-bold text-gray-800 mb-1"><plush-icon name="bulb"></plush-icon> 功能許願 / 意見回饋</div>
             <p class="text-xs text-gray-600">加我 Line：<span class="font-mono bg-gray-100 border border-gray-200 rounded px-1.5 py-0.5">tomilam</span></p>
           </div>
 
           <div class="text-sm text-gray-700 mb-3">
-            <div class="font-bold text-gray-800 mb-1">📚 資料來源</div>
+            <div class="font-bold text-gray-800 mb-1"><plush-icon name="book"></plush-icon> 資料來源</div>
             <ul class="list-disc pl-5 text-xs text-gray-600 space-y-0.5">
               <li>5etools 繁中鏡像（<span class="font-mono bg-gray-100 border border-gray-200 rounded px-1.5 py-0.5">5etools.wayneh.tw</span>）</li>
               <li>原始 5etools</li>
@@ -2190,7 +2232,7 @@
           </div>
 
           <div class="text-sm text-gray-700">
-            <div class="font-bold text-gray-800 mb-1">⚖️ 聲明</div>
+            <div class="font-bold text-gray-800 mb-1"><plush-icon name="scales"></plush-icon> 聲明</div>
             <p class="text-[11px] text-gray-500 leading-relaxed">本工具為非官方愛好者作品。遊戲規則資料取自 <b>System Reference Document 5.1（SRD 5.1）</b>，&copy; Wizards of the Coast LLC，依 <b>CC-BY-4.0</b> 授權。<br><i>This work includes material from the System Reference Document 5.1 by Wizards of the Coast LLC, licensed under CC BY 4.0.</i><br>繁中資料整理自 5etools 繁中鏡像與原始 5etools。未使用亦不散布 SRD 以外之受版權內容。</p>
           </div>
         </div>
@@ -2202,10 +2244,10 @@
   <div v-if="levelupOpen" class="fixed inset-0 z-50 bg-black/40 flex items-start md:items-center justify-center p-3 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="lu-title">
     <div id="levelup-wizard" class="bg-white rounded-xl shadow-xl w-full max-w-2xl my-4">
       <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-        <h3 id="lu-title" class="font-bold text-gray-800">⬆️ 升級精靈</h3>
+        <h3 id="lu-title" class="font-bold text-gray-800"><plush-icon name="levelup"></plush-icon> 升級精靈</h3>
         <div class="flex items-center gap-2">
           <span v-if="levelupStep && levelupStep.summary" class="text-xs text-gray-500">{{ levelupClassName(levelupStep.summary.className) }} {{ levelupStep.summary.currentLevel }} → {{ levelupStep.summary.newLevel }}</span>
-          <button type="button" @click="cancelLevelup" class="text-gray-400 hover:text-gray-600" aria-label="關閉升級精靈">✕</button>
+          <button type="button" @click="cancelLevelup" class="text-gray-400 hover:text-gray-600" aria-label="關閉升級精靈"><plush-icon name="close"></plush-icon></button>
         </div>
       </div>
 
@@ -2312,17 +2354,17 @@
           <p class="text-[11px] text-gray-500">確認後只會更新本角色在本世界的機制欄位。</p>
           <p class="text-[11px] text-gray-500">當前法術位與資源不會重置；連按只會升一級。</p>
           <button type="button" data-levelup-commit :disabled="levelupCanCommit ? undefined : 'disabled'" :aria-disabled="!levelupCanCommit" @click="commitLevelup" class="px-4 py-2 rounded-lg text-sm font-bold text-white" :class="levelupCanCommit ? 'bg-green-600 hover:bg-green-700' : 'bg-gray-300 cursor-not-allowed'">
-            ✅ 確認升級
+            <plush-icon name="check"></plush-icon> 確認升級
           </button>
           <span v-if="!levelupCanCommit" class="ml-2 text-xs text-gray-500">（未完成所有步驟，或此世界不可提交）</span>
         </div>
       </div>
 
       <div class="flex items-center justify-between px-4 py-3 border-t border-gray-100">
-        <button type="button" @click="levelupPrev" :disabled="!levelupStep || levelupStep.kind === 'class' || levelupStep.index === 0" class="px-3 py-1.5 bg-gray-100 rounded-lg text-sm disabled:opacity-40">← 上一步</button>
+        <button type="button" @click="levelupPrev" :disabled="!levelupStep || levelupStep.kind === 'class' || levelupStep.index === 0" class="px-3 py-1.5 bg-gray-100 rounded-lg text-sm disabled:opacity-40">上一步</button>
         <div class="flex items-center gap-2">
           <button type="button" @click="cancelLevelup" class="px-3 py-1.5 bg-gray-100 rounded-lg text-sm">取消</button>
-          <button type="button" @click="levelupNext" :disabled="!levelupStep || levelupStep.kind === 'hp' || levelupStep.kind === 'preview' || !levelupStep.canNext" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm disabled:opacity-40">下一步 →</button>
+          <button type="button" @click="levelupNext" :disabled="!levelupStep || levelupStep.kind === 'hp' || levelupStep.kind === 'preview' || !levelupStep.canNext" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm disabled:opacity-40">下一步</button>
         </div>
       </div>
     </div>
@@ -2332,8 +2374,8 @@
   <div v-if="levelHistory && levelHistory.editOpen" class="fixed inset-0 z-50 bg-black/40 flex items-start md:items-center justify-center p-3 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="lh-title">
     <div id="level-history-edit" class="bg-white rounded-xl shadow-xl w-full max-w-2xl my-4">
       <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-        <h3 id="lh-title" class="font-bold text-gray-800">✏️ 修改第 {{ levelHistory.editLevel }} 級紀錄</h3>
-        <button type="button" @click="levelHistoryCancelEdit" class="text-gray-400 hover:text-gray-600" aria-label="關閉修改對話框">✕</button>
+        <h3 id="lh-title" class="font-bold text-gray-800"><plush-icon name="edit"></plush-icon> 修改第 {{ levelHistory.editLevel }} 級紀錄</h3>
+        <button type="button" @click="levelHistoryCancelEdit" class="text-gray-400 hover:text-gray-600" aria-label="關閉修改對話框"><plush-icon name="close"></plush-icon></button>
       </div>
       <div class="px-4 py-3 space-y-3">
         <div v-if="levelHistoryReadOnly" class="bg-amber-50 border border-amber-200 text-amber-700 text-sm rounded-lg p-2">
@@ -2413,7 +2455,7 @@
             <div class="text-[11px] text-gray-600">{{ g }}（需 {{ levelHistoryEditInfo.spellCounts[g] }}、已選 {{ (levelHistory.edit.spells[g] || []).length }}）</div>
             <div class="flex flex-wrap gap-1">
               <span v-for="n in (levelHistory.edit.spells[g] || [])" :key="g+n" class="text-[11px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
-                {{ n }} <button type="button" @click="levelHistoryToggleSpell(g, n)" class="ml-1 text-indigo-400" :aria-label="'移除 ' + n">✕</button>
+                {{ n }} <button type="button" @click="levelHistoryToggleSpell(g, n)" class="ml-1 text-indigo-400" :aria-label="'移除 ' + n"><plush-icon name="close"></plush-icon></button>
               </span>
             </div>
           </div>
@@ -2437,8 +2479,8 @@
 
   <!-- 升級完成提示 -->
   <div v-if="levelupResult" class="fixed bottom-4 right-4 z-50 bg-green-600 text-white text-sm rounded-lg shadow-lg px-4 py-3">
-    🎉 {{ levelupResult.name }} 已升級：{{ levelupResult.className }}
-    <button type="button" class="ml-2 text-white/80" aria-label="關閉提示" @click="levelupResult = null">✕</button>
+    <plush-icon name="sparkle"></plush-icon> {{ levelupResult.name }} 已升級：{{ levelupResult.className }}
+    <button type="button" class="ml-2 text-white/80" aria-label="關閉提示" @click="levelupResult = null"><plush-icon name="close"></plush-icon></button>
   </div>
   </div>
 

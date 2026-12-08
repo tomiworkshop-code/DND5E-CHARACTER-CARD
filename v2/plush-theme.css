@@ -1,0 +1,98 @@
+/* Plush theme: felt surfaces, dashed stitches, buttons (U1) */
+:root { --felt: #fffaf1; --cream: #f4ead8; --ink: #4a3b35; --brass: #b08d57;
+  --rose: #c98f8f; --sage: #9fb39a; --lilac: #a283b7; --plum: #5b436f; --stitch: rgba(176,141,87,.55); }
+body { color: var(--ink);
+  background-color: #f1e7d6;
+  background-image: radial-gradient(rgba(138,118,102,.09) 1px, transparent 1.2px),
+    radial-gradient(circle at 20% 0, #fbf4e8, #eadfca 70%);
+  background-size: 7px 7px, 100% 100%; background-attachment: fixed; }
+#app-boot { background: #f6eedf; }
+.plush-doll, .plush-icon { display: inline-block; line-height: 0; }
+.plush-doll svg, .plush-icon svg { width: 100%; height: 100%; display: block; }
+.plush-icon { width: 1.5em; height: 1.5em; vertical-align: -.35em; }
+/* Felt card with inner stitch line */
+.module-card { position: relative; background: var(--felt); border-radius: 22px;
+  padding: 1.15rem; box-shadow: 0 6px 18px rgba(74,59,53,.11); }
+.module-card::before, .stitch::before { content: ""; position: absolute; inset: 6px; pointer-events: none;
+  border: 2px dashed var(--stitch); border-radius: 17px; }
+.stitch { position: relative; }
+/* Header ribbon */
+.plush-header { background: var(--felt); box-shadow: 0 4px 14px rgba(74,59,53,.10); }
+.plush-header::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 4px;
+  border-bottom: 2px dashed var(--stitch); pointer-events: none; }
+.plush-title { letter-spacing: .14em; color: var(--plum); }
+/* Hero: doll on stage */
+.plush-hero { position: relative; display: flex; align-items: center; gap: 1rem; overflow: hidden;
+  border-radius: 26px; padding: 1.1rem 1.2rem; margin-bottom: 1rem; color: #fffaf1;
+  background: radial-gradient(circle at 80% 20%, #8a6ea6, #5b436f 60%, #3c2f49);
+  box-shadow: 0 10px 26px rgba(60,47,73,.28); }
+.plush-hero::before { content: ""; position: absolute; inset: 7px; border: 2px dashed rgba(244,234,216,.45);
+  border-radius: 20px; pointer-events: none; }
+.plush-hero .plush-doll { width: 128px; height: 150px; flex-shrink: 0; filter: drop-shadow(0 6px 8px rgba(0,0,0,.25)); }
+.plush-tag { display: inline-block; padding: 3px 12px; border-radius: 9px; font-weight: 700; font-size: .75rem;
+  letter-spacing: .12em; background: var(--rose); color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
+/* Big entry tiles */
+.plush-tile { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: .35rem; padding: 1rem .6rem 1.1rem; border-radius: 22px; background: var(--felt); color: var(--ink);
+  box-shadow: 0 6px 16px rgba(74,59,53,.12); transition: transform .15s ease, box-shadow .15s ease; }
+.plush-tile::before { content: ""; position: absolute; inset: 6px; border: 2px dashed var(--stitch);
+  border-radius: 17px; pointer-events: none; }
+.plush-tile:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(74,59,53,.16); }
+.plush-tile:focus-visible, .plush-btn:focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; }
+.plush-tile .plush-icon { width: 64px; height: 64px; }
+.plush-tile.is-rose { background: #f7e3df; } .plush-tile.is-sage { background: #e8efdf; }
+.plush-tile.is-lilac { background: #efe6f4; }
+/* Round felt avatar */
+.plush-avatar { border-radius: 9999px; overflow: hidden; background: #efe6f4;
+  box-shadow: inset 0 0 0 2px var(--stitch); }
+.plush-avatar .plush-doll { width: 100%; height: 100%; transform: scale(1.35) translateY(14%); }
+@media (prefers-reduced-motion: reduce) { .plush-tile { transition: none; } .plush-tile:hover { transform: none; } }
+.plush-doll-wrap { position: relative; flex-shrink: 0; }
+.stat-chip { padding: 3px 10px; border-radius: 999px; background: rgba(40,30,50,.38); font-weight: 700;
+  box-shadow: inset 0 0 0 1.5px rgba(255,250,241,.45); }
+.stat-chip b { font-size: 1rem; margin-right: 2px; }
+/* Character shelf: dolls side by side */
+.doll-shelf { display: flex; gap: .75rem; overflow-x: auto; padding: .25rem .1rem .6rem; scroll-snap-type: x mandatory; }
+.doll-card { flex: 0 0 112px; scroll-snap-align: start; text-align: center; padding: .5rem .4rem .6rem;
+  border-radius: 18px; background: #f7f0e4; box-shadow: inset 0 0 0 2px rgba(176,141,87,.25); }
+.doll-card:hover { background: #efe6f4; }
+.doll-card:focus-visible { outline: 3px solid var(--plum); outline-offset: 2px; }
+.doll-card-art { display: block; width: 96px; height: 112px; margin: 0 auto .25rem; }
+.doll-card-art .plush-doll { width: 100%; height: 100%; }
+/* Quick actions: horizontal felt rows */
+.quick-tile { flex-direction: row; text-align: left; align-items: center; gap: .75rem; padding: .85rem 1rem; }
+.quick-tile .plush-icon { width: 44px; height: 44px; flex-shrink: 0; }
+.quick-tile > span:not(.plush-icon) { display: block; }
+/* Felt controls: rounder buttons, stitched inputs, brand accent */
+:root { accent-color: #6f5287; }
+main button.rounded-lg, main button.rounded, .fixed button.rounded-lg { border-radius: 999px; }
+main input:not([type=checkbox]):not([type=radio]):not([type=range]), main select, main textarea,
+.fixed input:not([type=checkbox]):not([type=radio]), .fixed select, .fixed textarea {
+  border-radius: 14px; background-color: #fffaf1; border-color: #e0cfb6; }
+main input:focus, main select:focus, main textarea:focus { outline: 2px dashed #a283b7; outline-offset: 2px; }
+/* Saturated fills read as felt patches */
+[class*="bg-blue-600"], [class*="bg-indigo-600"], [class*="bg-green-600"], [class*="bg-red-600"],
+[class*="bg-purple-600"], [class*="bg-sky-500"], [class*="bg-emerald-600"], [class*="bg-amber-500"] {
+  box-shadow: inset 0 0 0 2px rgba(255,250,241,.28), 0 3px 8px rgba(74,59,53,.16); }
+/* Inner panels: soft inset felt instead of flat outlined boxes */
+.module-card .bg-gray-50, .module-card .bg-white { box-shadow: inset 0 0 0 1.5px rgba(176,141,87,.18); }
+.module-card .border, .module-card .border-gray-100, .module-card .border-gray-200 { border-color: #eadcc6; }
+/* Character module tiles */
+.module-tile { position: relative; overflow: hidden; text-align: left; padding: 1rem; border-radius: 20px;
+  background: #fffaf1; box-shadow: 0 5px 14px rgba(74,59,53,.10); transition: transform .15s ease; }
+.module-tile::before { content: ""; position: absolute; inset: 5px; border: 2px dashed var(--stitch);
+  border-radius: 15px; pointer-events: none; }
+.module-tile:hover { transform: translateY(-2px); }
+.module-tile:focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; }
+.module-tile-icon { width: 44px; height: 44px; margin-bottom: .4rem; }
+.module-tile-icon .plush-icon { width: 100%; height: 100%; }
+.module-tile > .absolute { border-radius: 0 0 0 12px; }
+@media (prefers-reduced-motion: reduce) { .module-tile { transition: none; } .module-tile:hover { transform: none; } }
+/* World shelf + record summary */
+.world-shelf { display: flex; gap: .6rem; overflow-x: auto; padding-bottom: .4rem; }
+.world-chip { flex: 0 0 128px; text-align: center; padding: .6rem .5rem; border-radius: 18px; background: #f7f0e4;
+  box-shadow: inset 0 0 0 2px rgba(176,141,87,.22); }
+.world-chip .plush-icon { width: 40px; height: 40px; }
+.world-chip.is-on { background: #e8efdf; box-shadow: inset 0 0 0 2.5px #6f8569; }
+.world-chip:focus-visible { outline: 3px solid var(--plum); outline-offset: 2px; }
+.rec-sum { padding: .65rem .7rem; border-radius: 16px; background: #f7f0e4; min-width: 0; }

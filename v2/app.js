@@ -33,11 +33,11 @@
 
     /* 來源群組顯示定義（順序即顯示順序），改用 emoji 以符合 V2 風格 */
     const SOURCE_GROUP_DEFS = [
-      { key:"core",      icon:"📖", label:"核心規則" },
-      { key:"adventure", icon:"🗺️", label:"冒險模組" },
-      { key:"setting",   icon:"🌍", label:"戰役設定" },
-      { key:"ua",        icon:"🧪", label:"試行內容（UA / 直播）" },
-      { key:"other",     icon:"❓", label:"其他 / 未分類" }
+      { key:"core",      icon:"book", label:"核心規則" },
+      { key:"adventure", icon:"world", label:"冒險模組" },
+      { key:"setting",   icon:"globe", label:"戰役設定" },
+      { key:"ua",        icon:"flask", label:"試行內容（UA / 直播）" },
+      { key:"other",     icon:"question", label:"其他 / 未分類" }
     ];
 
     /* ===== 規則版本（掘世界層；出團時依世界 ruleVersion 載入對應資料集）=====
@@ -144,10 +144,10 @@
         const activeRecordTab = ref('log');
         const newRecordText = ref('');
         const recordTabs = [
-          { id: 'log', icon: '📜', label: '戰報與大事紀' },
-          { id: 'quest', icon: '📚', label: '任務與遭遇' },
-          { id: 'npc', icon: '🤝', label: '陣營與NPC' },
-          { id: 'clue', icon: '💎', label: '線索與寶物' }
+          { id: 'log', icon: 'scroll', label: '戰報與大事紀' },
+          { id: 'quest', icon: 'book', label: '任務與遭遇' },
+          { id: 'npc', icon: 'handshake', label: '陣營與NPC' },
+          { id: 'clue', icon: 'gem', label: '線索與寶物' }
         ];
         const addWorldRecord = () => {
           // 筆記屬於角色在該世界的進度存檔槽（activeWorldProgress），不再寫入全域世界物件
@@ -202,7 +202,7 @@
           diceState.history.unshift(res);
           if (diceState.history.length > 20) diceState.history.length = 20;
           const name = (selectedChar.value && selectedChar.value.name) || '冒險者';
-          pushWorldLog('🎲 ' + name + ' 擲骰：' + res.formula, 'dice');
+          pushWorldLog(name + ' 擲骰：' + res.formula, 'dice');
           return res;
         };
         const rollQuick = (expr) => rollExpr(expr, diceState.mode);
@@ -224,10 +224,10 @@
           let after = (opts && opts.set) ? (Number(delta) || 0) : before + (Number(delta) || 0);
           if (after < 0) after = 0;
           if (max > 0 && after > max) after = max;   // max=0 視為未設上限
-          if (after === before) { pushWorldLog('❤️ HP 無變化（' + before + '）', 'hp'); return; }
+          if (after === before) { pushWorldLog('HP 無變化（' + before + '）', 'hp'); return; }
           c.hp.current = after;   // reactive → decomposeC 落帳並 bump version_m
           const verb = after >= before ? '治療' : '受傷';
-          pushWorldLog('❤️ HP ' + verb + '：' + before + ' → ' + after, 'hp');
+          pushWorldLog('HP ' + verb + '：' + before + ' → ' + after, 'hp');
         };
         // 從最後一次擲骰套用：sign<0 傷害（扣血）、sign>=0 治療（加血）。
         const applyHpFromDice = (sign) => {
@@ -1181,9 +1181,9 @@
         /* 模式徽章（header/世界卡）：🏠本地 / 📡連線 / 🕳️離線待提案 */
         const sessionModeBadge = computed(() => {
           switch (sessionMode.value) {
-            case 'connected':  return { key:'connected',  icon:'📡', label:'連線 DM',   cls:'bg-purple-100 text-purple-700 border border-purple-200' };
-            case 'offline-dm': return { key:'offline-dm', icon:'🕳️', label:'離線待提案', cls:'bg-amber-100 text-amber-700 border border-amber-200' };
-            default:           return { key:'local',      icon:'🏠', label:'本地單人', cls:'bg-gray-200 text-gray-700' };
+            case 'connected':  return { key:'connected',  icon:'online', label:'連線 DM',   cls:'bg-purple-100 text-purple-700 border border-purple-200' };
+            case 'offline-dm': return { key:'offline-dm', icon:'clock', label:'離線待提案', cls:'bg-amber-100 text-amber-700 border border-amber-200' };
+            default:           return { key:'local',      icon:'home', label:'本地單人', cls:'bg-gray-200 text-gray-700' };
           }
         });
 
@@ -1347,7 +1347,7 @@
             const result = rollExpr(res.diceValue);
             if (result) {
               const name = (selectedChar.value && selectedChar.value.name) || '角色';
-              alert(`🎲 ${name} 點擊「${res.label}」擲骰 (${res.diceValue})：\n總計: ${result.total}\n詳情: ${result.formula}`);
+              alert(`${name} 點擊「${res.label}」擲骰 (${res.diceValue})：\n總計: ${result.total}\n詳情: ${result.formula}`);
             }
           } else {
             alert(`「${res.label}」非骰子型資源或未設定骰式`);
@@ -1368,7 +1368,7 @@
             }
           });
           const label = type === 'short' ? '短休' : '長休';
-          pushWorldLog(`☕ ${c.name || '冒險者'} 完成${label}，已重置 ${count} 項職業資源`, 'log');
+          pushWorldLog(`${c.name || '冒險者'} 完成${label}，已重置 ${count} 項職業資源`, 'log');
         };
 
         const isAddingResource = ref(false);
@@ -1689,7 +1689,8 @@
         const openSessionSection = (section) => {
           switchView('session');
           Vue.nextTick(() => {
-            const el = document.getElementById(section === 'online' ? 'online-room-entry' : 'local-dice-entry');
+            const ids = { online: 'online-room-entry', records: 'world-records-board' };
+            const el = document.getElementById(ids[section] || 'local-dice-entry');
             if (el) el.scrollIntoView({ block: 'start' });
             if (section === 'online') document.getElementById('online-room-id')?.focus({ preventScroll: true });
           });
@@ -1801,7 +1802,7 @@
           if (isDM) {
             msg = '移除角色【' + char.name + '】在世界【' + wname + '】的本機紀錄？\n\n此世界存檔由 DM 端託管，日後重新入座（掃 QR／握手）可從 DM 版恢復進度。\n\n同世界的其他角色不受影響。';
           } else {
-            msg = '移除角色【' + char.name + '】在世界【' + wname + '】的紀錄？\n\n⚠️ 本地世界紀錄刪除後無法復原，建議先到設定頁匯出備份。\n\n同世界的其他角色不受影響。';
+            msg = '移除角色【' + char.name + '】在世界【' + wname + '】的紀錄？\n\n注意：本地世界紀錄刪除後無法復原，建議先到設定頁匯出備份。\n\n同世界的其他角色不受影響。';
           }
           if (!confirm(msg)) return;
           STORE.deleteInstance(char.id + '@' + wid);
@@ -1920,7 +1921,7 @@
           try {
             const res = await CLOUD.saveToCloud({ appVersion: (typeof window !== 'undefined' && window.APP_VERSION) || '' });
             authState.lastCloudSync = fmtSyncTime(res && res.meta && res.meta.exportedAt) || fmtSyncTime(new Date());
-            alert('已備份到雲端 ☁️');
+            alert('已備份到雲端');
           } catch (e) {
             cloudState.error = '雲端備份失敗：' + (e && e.message ? e.message : e);
           } finally {
@@ -2163,7 +2164,7 @@
               else if (cmd.flag && cmd.flag.label) {
                 note = String(cmd.flag.label) + (cmd.flag.done ? '（已完成）' : '');
               }
-              const tag = cmd.source ? `【${cmd.source}】` : '📜 DM 情報';
+              const tag = cmd.source ? `【${cmd.source}】` : 'DM 情報';
               text = note ? `${tag}${cmd.source ? '：' : ' '}${note}` : (cmd.source ? tag : 'DM 情報');
               break;
             }
@@ -2802,6 +2803,7 @@ sendRoomRequest,
       document.body.innerHTML = '<div style="color:red;font-size:20px;padding:20px;"><h1>VUE ERROR</h1><pre>' + err.stack + '</pre><p>Info: ' + info + '</p></div>';
     };
 
+    if (window.PlushUI) window.PlushUI.install(app);
     const __vmInstance = app.mount('#app');
     // 暴露根實例供測試（jsdom）與 debug 使用；不影響正式行為。
     if (typeof window !== 'undefined') { try { window.__vm = __vmInstance; } catch (e) {} }

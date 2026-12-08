@@ -360,7 +360,7 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
   w.HTMLElement.prototype.scrollIntoView = function() { this.dataset.scrolled = 'yes'; };
   const worldBeforeNav = vm.selectedWorldKey;
   vm.switchView('dashboard'); await wait(60);
-  const actions = [...doc.querySelectorAll('button.action-parchment')];
+  const actions = [...doc.querySelectorAll('button.quick-tile')];
   ok('U0 shows separate offline/online actions', actions.some(b => /線下出團/.test(b.textContent)) && actions.some(b => /線上出團/.test(b.textContent)));
   const offlineAction = actions.find(b => /線下出團/.test(b.textContent));
   offlineAction.click(); await wait(60);
