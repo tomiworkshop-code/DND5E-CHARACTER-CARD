@@ -356,13 +356,29 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
   ok('DM 世界無 levelLog', !dmLh.classes[0].levelLog);
   vm.levelHistoryCancelEdit && vm.levelHistoryCancelEdit();
 
+  // U0: offline/online are navigation only; keep the selected DM world untouched.
+  w.HTMLElement.prototype.scrollIntoView = function() { this.dataset.scrolled = 'yes'; };
+  const worldBeforeNav = vm.selectedWorldKey;
+  vm.switchView('dashboard'); await wait(60);
+  const actions = [...doc.querySelectorAll('button.action-parchment')];
+  ok('U0 shows separate offline/online actions', actions.some(b => /線下出團/.test(b.textContent)) && actions.some(b => /線上出團/.test(b.textContent)));
+  const offlineAction = actions.find(b => /線下出團/.test(b.textContent));
+  offlineAction.click(); await wait(60);
+  ok('offline action opens local dice', vm.viewTitle === '出團' && doc.getElementById('local-dice-entry')?.dataset.scrolled === 'yes');
+  vm.switchView('dashboard'); await wait(60);
+  const onlineAction = actions.find(b => /線上出團/.test(b.textContent));
+  onlineAction.click(); await wait(60);
+  ok('online action focuses room code', doc.activeElement?.id === 'online-room-id');
+  ok('navigation preserves selected world', vm.selectedWorldKey === worldBeforeNav);
+
   // ===== service-worker 檢查 =====
   const sw = fs.readFileSync(path.join(REPO, 'v2/service-worker.js'), 'utf8');
-  ok("SW CACHE='dnd-v2-v29'", /const CACHE = 'dnd-v2-v29'/.test(sw));
+  ok('SW CACHE version >= v29', Number((sw.match(/const CACHE = 'dnd-v2-v(\d+)'/) || [])[1]) >= 29);
   ok('SW ASSETS 含 ../shared/level-history.js', sw.includes("'../shared/level-history.js'"));
   ok('SW ASSETS 含 ../shared/level-rules.js', sw.includes("'../shared/level-rules.js'"));
   ok('SW ASSETS 含 ../shared/levelup-wizard.js', sw.includes("'../shared/levelup-wizard.js'"));
-  ok('SW ASSETS 含 ../data/class-choices.json', sw.includes("'../data/class-choices.json'"));
+  ok('SW ASSETS contains class-choices', sw.includes("'../data/class-choices.json'"));
+  ok('U0 art and about image are cached', sw.includes("'../assets/ui/parchment-bg.jpg'") && sw.includes("'../tomi-avatar.jpg'"));
 
   finish();
 

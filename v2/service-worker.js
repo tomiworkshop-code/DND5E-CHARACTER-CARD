@@ -1,10 +1,12 @@
 /* 冒險者之書 V2 · Service Worker（統一儀表板） */
-const CACHE = 'dnd-v2-v29';
+const CACHE = 'dnd-v2-v30';
 const ASSETS = [
   './',
   './index.html',
   './app.js',
   './manifest.json',
+  '../assets/ui/parchment-bg.jpg',
+  '../tomi-avatar.jpg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-192.png',

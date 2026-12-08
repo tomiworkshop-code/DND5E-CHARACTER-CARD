@@ -66,12 +66,12 @@ setTimeout(() => {
 
   if (!vm) { finish(); return; }
 
-  // 建立角色 + 選定 + 進入 characters view（本地世界 → 可套用 HP）。
+  // Build a local character and enter the session view (dice was moved from worlds).
   const ch = w.DND5E_CHAR.defaultChar();
   ch.name = 'QA骰俠'; ch.hp = { current: 20, max: 30, temp: 0 };
   vm.chars = [ch];
   vm.selectedCharId = ch.id;
-  vm.currentView = 'worlds';   // 擲骰器 UI 位於 currentView==='worlds' 的世界卡
+  vm.currentView = 'session'; // 本地擲骰器已移至出團頁。
   vm.selectedWorldKey = vm.LOCAL_WORLD_ID;
 
   vm.$nextTick(() => setTimeout(() => {

@@ -1635,6 +1635,7 @@
             case 'dashboard': return '個人儀表板';
             case 'characters': return '我的角色';
             case 'worlds': return '冒險世界';
+            case 'session': return '出團';
             case 'settings': return '設定';
             default: return '冒險者檔案';
           }
@@ -1683,6 +1684,15 @@
             // 如果切換到角色視圖且沒有選定角色，預設選擇第一個
             selectedCharId.value = chars.value[0].id;
           }
+        };
+
+        const openSessionSection = (section) => {
+          switchView('session');
+          Vue.nextTick(() => {
+            const el = document.getElementById(section === 'online' ? 'online-room-entry' : 'local-dice-entry');
+            if (el) el.scrollIntoView({ block: 'start' });
+            if (section === 'online') document.getElementById('online-room-id')?.focus({ preventScroll: true });
+          });
         };
 
         /* ===== 資料備份與還原（JSON 匯出 / 匯入） ===== */
@@ -2565,6 +2575,7 @@ sendRoomRequest,
           currentView,
           viewTitle,
           switchView,
+          openSessionSection,
 
           worlds,
           selectedWorldObj,
