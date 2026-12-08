@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>布偶紙娃娃試作</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hd">
+  <h1>布偶紙娃娃試作</h1>
+  <p>種族決定布料、耳朵、角與尾巴；職業決定服裝、帽子與道具（SVG 疊層即時組合）</p>
+</header>
+<main>
+  <section class="grid" id="grid" aria-label="組合一覽"></section>
+  <section class="maker">
+    <h2>自由搭配</h2>
+    <div class="ctl">
+      <label>種族 <select id="race"></select></label>
+      <label>職業 <select id="cls"></select></label>
+    </div>
+    <div class="stage" id="stage"></div>
+  </section>
+</main>
+<script src="parts-race.js"></script>
+<script src="class-fighter.js"></script>
+<script src="class-wizard.js"></script>
+<script src="doll.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
