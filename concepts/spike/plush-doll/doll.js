@@ -11,8 +11,8 @@
   }
   function head(r) {
     const s = r.shade, p = 'transform="rotate(12 130 61)"';
-    return `<circle cx="100" cy="95" r="58" fill="${r.fabric}" stroke="${s}" ${sw}/>
-      <circle cx="100" cy="95" r="51" fill="none" stroke="${s}" stroke-width="2" stroke-dasharray="5 5"/>
+    return `<path d="M40 126 C40 64 70 36 100 36 C130 36 160 64 160 126 C160 146 144 151 100 151 C56 151 40 146 40 126 Z" fill="${r.fabric}" stroke="${s}" ${sw}/>
+      <path d="M40 126 C40 64 70 36 100 36 C130 36 160 64 160 126 C160 146 144 151 100 151 C56 151 40 146 40 126 Z" transform="translate(100 98) scale(.88) translate(-100 -98)" fill="none" stroke="${s}" stroke-width="2" stroke-dasharray="5 5"/>
       <rect x="120" y="52" width="20" height="18" rx="3" fill="#e9c9a6" stroke="${s}" stroke-width="2" ${p}/>
       <path d="M124 56l12 10M136 56l-12 10" stroke="${s}" stroke-width="2" ${p}/>`;
   }

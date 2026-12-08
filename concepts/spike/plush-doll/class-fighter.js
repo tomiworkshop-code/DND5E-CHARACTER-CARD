@@ -12,8 +12,8 @@
       <circle cx="80" cy="192" r="3"/><circle cx="120" cy="192" r="3"/></g>
       <rect x="66" y="200" width="68" height="11" rx="5" fill="#6b4a3a"/>
       <rect x="93" y="198" width="14" height="15" rx="3" fill="#b08d57"/>`,
-    hat: (r) => `<path d="M44 86 A56 56 0 0 1 156 86 L152 94 Q100 72 48 94 Z" ${tin}/>
-      <path d="M52 84 Q100 62 148 84" fill="none" stroke="#7e878f" stroke-width="2" stroke-dasharray="5 5"/>
+    hat: (r) => `<path d="M41 94 C41 56 68 31 100 31 C132 31 159 56 159 94 L154 101 Q100 80 46 101 Z" ${tin}/>
+      <path d="M50 90 Q100 68 150 90" fill="none" stroke="#7e878f" stroke-width="2" stroke-dasharray="5 5"/>
       ${r && r.horns ? '' : `<path d="M100 32 Q94 10 116 4 Q108 18 112 32 Z" fill="#c98f8f" stroke="#a8565a" stroke-width="2"/>`}`,
     prop: () => `<g><circle cx="42" cy="188" r="27" fill="#9fb39a" stroke="#6f8569" stroke-width="3"/>
       <circle cx="42" cy="188" r="20" fill="none" stroke="#f4ead8" stroke-width="2" stroke-dasharray="4 4"/>
