@@ -24,6 +24,9 @@
       <rect x="147" y="112" width="12" height="74" rx="5" fill="#e6e9ec" stroke="#7e878f" stroke-width="3"/>
       <path d="M153 120 V178" stroke="#7e878f" stroke-width="1.5" stroke-dasharray="4 4"/>
       <rect x="136" y="184" width="34" height="9" rx="4" fill="#b08d57"/>
-      <rect x="148" y="192" width="10" height="20" rx="4" fill="#6b4a3a"/></g>`
+      <rect x="148" y="192" width="10" height="20" rx="4" fill="#6b4a3a"/></g>`,
+    // Mini button shield worn at hip
+    accessory: () => `<circle r="12" fill="#9fb39a" stroke="#6f8569" stroke-width="2.5"/>
+      <circle r="5" fill="#b08d57"/><circle r="8.5" fill="none" stroke="#f4ead8" stroke-width="1.5" stroke-dasharray="3 3"/>`
   };
 })();

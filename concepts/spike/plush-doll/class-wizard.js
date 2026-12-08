@@ -23,6 +23,10 @@
       <circle cx="156" cy="90" r="15" fill="#c98f8f" stroke="#a8565a" stroke-width="3"/>
       <path d="M144 84 Q156 96 168 84 M142 94 Q156 104 170 94 M150 76 Q158 90 154 104"
         fill="none" stroke="#a8565a" stroke-width="2"/>
-      <path d="M168 98 Q182 112 174 124" fill="none" stroke="#c98f8f" stroke-width="2.5"/>`
+      <path d="M168 98 Q182 112 174 124" fill="none" stroke="#c98f8f" stroke-width="2.5"/>`,
+    // Small spellbook hung at hip
+    accessory: () => `<path d="M0 -8 V-2" stroke="#6b4a3a" stroke-width="2"/>
+      <rect x="-11" y="-2" width="22" height="26" rx="3" fill="#3f4a6b" stroke="#2c3550" stroke-width="2.5"/>
+      <rect x="-11" y="-2" width="5" height="26" fill="#2c3550"/>${star(2, 11, .8)}`
   };
 })();
