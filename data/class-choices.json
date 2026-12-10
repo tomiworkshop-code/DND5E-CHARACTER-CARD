@@ -1167,7 +1167,8 @@
   "bard": {
    "expertise": {
     "kind": "expertise",
-    "label_zh": "專精（技能）",
+    "label_zh": "專精（熟練加倍）",
+    "help_zh": "熟練加倍：把既有熟練加值×2，非首次熟練。",
     "advancement": {
      "3": 2,
      "10": 2
@@ -1920,7 +1921,8 @@
   "rogue": {
    "expertise": {
     "kind": "expertise",
-    "label_zh": "專精（技能）",
+    "label_zh": "專精（熟練加倍）",
+    "help_zh": "熟練加倍：既有熟練×2，非首次熟練；可選盜賊工具。",
     "advancement": {
      "1": 2,
      "6": 2

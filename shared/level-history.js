@@ -30,6 +30,10 @@
     ['隱匿', 'Stealth', '敏捷', '躲藏與悄然移動'], ['求生', 'Survival', '感知', '追蹤、覓食、辨向與野外生存']
   ];
   var SOURCE_OK = { PHB: 1, XGE: 1, TCE: 1 };
+  // 專精（Expertise）＝在既有熟練上加倍熟練加值，並非首次取得熟練。盜賊 L1／L6、吟遊詩人 L3／L10。
+  var EXPERTISE_LABEL_ZH = '專精（熟練加倍）';
+  // class-choices 的 label_zh 已載明「熟練加倍」時直接沿用；此常數僅作缺少定義時的回退。
+  var EXPERTISE_HELP = '熟練加倍·非首次熟練';
   var FEAT_UNVERIFIABLE = { 'Archery': 1, 'Defense': 1, 'Dueling': 1, 'Great Weapon Fighting': 1,
     'Protection': 1, 'Two-Weapon Fighting': 1, 'Blind Fighting': 1, 'Interception': 1,
     'Superior Technique': 1, 'Thrown Weapon Fighting': 1, 'Unarmed Fighting': 1,
@@ -514,13 +518,15 @@
         opts = SKILLS.filter(function (s) {
           return !used[low(s[0])] && !used[low(s[1])] && (!pool || pool[s[1]]) && profOk(s);
         }).map(function (s) {
-          return { name_en: s[0], name_zh: s[0], alias: s[1], ability: s[2], help_zh: s[2] + '技能：' + s[3] + '。', source: 'PHB' };
+          return { name_en: s[0], name_zh: s[0], alias: s[1], ability: s[2], help_zh: s[2] + '技能：' + s[3] + '。' + (kind === 'expertise' ? EXPERTISE_HELP : ''), source: 'PHB' };
         });
         if (kind === 'expertise' && clsK === 'rogue' && !used[low('盜賊工具')]) {
-          opts.push({ name_en: '盜賊工具', name_zh: '盜賊工具', alias: "Thieves' Tools", help_zh: '工具專精：開鎖、拆除陷阱等需要盜賊工具的檢定。', source: 'PHB' });
+          opts.push({ name_en: '盜賊工具', name_zh: '盜賊工具', alias: "Thieves' Tools", help_zh: '熟練加倍·非首次熟練：開鎖、拆除陷阱', source: 'PHB' });
         }
       }
-      return { key: c.key, kind: c.kind || d.kind, label_zh: c.label_zh || d.label_zh || c.key,
+      var isExpertise = (c.kind || d.kind) === 'expertise';
+      return { key: c.key, kind: c.kind || d.kind, label_zh: isExpertise ? (EXPERTISE_LABEL_ZH || c.label_zh || d.label_zh || c.key) : (c.label_zh || d.label_zh || c.key),
+        help_zh: isExpertise ? (d.help_zh || EXPERTISE_HELP) : (d.help_zh || ''),
         count: c.count, source: d.src || 'PHB', options: (opts || []).filter(function (o) {
           return o.name_en && (!o.source || SOURCE_OK[o.source]) &&
             L.checkPrereq(o, probe, clsK).ok;

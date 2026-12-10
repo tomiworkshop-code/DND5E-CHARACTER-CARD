@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.2 · Build 1208.3';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.3 · Build 1210.1';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -164,7 +164,7 @@
                 </div>
                 <div class="flex-1 truncate">
                   <div class="font-bold text-gray-800 text-sm truncate">{{ ch?.name || '未命名' }}</div>
-                  <div class="text-xs text-gray-500 truncate">{{ ch.race || '未設定種族' }}</div>
+                  <div class="text-xs text-gray-500 truncate">{{ raceDisplay(ch) || '未設定種族' }}</div>
                 </div>
                 <plush-icon name="chevron" style="transform:rotate(-90deg)"></plush-icon>
               </button>
@@ -252,7 +252,7 @@
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.9.2 · Build 1208.3
+          v2.9.3 · Build 1210.1
         </div>
       </div>
     </transition>
@@ -271,7 +271,7 @@
           <div class="relative min-w-0">
             <span class="plush-tag">{{ selectedChar ? '目前冒險者' : '歡迎回來' }}</span>
             <h2 class="text-2xl font-bold mt-2 truncate">{{ selectedChar ? (selectedChar.name || '未命名') : '冒險者之書' }}</h2>
-            <p class="text-sm opacity-90 mt-1">{{ selectedChar ? ((selectedChar.race || '未定種族') + ' · ' + (selectedChar.classes?.map(c => (c?.name || '') + (c?.level || '')).join(' / ') || '尚無職業')) : '選擇或建立角色，開始布偶們的冒險。' }}</p>
+            <p class="text-sm opacity-90 mt-1">{{ selectedChar ? ((raceDisplay(selectedChar) || '未定種族') + ' · ' + (selectedChar.classes?.map(c => (c?.name || '') + (c?.level || '')).join(' / ') || '尚無職業')) : '選擇或建立角色，開始布偶們的冒險。' }}</p>
             <div class="flex gap-2 mt-3 text-xs">
               <span class="stat-chip"><b>{{ stats.totalChars }}</b> 角色</span>
               <span class="stat-chip"><b>{{ stats.totalWorlds }}</b> 世界</span>
@@ -354,7 +354,7 @@
               </div>
               <div>
                 <h2 class="text-xl font-bold text-gray-800">{{ selectedChar?.name || '未命名' }}</h2>
-                <div class="text-xs text-gray-500">{{ selectedChar.race || '未知種族' }}</div>
+                <div class="text-xs text-gray-500">{{ raceDisplay(selectedChar) || '未知種族' }}</div>
               </div>
             </div>
 
@@ -555,7 +555,7 @@
                   </div>
                 </div>
                 <div class="grid grid-cols-3 gap-3">
-                  <div><span class="text-xs text-gray-500 block">種族</span><div class="font-medium">{{ selectedChar.race || '未設定' }}</div></div>
+                  <div><span class="text-xs text-gray-500 block">種族</span><div class="font-medium">{{ raceDisplay(selectedChar) || '未設定' }}</div></div>
                   <div><span class="text-xs text-gray-500 block">陣營</span><div class="font-medium">{{ selectedChar.alignment || '未設定' }}</div></div>
                   <div><span class="text-xs text-gray-500 block">背景</span><div class="font-medium">{{ selectedChar.background || '未設定' }}</div></div>
                 </div>
@@ -588,23 +588,41 @@
                 </div>
                 <div class="grid grid-cols-3 gap-3">
                   <div>
-                    <label class="block text-xs font-bold text-gray-500 mb-1">種族</label>
-                    <select v-model="selectedChar.race" class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-purple-500 focus:border-purple-500 outline-none bg-white">
+                    <label for="char-race" class="block text-xs font-bold text-gray-500 mb-1">種族</label>
+                    <select id="char-race" :value="selectedChar.race" @change="setRace($event.target.value)" class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-purple-500 focus:border-purple-500 outline-none bg-white">
                       <option v-if="selectedChar.race && !raceOptions.some(r=>r.name===selectedChar.race)" :value="selectedChar.race">{{ selectedChar.race }}（現有）</option>
                       <option v-for="r in raceOptions" :key="r?.name" :value="r?.name">{{ r?.name }}{{ r?.name_en ? '（'+r.name_en+'）' : '' }}</option>
                     </select>
                   </div>
                   <div>
-                    <label class="block text-xs font-bold text-gray-500 mb-1">陣營</label>
-                    <select v-model="selectedChar.alignment" class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-purple-500 focus:border-purple-500 outline-none bg-white">
+                    <label for="char-alignment" class="block text-xs font-bold text-gray-500 mb-1">陣營</label>
+                    <select id="char-alignment" v-model="selectedChar.alignment" class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-purple-500 focus:border-purple-500 outline-none bg-white">
                       <option v-for="a in ALIGNMENTS" :key="a" :value="a">{{ a }}</option>
                     </select>
                   </div>
                   <div>
-                    <label class="block text-xs font-bold text-gray-500 mb-1">背景</label>
-                    <select v-model="selectedChar.background" class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-purple-500 focus:border-purple-500 outline-none bg-white">
+                    <label for="char-background" class="block text-xs font-bold text-gray-500 mb-1">背景</label>
+                    <select id="char-background" v-model="selectedChar.background" class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-purple-500 focus:border-purple-500 outline-none bg-white">
                       <option v-for="b in BACKGROUNDS" :key="b?.name" :value="b?.name">{{ b?.name }}</option>
                     </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label for="char-subrace" class="block text-xs font-bold text-gray-500 mb-1">子種族<span v-if="!selectedChar.race" class="font-normal text-gray-400">（先選種族）</span></label>
+                    <select id="char-subrace" :value="selectedSubraceOption ? (selectedSubraceOption.id || ('legacy:' + selectedChar.subrace)) : ''"
+                      :disabled="!selectedChar.race || !buildSubraceMenu(selectedChar.race).length"
+                      @change="pickSubraceOption(buildSubraceMenu(selectedChar.race).find(o => o.id === $event.target.value))"
+                      class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-purple-500 focus:border-purple-500 outline-none bg-white disabled:bg-gray-100 disabled:text-gray-400">
+                      <option value="">— 無／未選擇 —</option>
+                      <option v-if="selectedSubraceOption && selectedSubraceOption.legacy" :value="'legacy:' + selectedChar.subrace" disabled>（現有）{{ selectedChar.subrace }}｜不在可選清單，將原樣保留</option>
+                      <option v-for="sr in buildSubraceMenu(selectedChar.race)" :key="(sr.id || '') + '|' + sr.name + '|' + sr.source" :value="sr.id">{{ sr.label }}</option>
+                    </select>
+                    <p v-if="selectedChar.race && !buildSubraceMenu(selectedChar.race).length" class="text-[11px] text-gray-400 mt-1">此種族沒有可選子種族（或內容來源已關閉）。</p>
+                    <button v-else-if="selectedChar.subrace" type="button" @click="clearSubrace()" class="text-[11px] text-indigo-600 hover:text-indigo-800 mt-1">清除子種族</button>
+                  </div>
+                  <div v-if="selectedChar.subrace" class="text-xs text-gray-500 self-end pb-2" data-subrace-summary>
+                    目前：<span class="font-medium text-gray-700">{{ raceDisplay(selectedChar) }}</span>
                   </div>
                 </div>
                 <div>
@@ -1292,6 +1310,30 @@
 
                   <!-- 豁免檢定 (Saving Throws) -->
                   <div class="pt-3 mt-1 border-t border-gray-100">
+                    <!-- 工具熟練（職業自帶）／專精（熟練加倍）— 只作呈現，非背包裝備 -->
+                    <div v-if="rogueEffectiveTools.length || rogueExpertisePicks().length" class="pb-3 mb-3 border-b border-gray-100" data-rogue-tools aria-labelledby="rogue-tools-heading">
+                      <h3 id="rogue-tools-heading" class="text-xs font-bold text-gray-500 mb-2">工具熟練與專精</h3>
+                      <div v-if="rogueEffectiveTools.length" class="space-y-1.5">
+                        <div v-for="t in rogueEffectiveTools" :key="'tool-' + t.name" class="p-2 border rounded-lg flex items-center justify-between gap-2" :class="t.from === 'class' ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-100'" data-rogue-tool="1">
+                          <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-blue-500 shrink-0" aria-hidden="true"><plush-icon name="star"></plush-icon></span>
+                            <div class="min-w-0">
+                              <div class="text-sm font-bold text-blue-900 truncate">{{ t.name }}</div>
+                              <div class="text-[11px] text-gray-500">{{ t.label }}<span v-if="t.from === 'class'">（職業自帶，不是背包裝備）</span></div>
+                            </div>
+                          </div>
+                          <div class="flex items-center gap-1.5 shrink-0">
+                            <span v-if="t.expertise" class="text-[10px] font-bold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded">熟練加倍</span>
+                            <span class="text-[10px] font-bold bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded">熟練</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div v-if="rogueExpertisePicks().length" class="mt-2 text-[11px] text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-2 py-1.5" data-rogue-expertise>
+                        <span class="font-bold">專精（熟練加倍，非首次取得熟練）：</span>
+                        <span v-for="(p, i) in rogueExpertisePicks()" :key="'exp-' + p.name">{{ i ? '、' : '' }}{{ p.name }}<span class="text-amber-600">{{ p.kind === 'tool' ? '（工具）' : '（技能）' }}</span><span v-if="p.level">〔Lv {{ p.level }}〕</span></span>
+                      </div>
+                      <p v-if="hasRogueToolProfFromClass" class="text-[11px] text-gray-400 mt-1">盜賊 Lv1 起自動具備盜賊工具熟練；此列不寫入背包裝備，亦不改動角色自有的工具熟練清單。</p>
+                    </div>
                     <div class="text-xs font-bold text-gray-500 mb-2">豁免檢定 (Saving Throws)</div>
                     <div v-if="!isEditMode" class="grid grid-cols-2 md:grid-cols-3 gap-2">
                       <div v-for="sv in SAVE_LIST" :key="sv.key" class="p-2 border rounded-lg flex items-center justify-between" :class="(selectedChar.profSaves && selectedChar.profSaves[sv.key]) ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-100'">
@@ -1574,7 +1616,7 @@
                 </div>
                 <div class="min-w-0">
                   <div class="font-bold text-gray-800 truncate leading-tight">{{ selectedChar.name || '未命名' }}</div>
-                  <div class="text-[11px] text-gray-500 truncate leading-tight">{{ selectedChar.race || '未知種族' }} · Lv.{{ charTotalLevel }}</div>
+                  <div class="text-[11px] text-gray-500 truncate leading-tight">{{ raceDisplay(selectedChar) || '未知種族' }} · Lv.{{ charTotalLevel }}</div>
                   <div v-if="charClassSummary" class="text-[10px] text-gray-400 truncate leading-tight">{{ charClassSummary }}</div>
                 </div>
               </div>
@@ -2345,6 +2387,9 @@
         <!-- 職業選項 -->
         <fieldset v-else-if="levelupStep.kind === 'choice'" id="lu-choice-options" class="border border-gray-200 rounded-lg p-3">
           <legend class="text-sm font-bold text-gray-700 px-1">{{ levelupStep.label_zh }}（需選 {{ levelupStep.count }}、已選 {{ levelupPartial.choice.length }}）</legend>
+          <p v-if="levelupStep.kind === 'expertise' || /專精/.test(levelupStep.label_zh || '')" class="text-[11px] text-amber-800 bg-amber-50 border border-amber-100 rounded px-2 py-1 mt-1" data-levelup-expertise-note>
+            專精＝把「已具備的熟練」加值加倍，不是首次取得熟練；只可選已熟練的技能{{ levelupStep.summary && levelupStep.summary.className === '盜賊' ? '或盜賊工具' : '' }}。
+          </p>
           <div class="grid grid-cols-2 gap-1 mt-2">
             <label v-for="o in levelupStep.options || []" :key="o" class="flex items-center gap-2 text-sm px-1 py-0.5 rounded hover:bg-blue-50 cursor-pointer">
               <input type="checkbox" :value="o" :checked="levelupHasPick(levelupPartial.choice, o)" @change="levelupToggleChoice(levelupStep.key, o)">

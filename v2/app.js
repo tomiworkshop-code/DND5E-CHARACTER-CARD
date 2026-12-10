@@ -1131,6 +1131,130 @@
           return list;
         });
 
+        /* ===== 種族 → 子種族 =====
+         * 主種族仍用上方 raceOptions；子種族依「所選主種族」到 races.json 找同名主種族（可能多筆，
+         * 例如 精靈 PHB／贊迪卡／卡拉德許），合併其 subraces。每筆子種族保留自身 source，並以
+         * 父種族 source 判斷「來源有別於父」；篩選一律用子種族自己的 source，不會被父種族放行。
+         * 同名不同來源（例如 海精靈 MTF／UAElfSubraces）以 label 帶來源代碼區分，值用 id 對應。
+         * 舊存檔 legacy subrace 字串不需要解析成 id；只要原樣保留並在選單另列「（現有）」。
+         * 只有名稱為空的佔位子種族一律略過，不製造空選單。 */
+        const SUBRACE_SRC_ZH = {
+          PHB: '玩家手冊', MTF: '魔鄧肯', SCAG: '劍灣', DMG: '城主指南', VGM: '沃羅',
+          EEPC: '元素邪惡', UAElfSubraces: 'UA 精靈', UAEladrinAndGith: 'UA 雅靈吉斯',
+          UAWGE: 'UA 龍紋', PSZ: '贊迪卡', PSK: '卡拉德許', PSD: '多重宇宙',
+          TTP: '龜人', GGR: '拉尼卡'
+        };
+        function subraceSourceZh(src){
+          if (!src) return '';
+          return SUBRACE_SRC_ZH[src] || src;
+        }
+        function raceParentsOf(raceName){
+          const name = String(raceName || '').trim();
+          if (!name) return [];
+          return (dataState.races || []).filter(r => r && ((r.name_zh && r.name_zh === name) || (r.name_en && r.name_en === name)));
+        }
+        function subraceSourceOf(sr, parent){
+          return (sr && sr.source) || (parent && parent.source) || '';
+        }
+        /* 可用子種族選項（已依既有來源／翻譯設定過濾），每個含 id / name / name_en / source / label。 */
+        function buildSubraceMenu(raceName){
+          const parents = raceParentsOf(raceName);
+          if (!parents.length) return [];
+          const out = [];
+          const seenIds = new Set();
+          parents.forEach(parent => {
+            (parent.subraces || []).forEach(sr => {
+              if (!sr) return;
+              const name = String(sr.name_zh || sr.name_en || '').trim();
+              if (!name) return; // 佔位／空白子種族不列入，避免空選單
+              const own = { id: sr.id || '', name: name, name_en: sr.name_en || '', source: subraceSourceOf(sr, parent) };
+              if (!passesFilter(own)) return;
+              if (own.id && seenIds.has(own.id)) return;
+              if (own.id) seenIds.add(own.id);
+              const parts = [own.name_en && own.name_en !== own.name ? own.name_en : ''];
+              if (own.source && own.source !== (parent.source || '')) parts.push(subraceSourceZh(own.source));
+              const label = own.name + (parts.filter(Boolean).length ? '（' + parts.filter(Boolean).join('｜') + '）' : '');
+              out.push({ id: own.id, name: own.name, name_en: own.name_en, source: own.source, parentSource: parent.source || '', label: label });
+            });
+          });
+          out.sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant') || String(a.source).localeCompare(String(b.source)));
+          return out;
+        }
+        /* 儲存用字串：同名不同來源時寫成「海（MTF）」，以免歧義；唯一名稱時只寫名稱。 */
+        function subraceStoreLabel(opt){
+          if (!opt) return '';
+          const menu = buildSubraceMenu(selectedChar.value && selectedChar.value.race);
+          const sameName = menu.filter(o => o.name === opt.name);
+          if (sameName.length <= 1) return opt.name;
+          return opt.name + '（' + (opt.source || '—') + '）';
+        }
+        function sameSubraceOption(name, source, stored){
+          const st = String(stored == null ? (selectedChar.value && selectedChar.value.subrace) || '' : stored).trim();
+          if (!st) return false;
+          if (st === name) return true;
+          // 同名不同來源時儲存為「海（MTF）」；亦相容子代理草稿的「海（海｜MTF）」
+          const m = st.match(/^(.*?)（(?:(.*?)｜)?([^｜）]+)）$/);
+          if (m) {
+            if (m[1] !== name && m[2] !== name) return false;
+            return !source || String(m[3]) === String(source);
+          }
+          return false;
+        }
+        function currentSubraceEntry(){
+          const ch = selectedChar.value;
+          if (!ch || !ch.subrace) return null;
+          const menu = buildSubraceMenu(ch.race);
+          const hit = menu.find(o => sameSubraceOption(o.name, o.source) || sameSubraceOption(o.name, o.source, ch.subrace) || o.name === ch.subrace);
+          if (hit) return hit;
+          // 舊存檔字串（無來源、可能已不再收錄）→ 原樣列出為「現有」
+          return { id: 'legacy:' + ch.subrace, name: ch.subrace, name_en: '', source: '', legacy: true, label: ch.subrace + '（現有）' };
+        }
+        const selectedSubraceOption = computed(() => currentSubraceEntry());
+        /* 種族＋子種族的顯示字串（檢視／卡片／快照用；不改資料） */
+        function raceDisplay(ch){
+          if (!ch) return '';
+          const r = ch.race || '';
+          if (!ch.subrace) return r;
+          if (!r) return ch.subrace;
+          // legacy 字串常已含「精靈」二字（如「木精靈」），避免疊字
+          if (String(ch.subrace).startsWith(r)) return ch.subrace;
+          return r + '·' + ch.subrace;
+        }
+        /* 切換主種族：清掉不再相符的子種族（保留相容者） */
+        function setRace(name){
+          const ch = selectedChar.value;
+          if (!ch) return;
+          ch.race = name;
+          if (ch.subrace) {
+            const menu = buildSubraceMenu(name);
+            const entry = currentSubraceEntry();
+            const keep = entry && !entry.legacy && menu.some(o => o.name === entry.name && o.source === entry.source);
+            const legacySame = entry && entry.legacy && menu.some(o => o.name === entry.name);
+            if (!keep && !legacySame) ch.subrace = '';
+          }
+        }
+        /* 選定子種族（寫入既有 subrace 字串欄位，不新增平行欄位） */
+        function pickSubrace(idOrName){
+          const ch = selectedChar.value;
+          if (!ch) return;
+          const menu = buildSubraceMenu(ch.race);
+          const opt = menu.find(o => o.id && o.id === idOrName) || menu.find(o => o.name === idOrName);
+          if (!opt) return;
+          ch.subrace = subraceStoreLabel(opt);
+        }
+        function pickSubraceOption(opt){
+          if (!opt) return;
+          if (opt.legacy) return;
+          const ch = selectedChar.value;
+          if (!ch) return;
+          // 直接以已解析的選項寫回，避免同名（海 MTF／UA）在二次解析時錯配
+          ch.subrace = subraceStoreLabel(opt);
+        }
+        function clearSubrace(){
+          const ch = selectedChar.value;
+          if (ch) ch.subrace = '';
+        }
+
         const filteredAvailableSpells = computed(() => {
           let q = newSpellQuery.value.toLowerCase().trim();
           let level = spellFilterLevel.value;
@@ -1269,6 +1393,71 @@
           const prof = !!(selectedChar.value.profSaves && selectedChar.value.profSaves[key]);
           return abilityMod(abilityTotal(key)) + (prof ? profBonus.value : 0);
         };
+
+        /* ===== 盜賊工具熟練（職業自帶）與專精（熟練加倍）=====
+         * 只做「呈現」：不改角色自有工具熟練、不寫背包、不新增平行欄位。
+         * - 有效來源：任一職業（含兼職）為盜賊 Lv1+，或以盜賊為主要職業；視為職業自帶盜賊工具熟練。
+         * - profTool 只讀不改；裝備（inventory）中的盜賊工具屬物品，兩者分開顯示。
+         * - 專精：讀 classes[].choices.expertise（level-history 寫入）與各級 levelLog 記錄。 */
+        const ROGUE_TOOL_NAMES = ['盜賊工具', "Thieves' Tools", 'Thieves’ Tools', 'Thieves Tools'];
+        const isRogueToolName = (n) => ROGUE_TOOL_NAMES.some(t => String(n || '').trim().toLowerCase() === t.toLowerCase());
+        const rogueLevel = computed(() => {
+          const rows = (selectedChar.value && selectedChar.value.classes) || [];
+          let best = 0;
+          rows.forEach(cl => {
+            const k = String((cl && (cl.name_en || cl.name)) || '').toLowerCase();
+            if (k === 'rogue' || k === '盜賊') best = Math.max(best, Number(cl.level) || 0);
+          });
+          return best;
+        });
+        const hasRogueToolProfFromClass = computed(() => rogueLevel.value >= 1);
+        /* profTool 內已明確列出盜賊工具（不覆寫，只回報） */
+        function profToolHasRogueTool(){
+          const arr = (selectedChar.value && selectedChar.value.profTool) || [];
+          return arr.some(t => isRogueToolName(typeof t === 'string' ? t : (t && t.name)));
+        }
+        /* 盜賊專精選擇（含各級 levelLog 保存的 expertise 值） */
+        function rogueExpertisePicks(){
+          const ch = selectedChar.value;
+          if (!ch) return [];
+          const out = [];
+          const push = (name, from, lv) => {
+            const n = String(name || '').trim();
+            if (!n) return;
+            if (out.some(x => x.name === n)) return;
+            out.push({ name: n, kind: isRogueToolName(n) ? 'tool' : 'skill', expertise: true, doubled: true, from: from, level: lv || null });
+          };
+          (ch.classes || []).forEach(cl => {
+            const k = String((cl && (cl.name_en || cl.name)) || '').toLowerCase();
+            if (k !== 'rogue' && k !== '盜賊') return;
+            const lv = Number(cl.level) || 0;
+            const own = cl.choices || {};
+            (own.expertise || []).forEach(n => push(n, 'choice', lv));
+            const log = cl.levelLog || {};
+            Object.keys(log).forEach(g => {
+              const e = log[g] || {};
+              (e.choices && e.choices.expertise || []).forEach(n => push(n, 'levelLog', Number(e.level) || Number(g)));
+            });
+          });
+          return out;
+        }
+        /* 角色頁「工具熟練」－職業自帶部分：盜賊盜賊工具；沿用 profTool 其他已列工具 */
+        const rogueEffectiveTools = computed(() => {
+          const list = [];
+          if (!selectedChar.value) return list;
+          if (hasRogueToolProfFromClass.value) {
+            list.push({ name: '盜賊工具', from: 'class', label: '盜賊（職業自帶）', note: '開鎖、拆除陷阱、巧手相關，屬職業熟練，不是背包裝備。' });
+          }
+          const arr = (selectedChar.value.profTool) || [];
+          arr.forEach(t => {
+            const n = typeof t === 'string' ? t : (t && (t.name || t.name_zh));
+            if (!n || isRogueToolName(n)) return;
+            list.push({ name: n, from: 'profTool', label: '已記錄工具熟練', note: '角色自帶的工具熟練，不是背包裝備。' });
+          });
+          const exp = rogueExpertisePicks().filter(p => p.kind === 'tool');
+          list.forEach(x => { if (exp.some(p => p.name === x.name)) x.expertise = true; });
+          return list;
+        });
         
         const isDMWorld = computed(() => selectedWorldKey.value !== DEFAULT_WORLD_ID);
 
@@ -2860,6 +3049,22 @@ sendRoomRequest,
           skillAttrZh,
           SAVE_LIST,
           saveValue,
+          rogueLevel,
+          hasRogueToolProfFromClass,
+          rogueEffectiveTools,
+          rogueExpertisePicks,
+          isRogueToolName,
+          buildSubraceMenu,
+          sameSubraceOption,
+          subraceStoreLabel,
+          selectedSubraceOption,
+          currentSubraceEntry,
+          raceDisplay,
+          setRace,
+          pickSubrace,
+          pickSubraceOption,
+          clearSubrace,
+          subraceSourceZh,
           isDMWorld,
           requestDMApproval,
           subclassDef: (cl) => {
