@@ -2,11 +2,24 @@
 (function () {
   const CLASS_ALIAS = {
     '野蠻人': 'barbarian', '吟遊詩人': 'bard', '牧師': 'cleric', '德魯伊': 'druid', '戰士': 'fighter',
-    '武僧': 'monk', '聖武士': 'paladin', '遊俠': 'ranger', '盜賊': 'rogue', '術士': 'sorcerer',
+    '武僧': 'monk', '聖武士': 'paladin', '聖騎士': 'paladin', '遊俠': 'ranger', '盜賊': 'rogue', '術士': 'sorcerer',
     '邪術師': 'warlock', '契術師': 'warlock', '法師': 'wizard', '奇械師': 'artificer'
   };
-  const SUB_ALIAS = { 'arcane trickster': 'arcane-trickster', '詭術師': 'arcane-trickster' };
+  // Subclass naming policy: the PLUSH table (subclass-alias.js) is the single source of subclass ids.
+  // Bare subtypes that share a word with a class name (e.g. barbarian's "Path of Wild Magic" and
+  // sorcerer's "Wild Magic") are resolved by CLASS first, so no cross-class collision is possible.
   const low = (v) => String(v || '').trim().toLowerCase();
+  // Subclass -> kebab short id, data-driven from subclass-alias.js (all 13 classes).
+  // Only the main (outfit) class draws subclass detail, so the id is validated against that class;
+  // unknown or other-class subclasses become null instead of throwing.
+  function subId(cid, c) {
+    const raw = c && (c.subclass_en || c.subclass);
+    const A = window.PlushSubclassAlias;
+    if (!cid || raw == null) return null;
+    if (A) return A.resolve(cid, raw);
+    const k = low(raw);
+    return k === 'arcane trickster' || k === '詭術師' ? 'arcane-trickster' : null;
+  }
   function classId(c) {
     const en = low(c && c.name_en), zh = String((c && c.name) || '').trim();
     if (window.CLASSES[en]) return en;
@@ -38,10 +51,10 @@
     return rid + ':' + (r.id || '');
   }
   function build(ch) {
-    const list = ((ch && ch.classes) || []).map((c) => ({
-      id: classId(c), level: Number(c && c.level) || 1,
-      sub: SUB_ALIAS[low(c && (c.subclass_en || c.subclass))] || null
-    })).filter((c) => c.id);
+    const list = ((ch && ch.classes) || []).map((c) => {
+      const cid = classId(c);
+      return { id: cid, level: Number(c && c.level) || 1, sub: subId(cid, c) };
+    }).filter((c) => c.id);
     return list.length ? list : [{ id: 'adventurer' }];
   }
   const cache = new Map();

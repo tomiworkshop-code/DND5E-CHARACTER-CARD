@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>布偶頭像：13 職業專屬服裝預覽</title>
+<style>
+  :root { --ink:#4a3b35; --lilac:#dcc8e4; --paper:#fffaf3; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Noto Sans TC","PingFang TC",system-ui,sans-serif; background:#f6efe6; color:var(--ink); }
+  header { padding:18px 22px; background:linear-gradient(120deg,#efe2ee,#f7f1e4); border-bottom:2px dashed #c9b9c9; }
+  h1 { margin:0 0 6px; font-size:20px; }
+  header p { margin:0; font-size:12.5px; color:#6b5d55; line-height:1.6; }
+  section.grp { padding:14px 20px 6px; }
+  section.grp > h2 { font-size:15px; margin:6px 0 2px; }
+  section.grp > h2 small { font-weight:400; color:#8a7a70; font-size:11.5px; margin-left:6px; }
+  .row { display:grid; grid-template-columns:120px repeat(auto-fill,116px); gap:8px; align-items:end; margin:8px 0; }
+  .row .lead { align-self:center; font-size:12.5px; }
+  .row .lead b { display:block; font-size:13px; }
+  .row .lead span { color:#8a7a70; font-size:11px; }
+  figure { margin:0; text-align:center; background:var(--paper); border:1px solid #eadfd2; border-radius:14px; padding:5px 3px 3px; }
+  figure svg { width:104px; height:124px; display:block; margin:0 auto; }
+  figcaption { font-size:10.5px; line-height:1.3; color:#5d5048; margin-top:2px; }
+  .main { outline:2px solid #b39ac0; outline-offset:-2px; }
+  #zoom figure svg { width:208px; height:248px; }
+  footer { padding:14px 20px 30px; font-size:11.5px; color:#8a7a70; }
+</style>
+</head>
+<body>
+<header>
+  <h1>布偶頭像：13 職業專屬服裝預覽</h1>
+  <p>以本地相對路徑載入 <code>../shared/plush/*.js</code>（與 v2 同一份圖層）。每列＝一個職業（紫框＝該職業的正式造型）；欄＝人類、精靈、矮人、提夫林、人魚、半人馬。最後兩列為兼職例子（主造型＝最高級，其餘最多 2 個腰間配飾）。檢查「104x124 一眼可辨、與戰士／法師／盜賊／奇械師不同、角穿帽、長袍不蓋魚尾／馬身」。</p>
+</header>
+<div id="grid"></div>
+<div id="zoom"></div>
+<footer>純前端顯示層預覽；角色資料不受影響。子職業細節 B1（7 個職業 23 個）與 B2（聖武士／遊俠／盜賊／術士／邪術師／法師 20 個）見下一區。</footer>
+<script src="../shared/plush/parts-race-extras.js"></script>
+<script src="../shared/plush/parts-race-forms.js"></script>
+<script src="../shared/plush/parts-race-feats.js"></script>
+<script src="../shared/plush/parts-race.js"></script>
+<script src="../shared/plush/parts-race-more.js"></script>
+<script src="../shared/plush/parts-race-dataset.js"></script>
+<script src="../shared/plush/parts-race-subs.js"></script>
+<script src="../shared/plush/parts-race-subs-3.js"></script>
+<script src="../shared/plush/parts-race-subs-4.js"></script>
+<script src="../shared/plush/parts-race-subs-5.js"></script>
+<script src="../shared/plush/parts-race-subs-6.js"></script>
+<script src="../shared/plush/parts-race-subs-7.js"></script>
+<script src="../shared/plush/parts-race-subs-8.js"></script>
+<script src="../shared/plush/parts-race-subs-9.js"></script>
+<script src="../shared/plush/parts-race-subs-10.js"></script>
+<script src="../shared/plush/parts-race-subs-2.js"></script>
+<script src="../shared/plush/class-fighter.js"></script>
+<script src="../shared/plush/subs-fighter.js"></script>
+<script src="../shared/plush/class-wizard.js"></script>
+<script src="../shared/plush/class-rogue.js"></script>
+<script src="../shared/plush/subs-rogue.js"></script>
+<script src="../shared/plush/class-artificer.js"></script>
+<script src="../shared/plush/subs-artificer.js"></script>
+<script src="../shared/plush/class-barbarian.js"></script>
+<script src="../shared/plush/subs-barbarian.js"></script>
+<script src="../shared/plush/class-bard.js"></script>
+<script src="../shared/plush/subs-bard.js"></script>
+<script src="../shared/plush/class-cleric.js"></script>
+<script src="../shared/plush/subs-cleric.js"></script>
+<script src="../shared/plush/class-druid.js"></script>
+<script src="../shared/plush/subs-druid.js"></script>
+<script src="../shared/plush/class-monk.js"></script>
+<script src="../shared/plush/subs-monk.js"></script>
+<script src="../shared/plush/class-paladin.js"></script>
+<script src="../shared/plush/subs-paladin.js"></script>
+<script src="../shared/plush/class-ranger.js"></script>
+<script src="../shared/plush/subs-ranger.js"></script>
+<script src="../shared/plush/class-sorcerer.js"></script>
+<script src="../shared/plush/subs-sorcerer.js"></script>
+<script src="../shared/plush/class-warlock.js"></script>
+<script src="../shared/plush/subs-warlock.js"></script>
+<script src="../shared/plush/subs-wizard.js"></script>
+<script src="../shared/plush/subs-wizard-transform.js"></script>
+<script src="../shared/plush/class-generic.js"></script>
+<script src="../shared/plush/subclass-alias.js"></script>
+<script src="../shared/plush/doll.js"></script>
+<script>
+(function () {
+  const CLASSES = ['fighter', 'wizard', 'rogue', 'artificer', 'barbarian', 'bard', 'cleric', 'druid',
+    'monk', 'paladin', 'ranger', 'sorcerer', 'warlock', 'adventurer'];
+  const RACES = [['human', '', '人類'], ['elf', 'wood', '精靈·木'], ['dwarf', 'hill', '矮人·丘陵'],
+    ['tiefling', 'asmagal', '提夫林'], ['merfolk', '', '人魚'], ['centaur', '', '半人馬']];
+  RACES[3][1] = 'asmodeus';
+  const fig = (svg, cap, main) => `<figure class="${main ? 'main' : ''}">${svg}<figcaption>${cap}</figcaption></figure>`;
+  const parts = [`<section class="grp"><h2>13 職業 × 6 種族 <small>每格 104x124 縮圖、紫框＝正式造型</small></h2>`];
+  for (const cls of CLASSES) {
+    const nm = window.CLASSES[cls].name;
+    const cells = RACES.map(([r, v, label]) => fig(window.renderDoll(r, cls, v || undefined), label, false)).join('');
+    parts.push(`<div class="row"><div class="lead"><b>${nm}</b><span>${cls}</span></div>${cells}</div>`);
+  }
+  parts.push('</section>');
+  const multis = [
+    [[{ id: 'barbarian', level: 5 }, { id: 'bard', level: 3 }, { id: 'monk', level: 1 }], '人類', '野蠻人5＋吟遊詩人3＋武僧1'],
+    [[{ id: 'cleric', level: 4 }, { id: 'ranger', level: 9 }], '精靈', '遊俠9＋牧師4'],
+    [[{ id: 'warlock', level: 3 }, { id: 'sorcerer', level: 3 }], '提夫林', '邪術師3＋術士3（同級取先列）'],
+    [[{ id: 'druid', level: 7 }, { id: 'paladin', level: 2 }], '半人馬', '德魯伊7＋聖武士2（馬身保留）'],
+    [[{ id: 'monk', level: 6 }, { id: 'rogue', level: 2 }, { id: 'fighter', level: 1 }], '人魚', '武僧6＋盜賊2（魚尾保留）']
+  ];
+  parts.push(`<section class="grp"><h2>兼職例子 <small>主造型＝最高級；其餘最多 2 個腰間配飾</small></h2><div class="row"><div class="lead"><b>兼職</b><span>main＋extras</span></div>` +
+    multis.map(([b, r, cap]) => fig(window.renderDoll(r, b), cap, true)).join('') + '</div></section>');
+  document.getElementById('grid').innerHTML = parts.join('');
+  // Zoom strip: one large human doll per class (and a tiefling row for hat+horns).
+  const zoomRow = (arr, rid, variant) => '<div class="row">' + arr.map((c) =>
+    `<figure class="main"><span style="display:block;width:208px;height:248px">${window.renderDoll(rid, c, variant)}</span><figcaption>${window.CLASSES[c].name}</figcaption></figure>`).join('') + '</div>';
+  const nine = ['barbarian', 'bard', 'cleric', 'druid', 'monk', 'paladin', 'ranger', 'sorcerer', 'warlock'];
+  document.getElementById('zoom').innerHTML = `<section class="grp"><h2>放大對照 <small>人類 208x248 實際比例</small></h2>` +
+    zoomRow(nine.slice(0, 5), 'human') + zoomRow(nine.slice(5), 'human') +
+    zoomRow(nine.slice(0, 5), 'tiefling', 'asmodeus') + '</section>';
+  // B1 subclass details: one row per class, base doll last for comparison.
+  const BATCH = { artificer: ['alchemist', 'artillerist', 'battle-smith', 'armorer'],
+    barbarian: ['berserker', 'totem-warrior'], bard: ['lore', 'valor'],
+    cleric: ['knowledge', 'life', 'light', 'nature', 'tempest', 'trickery', 'war'],
+    druid: ['land', 'moon'], fighter: ['champion', 'battle-master', 'eldritch-knight'],
+    monk: ['open-hand', 'shadow', 'four-elements'] };
+  const subRows = Object.keys(BATCH).map((cls) => {
+    const c = window.CLASSES[cls];
+    const cells = BATCH[cls].map((id) => fig(window.renderDoll('human', [{ id: cls, level: 5, sub: id }]),
+      (c.subs && c.subs[id] ? c.subs[id].name : '??') + '<br>' + id, false)).join('') +
+      fig(window.renderDoll('human', [{ id: cls, level: 5 }]), '（無子職業）', false);
+    return `<div class="row"><div class="lead"><b>${c.name}</b><span>${cls} · B1</span></div>${cells}</div>`;
+  });
+  document.getElementById('grid').insertAdjacentHTML('beforeend',
+    `<section class="grp"><h2>子職業細節 B1 <small>23 個（奇械師4／野蠻人2／吟遊詩人2／牧師7／德魯伊2／戰士3／武僧3）；同列最後一格為無子職業對照</small></h2>${subRows.join('')}</section>`);
+  // B2 subclass details: 6 classes, 20 new ones (rogue also lists the kept Arcane Trickster).
+  const BATCH2 = { paladin: ['devotion', 'ancients', 'vengeance'], ranger: ['hunter', 'beast-master'],
+    rogue: ['arcane-trickster', 'thief', 'assassin'], sorcerer: ['draconic', 'wild-magic'],
+    warlock: ['archfey', 'fiend', 'great-old-one'],
+    wizard: ['abjuration', 'conjuration', 'divination', 'enchantment', 'evocation', 'illusion', 'necromancy', 'transmutation'] };
+  const subRows2 = Object.keys(BATCH2).map((cls) => {
+    const c = window.CLASSES[cls];
+    const cells = BATCH2[cls].map((id) => fig(window.renderDoll('human', [{ id: cls, level: 5, sub: id }]),
+      (c.subs && c.subs[id] ? c.subs[id].name : '??') + '<br>' + id, false)).join('') +
+      fig(window.renderDoll('human', [{ id: cls, level: 5 }]), '（無子職業）', false);
+    return `<div class="row"><div class="lead"><b>${c.name}</b><span>${cls} · B2</span></div>${cells}</div>`;
+  });
+  document.getElementById('grid').insertAdjacentHTML('beforeend',
+    `<section class="grp"><h2>子職業細節 B2 <small>20 個（聖武士3／遊俠2／盜賊3（含保留的詭術師）／術士2／邪術師3／法師8）；同列最後一格為無子職業對照</small></h2>${subRows2.join('')}</section>`);
+})();
+</script>
+</body>
+</html>

@@ -8,8 +8,12 @@ const dom = new JSDOM('', { runScripts: 'outside-only' });
 const W = dom.window;
 ['parts-race-extras', 'parts-race-forms', 'parts-race-feats', 'parts-race', 'parts-race-more', 'parts-race-dataset',
   'parts-race-subs', 'parts-race-subs-3', 'parts-race-subs-4', 'parts-race-subs-5', 'parts-race-subs-6', 'parts-race-subs-7',
-  'parts-race-subs-8', 'parts-race-subs-9', 'parts-race-subs-10', 'parts-race-subs-2', 'class-fighter', 'class-wizard', 'class-rogue', 'class-artificer',
-  'class-generic', 'doll', 'icons', 'icons-2', 'icons-3', 'adapter'].forEach((f) => W.eval(fs.readFileSync(path.join(ROOT, f + '.js'), 'utf8')));
+  'parts-race-subs-8', 'parts-race-subs-9', 'parts-race-subs-10', 'parts-race-subs-2',
+  'class-fighter', 'subs-fighter', 'class-wizard', 'class-rogue', 'subs-rogue', 'class-artificer', 'subs-artificer', 'class-barbarian', 'subs-barbarian',
+  'class-bard', 'subs-bard', 'class-cleric', 'subs-cleric', 'class-druid', 'subs-druid', 'class-monk', 'subs-monk',
+  'class-paladin', 'subs-paladin', 'class-ranger', 'subs-ranger', 'class-sorcerer', 'subs-sorcerer',
+  'class-warlock', 'subs-warlock', 'subs-wizard', 'subs-wizard-transform',
+  'class-generic', 'doll', 'icons', 'icons-2', 'icons-3', 'subclass-alias', 'adapter'].forEach((f) => W.eval(fs.readFileSync(path.join(ROOT, f + '.js'), 'utf8')));
 const parse = (svg) => new W.DOMParser().parseFromString(svg, 'image/svg+xml');
 let n = 0;
 for (const race of Object.keys(W.RACES)) for (const cls of Object.keys(W.CLASSES)) {

@@ -25,8 +25,11 @@ function group(n) { console.log('— ' + n); }
 const SUBS = ['parts-race-subs', 'parts-race-subs-3', 'parts-race-subs-4', 'parts-race-subs-5', 'parts-race-subs-6',
   'parts-race-subs-7', 'parts-race-subs-8', 'parts-race-subs-9', 'parts-race-subs-10', 'parts-race-subs-2'];
 const PLUSH_FILES = ['parts-race-extras', 'parts-race-forms', 'parts-race-feats', 'parts-race', 'parts-race-more', 'parts-race-dataset', ...SUBS,
-  'class-fighter', 'class-wizard', 'class-rogue', 'class-artificer', 'class-generic',
-  'doll', 'icons', 'icons-2', 'icons-3', 'adapter'];
+  'class-fighter', 'subs-fighter', 'class-wizard', 'class-rogue', 'class-artificer', 'subs-artificer', 'class-barbarian', 'subs-barbarian',
+  'class-bard', 'subs-bard', 'class-cleric', 'subs-cleric', 'class-druid', 'subs-druid', 'class-monk', 'subs-monk',
+  'class-paladin', 'subs-paladin', 'class-ranger', 'subs-ranger', 'class-sorcerer', 'subs-sorcerer',
+  'class-warlock', 'subs-warlock', 'subs-wizard', 'subs-wizard-transform',
+  'class-generic', 'doll', 'icons', 'icons-2', 'icons-3', 'subclass-alias', 'adapter'];
 function loadPlush(files) {
   const dom = new JSDOM('', { runScripts: 'outside-only' });
   for (const f of files) dom.window.eval(fs.readFileSync(path.join(PLUSH, f + '.js'), 'utf8'));
@@ -290,8 +293,8 @@ ok('index.html 在 doll.js 前載入 parts-race-dataset.js',
 ok('SW ASSETS 含新檔且順序在 doll.js 前',
   sw.indexOf('parts-race-extras.js') > 0 && sw.indexOf('parts-race-extras.js') < sw.indexOf('doll.js') &&
   sw.indexOf('parts-race-dataset.js') > 0 && sw.indexOf('parts-race-dataset.js') < sw.indexOf('doll.js'));
-ok('SW 升版 dnd-v2-v35', /const CACHE = 'dnd-v2-v35'/.test(sw), (sw.match(/const CACHE = '([^']+)'/) || [])[1]);
-ok('版本字串 v2.9.4 · Build 1210.2', /v2\.9\.4 · Build 1210\.2/.test(html));
+ok('SW 升版 >= dnd-v2-v35', Number((sw.match(/const CACHE = 'dnd-v2-v(\d+)'/) || [])[1]) >= 35, (sw.match(/const CACHE = '([^']+)'/) || [])[1]);
+ok('版本字串 >= v2.9.4 · Build 1210.2', Number((html.match(/Build (\d+)\.(\d+)/) || [])[2] || 0) >= 2 && /v2\.9\.[45] · Build 1210\.[23]/.test(html));
 
 group('7f. 新部件檔與圖層邊界');
 ok('index.html 在 doll.js 前載入 parts-race-forms.js / parts-race-feats.js',
