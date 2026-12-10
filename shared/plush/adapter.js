@@ -13,13 +13,29 @@
     if (CLASS_ALIAS[zh]) return CLASS_ALIAS[zh];
     return window.CLASSES[low(zh)] ? low(zh) : null;
   }
+  // Resolve ch.race (zh / en / untranslated en / world-context brackets) to a plush look id.
   function raceId(ch) {
+    if (!ch) return 'human';
+    if (window.PlushRaces) return window.PlushRaces.resolveRace(ch.race_en || ch.race)[0];
     const alias = window.RACE_ALIAS || {};
-    for (const v of [ch && ch.race_en, ch && ch.race]) {
+    for (const v of [ch.race_en, ch.race]) {
       const k = alias[String(v || '').trim()] || alias[low(v)];
       if (k) return k;
     }
     return 'human';
+  }
+  // Resolve ch.subrace (海 / 海（MTF）/ 海（海｜MTF）/ 木精靈 / Sea) to a variant id of that race.
+  function variantId(race, sub) {
+    if (sub == null) return '';
+    const s = String(sub).trim();
+    if (!s) return '';
+    const API = window.PlushRaces;
+    if (!API) return '';
+    const rid = raceId({ race });
+    const r = API.resolveSubrace(race, s);
+    // Return the PARENT id (first segment) so renderDoll(raceId, build, variant) works unchanged;
+    // dollFor uses the resolved race+variant pair directly.
+    return rid + ':' + (r.id || '');
   }
   function build(ch) {
     const list = ((ch && ch.classes) || []).map((c) => ({
@@ -29,20 +45,31 @@
     return list.length ? list : [{ id: 'adventurer' }];
   }
   const cache = new Map();
+  // Cache key must include the variant so 精靈·木 and 精靈·海（MTF） don't collide.
   function dollFor(ch) {
-    const key = raceId(ch) + '|' + JSON.stringify(build(ch));
-    if (!cache.has(key)) cache.set(key, window.renderDoll(raceId(ch), build(ch)));
+    const rid = raceId(ch);
+    const sub = ch && ch.subrace ? String(ch.subrace).trim() : '';
+    const v = sub ? (window.PlushRaces ? (window.PlushRaces.resolveSubrace(rid, sub).id || '') : '') : '';
+    const key = rid + '|' + v + '|' + JSON.stringify(build(ch));
+    if (!cache.has(key)) cache.set(key, window.renderDoll(rid, build(ch), v || undefined));
     return cache.get(key);
   }
-  window.PlushDoll = { dollFor, raceId, build, classId };
+  // Uploaded avatar always wins over the generated doll (records are read-only here).
+  function avatarFor(ch) {
+    const a = ch && (ch.avatar || ch.avatarUrl || ch.portrait);
+    return typeof a === 'string' && a.trim() ? a : null;
+  }
+  window.PlushDoll = { dollFor, raceId, build, classId, variantId };
   window.PlushUI = {
+    avatarFor,
     install(app) {
       app.component('plush-doll', {
-        props: { char: Object, race: String, cls: String },
+        props: { char: Object, race: String, cls: String, sub: String },
         computed: {
           svg() {
             if (this.char) return dollFor(this.char);
-            return window.renderDoll(this.race || 'human', this.cls || 'adventurer');
+            const v = this.sub ? variantId(this.race || 'human', this.sub) : '';
+            return window.renderDoll(this.race || 'human', this.cls || 'adventurer', v ? v.split(':')[1] : undefined);
           }
         },
         template: '<span class="plush-doll" v-html="svg"></span>'

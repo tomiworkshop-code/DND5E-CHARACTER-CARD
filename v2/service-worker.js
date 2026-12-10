@@ -1,5 +1,5 @@
 /* 冒險者之書 V2 · Service Worker（統一儀表板） */
-const CACHE = 'dnd-v2-v34';
+const CACHE = 'dnd-v2-v35';
 const ASSETS = [
   './',
   './index.html',
@@ -28,8 +28,22 @@ const ASSETS = [
   '../shared/level-history.js',
   './plush-tw.js',
   './plush-theme.css',
+  '../shared/plush/parts-race-extras.js',
+  '../shared/plush/parts-race-forms.js',
+  '../shared/plush/parts-race-feats.js',
   '../shared/plush/parts-race.js',
   '../shared/plush/parts-race-more.js',
+  '../shared/plush/parts-race-dataset.js',
+  '../shared/plush/parts-race-subs.js',
+  '../shared/plush/parts-race-subs-3.js',
+  '../shared/plush/parts-race-subs-4.js',
+  '../shared/plush/parts-race-subs-5.js',
+  '../shared/plush/parts-race-subs-6.js',
+  '../shared/plush/parts-race-subs-7.js',
+  '../shared/plush/parts-race-subs-8.js',
+  '../shared/plush/parts-race-subs-9.js',
+  '../shared/plush/parts-race-subs-10.js',
+  '../shared/plush/parts-race-subs-2.js',
   '../shared/plush/class-fighter.js',
   '../shared/plush/class-wizard.js',
   '../shared/plush/class-rogue.js',

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>布偶頭像：種族與子種族預覽</title>
+<style>
+  :root { --ink:#4a3b35; --lilac:#dcc8e4; --paper:#fffaf3; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Noto Sans TC","PingFang TC",system-ui,sans-serif; background:#f6efe6; color:var(--ink); }
+  header { padding:18px 22px; background:linear-gradient(120deg,#efe2ee,#f7f1e4); border-bottom:2px dashed #c9b9c9; }
+  h1 { margin:0 0 6px; font-size:20px; }
+  header p { margin:0; font-size:12.5px; color:#6b5d55; line-height:1.6; }
+  nav { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:6px; padding:8px 16px; background:#fffaf3ee; backdrop-filter:blur(6px); border-bottom:1px solid #e6dccf; }
+  nav button { border:1px solid #d6c8bb; background:#fff; border-radius:999px; padding:4px 10px; font-size:12px; cursor:pointer; color:var(--ink); }
+  nav button[aria-pressed="true"] { background:var(--lilac); border-color:#b39ac0; font-weight:700; }
+  section.grp { padding:16px 20px 6px; }
+  section.grp > h2 { font-size:15px; margin:6px 0 2px; }
+  section.grp > h2 small { font-weight:400; color:#8a7a70; font-size:11.5px; margin-left:6px; }
+  .row { display:grid; grid-template-columns:160px repeat(auto-fill,128px); gap:10px; align-items:end; margin:10px 0; }
+  .row .lead { align-self:center; font-size:12.5px; }
+  .row .lead b { display:block; font-size:13px; }
+  .row .lead span { color:#8a7a70; font-size:11px; }
+  figure { margin:0; text-align:center; background:var(--paper); border:1px solid #eadfd2; border-radius:14px; padding:6px 4px 4px; }
+  figure svg { width:104px; height:124px; display:block; margin:0 auto; }
+  figcaption { font-size:11px; line-height:1.35; color:#5d5048; margin-top:2px; word-break:break-all; }
+  .base { outline:2px solid #b39ac0; outline-offset:-2px; }
+  .bad { outline:2px solid #c04a4a; }
+  .counts { font-size:12px; color:#6b5d55; padding:0 20px 8px; }
+  footer { padding:14px 20px 30px; font-size:11.5px; color:#8a7a70; }
+</style>
+</head>
+<body>
+<header>
+  <h1>布偶頭像：種族與子種族預覽</h1>
+  <p>直接以本地相對路徑載入 <code>../shared/plush/*.js</code>（與 v2 同一份部件庫）。每一列＝一個種族（紫框為主造型），右側為該種族的全部子種族變體；下方另列世界觀／異能種族。用來目視檢查「一眼可辨、沿用饅頭頭型與縫線、帽子覆蓋角耳仍合理」。</p>
+</header>
+<nav id="nav"></nav>
+<div class="counts" id="counts"></div>
+<main id="main"></main>
+<footer>本頁只讀取產生圖，不寫入角色資料；有上傳 avatar 的角色在 App 內仍優先顯示上傳圖。部件庫：parts-race-extras → parts-race → parts-race-more → parts-race-dataset → doll。</footer>
+<script src="../shared/plush/parts-race-extras.js"></script>
+<script src="../shared/plush/parts-race-forms.js"></script>
+<script src="../shared/plush/parts-race-feats.js"></script>
+<script src="../shared/plush/parts-race.js"></script>
+<script src="../shared/plush/parts-race-more.js"></script>
+<script src="../shared/plush/parts-race-dataset.js"></script>
+
+<script src="../shared/plush/parts-race-subs.js"></script>
+<script src="../shared/plush/parts-race-subs-3.js"></script>
+<script src="../shared/plush/parts-race-subs-4.js"></script>
+<script src="../shared/plush/parts-race-subs-5.js"></script>
+<script src="../shared/plush/parts-race-subs-6.js"></script>
+<script src="../shared/plush/parts-race-subs-7.js"></script>
+<script src="../shared/plush/parts-race-subs-8.js"></script>
+<script src="../shared/plush/parts-race-subs-9.js"></script>
+<script src="../shared/plush/parts-race-subs-10.js"></script>
+<script src="../shared/plush/parts-race-subs-2.js"></script>
+<script src="../shared/plush/class-fighter.js"></script>
+<script src="../shared/plush/class-wizard.js"></script>
+<script src="../shared/plush/class-rogue.js"></script>
+<script src="../shared/plush/class-artificer.js"></script>
+<script src="../shared/plush/class-generic.js"></script>
+<script src="../shared/plush/doll.js"></script>
+<script src="../shared/plush/adapter.js"></script>
+<script>
+(function () {
+  const R = window.RACES, API = window.PlushRaces;
+  const main = document.getElementById('main');
+  const valid = (svg) => !/undefined|NaN/.test(svg) && svg.indexOf('<svg') === 0;
+  const figure = (raceId, variant, label, klass, isBase) => {
+    const svg = window.renderDoll(raceId, klass || 'adventurer', variant || undefined);
+    const ok = valid(svg) && new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror') === null;
+    const f = document.createElement('figure');
+    if (isBase) f.className = 'base'; else if (!ok) f.className = 'bad';
+    f.innerHTML = svg + '<figcaption>' + label + '</figcaption>';
+    return f;
+  };
+
+  // Group order: core 9 → world variants → others
+  const CORE = ['human', 'elf', 'tiefling', 'dwarf', 'halfling', 'gnome', 'half-elf', 'half-orc', 'dragonborn'];
+  const groups = [];
+  groups.push({ title: '核心九種（含子種族）', ids: CORE });
+  groups.push({ title: '世界觀／其他種族', ids: Object.keys(R).filter((k) => CORE.indexOf(k) < 0) });
+
+  let shown = 0, badCount = 0;
+  groups.forEach((g, gi) => {
+    const sec = document.createElement('section');
+    sec.className = 'grp';
+    const h = document.createElement('h2');
+    h.innerHTML = g.title + '<small>' + g.ids.length + ' 個主種族</small>';
+    sec.appendChild(h);
+    g.ids.forEach((rid) => {
+      if (!R[rid]) return;
+      const row = document.createElement('div'); row.className = 'row';
+      const lead = document.createElement('div'); lead.className = 'lead';
+      const vn = Object.keys(R[rid].variants || {}).length;
+      lead.innerHTML = '<b>' + R[rid].name + '</b><span>' + rid + ' · ' + vn + ' 個變體</span>';
+      row.appendChild(lead);
+      row.appendChild(figure(rid, '', '主造型 ' + (R[rid].name || rid), 'adventurer', true)); shown++;
+      Object.keys(R[rid].variants || {}).forEach((v) => {
+        const name = (R[rid].variants[v] && R[rid].variants[v].name) || v;
+        // Two class looks per variant keep the class layer visible (hat/horns interaction)
+        row.appendChild(figure(rid, v, name, 'adventurer')); shown++;
+        const f2 = figure(rid, v, name + '·戰士', 'fighter'); f2.style.opacity = '.82'; row.appendChild(f2); shown++;
+        if (!valid(window.renderDoll(rid, 'adventurer', v))) badCount++;
+      });
+      sec.appendChild(row);
+    });
+    main.appendChild(sec);
+  });
+
+  // Special-body spot check row (mermaid/centaur with class layers)
+  const sec = document.createElement('section'); sec.className = 'grp';
+  sec.innerHTML = '<h2>特殊身形 × 職業層<small>確認尾巴／馬身與服裝共存</small></h2>';
+  const row = document.createElement('div'); row.className = 'row';
+  [['merfolk', '人魚'], ['centaur', '半人馬'], ['naga', '納迦'], ['triton', '梭螺魚人'], ['siren', '賽壬']].forEach(([rid, nm]) => {
+    const lead = document.createElement('div'); lead.className = 'lead'; lead.innerHTML = '<b>' + nm + '</b><span>' + rid + '</span>';
+    row.appendChild(lead);
+    ['adventurer', 'fighter', 'wizard', 'rogue'].forEach((c) => row.appendChild(figure(rid, '', nm + '·' + c, c)));
+  });
+  sec.appendChild(row); main.appendChild(sec);
+
+  // Nav anchors
+  const nav = document.getElementById('nav');
+  groups.concat([{ title: '特殊身形' }]).forEach((g, i) => {
+    const b = document.createElement('button');
+    b.textContent = g.title; b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+    b.onclick = () => { const s = document.querySelectorAll('section.grp')[i]; if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    nav.appendChild(b);
+  });
+
+  document.getElementById('counts').textContent =
+    '共列出 ' + shown + ' 張產生圖；' + (badCount ? '有 ' + badCount + ' 張含 undefined/NaN' : '全部圖層合法') +
+    '；種族數 ' + Object.keys(R).length + '。';
+})();
+</script>
+</body>
+</html>
