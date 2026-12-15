@@ -234,6 +234,7 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
   const sw = fs.readFileSync(path.join(REPO, 'v2/service-worker.js'), 'utf8');
   ok('SW CACHE = dnd-v2-v37', /const CACHE = 'dnd-v2-v37'/.test(sw), (sw.match(/const CACHE = '([^']+)'/) || [])[1]);
   ok('index.html 版本字串 v2.9.6 · Build 1215.1', /v2\.9\.6 · Build 1215\.1/.test(html));
+  ok('側欄顯示版本與 APP_VERSION 一致（無舊版本字串）', !/Build 1210\.3/.test(html) && (html.match(/v2\.9\.6 · Build 1215\.1/g)||[]).length >= 2);
 
   finish();
 
