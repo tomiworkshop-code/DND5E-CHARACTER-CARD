@@ -83,6 +83,8 @@ group('2. 升級精靈寫入 classes[i].levelLog[新等級]');
     classChoices: CHOICES, spells: SPELLS, feats: FEATS, abilityDefs: CTX.abilityDefs });
   WIZ.open(st, { characterId: ch.id });
   WIZ.chooseClass(st, 'fighter');
+  // U2：HP 由玩家輸入（測試以規則平均值代入，維持 hpGain=8 斷言）。
+  WIZ.setHp(st, st.plan.hpGain);
   const res = WIZ.commit(st);
   ok('戰士 L1→2 提交成功', res.ok, res.error);
   const log = res.character.classes[0].levelLog;
@@ -220,6 +222,7 @@ group('7c. R1 #1/#2/#4：精靈紀錄不被改寫、專長與 ASI 一對一、�
       else if (step.kind === 'spells') WIZ.fillSpellsAuto(st);
       const nx = WIZ.next(st); if (nx.done) break; step = WIZ.currentStep(st);
     }
+    WIZ.setHp(st, st.plan.hpGain); // U2：玩家輸入本級 HP 增加值
     const res = WIZ.commit(st); ok('精靈升第 ' + (i + 2) + ' 級', res.ok, res.error);
     if (res.ok) ch = res.character;
   }
@@ -361,6 +364,7 @@ group('12. 修改後再升級仍正確');
     if (WIZ.next(st).done) break;
     step = WIZ.currentStep(st);
   }
+  WIZ.setHp(st, st.plan.hpGain); // U2：玩家輸入本級 HP 增加值
   const res = WIZ.commit(st);
   ok('改後升 L5 成功', res.ok, res.error);
   if (res.ok) {

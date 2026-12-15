@@ -56,6 +56,14 @@ function mkChar(cls, lv, sub) {
   return c;
 }
 
+/* U2：HP 改由玩家在預覽步驟輸入（不自動代填）；測試以規則平均值代入，維持原有 HP 斷言。 */
+function fillHp(st, v) {
+  const hp = (v !== undefined) ? v : ((st && st.plan && Number(st.plan.hpGain)) || 0);
+  const r = WIZ.setHp(st, hp);
+  ok('玩家輸入本級 HP 增加值 ' + hp, r && r.ok, r);
+  return r;
+}
+
 /* 便捷函式：把精靈走到指定步驟，回傳 state。 */
 function open(state, charId, className) {
   const r = WIZ.open(state, { characterId: charId });
@@ -129,6 +137,7 @@ group('1. 新戰士 L1（本地世界）');
   // 單一步驟（只有 HP）時，hp 步驟本身就是最終確認頁（帶 preview）。
   ok('戰士 L1→2 到預覽', step.kind === 'preview' || (step.kind === 'hp' && step.canNext && !!step.preview), step);
   ok('HP 增量 = 平均(5+1)+體質(+2)=8', st.plan.hpGain === 8, st.plan.hpGain);
+  fillHp(st);
   const res = WIZ.commit(st);
   ok('提交成功', res.ok, res);
   const after = res.character;
@@ -161,7 +170,11 @@ group('2. 戰士 2→3（子職，選後以 pendingSubclass 重算同級選項�
   WIZ.setChoices(st, 'battle_master_maneuvers', ['Ambush', 'Brace', 'Ambush']);
   ok('重複選項被拒', !WIZ.setChoices(st, 'battle_master_maneuvers', ['Ambush', 'Ambush', 'Brace']).ok);
   WIZ.setChoices(st, 'battle_master_maneuvers', ['Ambush', 'Brace', 'Bait and Switch']);
-  ok('滿 3 項可下一步', WIZ.next(st).ok);
+  // U2：所有步驟已填 → 直接落到預覽；此時未輸入 HP，next() 不得前進（留在預覽），canCommit 仍為 false。
+  WIZ.next(st);
+  ok('全部填完後在預覽（HP 未填）', WIZ.currentStep(st) && WIZ.currentStep(st).kind === 'preview' && WIZ.canCommit(st) === false, WIZ.currentStep(st) && WIZ.currentStep(st).kind);
+  ok('預覽未填 HP 不可提交', WIZ.currentStep(st).kind === 'preview' && WIZ.next(st).ok === false, WIZ.next(st));
+  fillHp(st);
   const res = WIZ.commit(st);
   ok('提交成功', res.ok, res);
   const a = res.character;
@@ -203,7 +216,10 @@ group('3. 術士 3→4（戲法 + ASI，法術不重複）');
   const good = WIZ.setSpells(st, { cantrips: [step.cantripOptions[0].name_en], known: [firstKnown] });
   ok('合法戲法＋法術', good.ok, good);
   ok('未滿不可下一步（known 缺）', !WIZ.setSpells(st, { cantrips: [step.cantripOptions[0].name_en], known: [] }).ok);
-  ok('滿額可下一步', WIZ.next(st).ok);
+  // U2：法術步驟填滿即落到預覽；HP 未填前不可提交，填入後才可。
+  WIZ.setSpells(st, { cantrips: [step.cantripOptions[0].name_en], known: [firstKnown] });
+  ok('法術填滿後在預覽（HP 未填）', WIZ.currentStep(st) && WIZ.currentStep(st).kind === 'preview' && WIZ.canCommit(st) === false, WIZ.currentStep(st) && WIZ.currentStep(st).kind);
+  fillHp(st);
   const res = WIZ.commit(st);
   ok('提交成功', res.ok, res);
   const a = res.character;
@@ -233,6 +249,7 @@ group('4. 法師 L1（新職業流程）');
   ok('法術清單只出法師可用（無治療真言）', !step.preparedOptions.some(s => s.name_en === 'Cure Wounds'), step.preparedOptions.slice(0, 3));
   const r = WIZ.fillSpellsAuto(st, 'first');
   ok('自動填法術', r.ok, r);
+  fillHp(st);
   const res = WIZ.commit(st);
   ok('提交成功', res.ok, res);
   const a = res.character;
@@ -258,6 +275,7 @@ group('5. 法師 3→4（法術書每級 +2 且不重複）');
   const prNames = step.preparedOptions.slice(0, step.counts.prepared).map(s => s.name_en);
   const cNames = step.cantripOptions.slice(0, step.counts.cantrips).map(s => s.name_en);
   ok('合法填寫', WIZ.setSpells(st, { cantrips: cNames, prepared: prNames, spellbook: names }).ok);
+  fillHp(st);
   const res = WIZ.commit(st);
   ok('提交成功', res.ok, res);
   const a = res.character;
@@ -281,6 +299,7 @@ group('6. 聖騎士 1→2（戰鬥風格 + 法術）');
   ok('第二步戰鬥風格', step.kind === 'choice' && step.key === 'fighting_style' && step.count === 1, step.kind);
   ok('聖騎士風格含 Blessed Warrior', step.options.indexOf('Blessed Warrior') !== -1);
   WIZ.setChoices(st, 'fighting_style', ['Dueling']);
+  fillHp(st);
   const res = WIZ.commit(st);
   ok('提交成功', res.ok, res);
   const a = res.character;
@@ -303,6 +322,7 @@ group('7. 戰士 → 法師兼職（新兼職 1 級）');
   ok('兼職 HP 取平均 4+體質2=6', st.plan.hpGain === 6, st.plan.hpGain);
   ok('法術書 6 本（1 級新兼職）', step.counts.spellbook === 6, step.counts.spellbook);
   WIZ.fillSpellsAuto(st);
+  fillHp(st);
   const res = WIZ.commit(st);
   ok('提交成功', res.ok, res);
   const a = res.character;
@@ -331,6 +351,7 @@ group('8. 先決條件：邪術師祈喚（Agonizing Blast 需魔能爆）');
   const bad = WIZ.setChoices(st, 'eldritch_invocations', ['Agonizing Blast', 'Armor of Shadows']);
   ok('強行選不合先決條件被拒', !bad.ok, bad);
   ok('選擇合法祈喚', WIZ.setChoices(st, 'eldritch_invocations', ['Armor of Shadows', 'Devil\'s Sight']).ok);
+  fillHp(st);
   const res = WIZ.commit(st);
   ok('提交成功', res.ok, res);
 }
@@ -343,6 +364,7 @@ group('9. DM 世界提交被拒（在線與離線皆同）');
   ok('DM 世界可開預覽', r.ok && r.readOnly === true, r);
   ok('canCommit=false', WIZ.canCommit(st) === false);
   WIZ.chooseClass(st, 'fighter');
+  fillHp(st);
   const c = WIZ.commit(st);
   ok('DM 世界 commit 被拒（LOCAL_ONLY）', !c.ok && c.error === 'LOCAL_ONLY', c);
   ok('DM 世界未寫入角色', ch.classes[0].level === 1);
@@ -363,6 +385,7 @@ group('10. 提交前核對：角色／世界／等級不一致即拒且不寫入
     open(st, ch.id); WIZ.chooseClass(st, 'fighter');
     st.draft.characterId = other.id; // 模擬中途被篡改（另一角色同職業同級）
     st.draft.baseClasses = [{ name_en: 'fighter', level: 2 }]; // 令凍結等級與任何角色都不符
+    fillHp(st);
     const r = WIZ.commit(st);
     // 凍結的原職業等級與角色實際不符 → 必須拒絕且不寫入.
     ok('角色 ID 被篡改後被拒（MISMATCH／STALE）', !r.ok && (r.error === 'MISMATCH' || r.error === 'STALE'), r);
@@ -374,6 +397,7 @@ group('10. 提交前核對：角色／世界／等級不一致即拒且不寫入
     const st = newState([ch]);
     open(st, ch.id); WIZ.chooseClass(st, 'fighter');
     st.draft.worldId = DMW;
+    fillHp(st);
     const r = WIZ.commit(st);
     // 草稿世界被改成 DM 世界 → 一律非本地，寫入必須被拒。
     ok('世界 ID 不符被拒（MISMATCH／LOCAL_ONLY）', !r.ok && (r.error === 'MISMATCH' || r.error === 'LOCAL_ONLY'), r);
@@ -384,6 +408,7 @@ group('10. 提交前核對：角色／世界／等級不一致即拒且不寫入
     const st = newState([ch]);
     open(st, ch.id); WIZ.chooseClass(st, 'fighter');
     ch.classes[0].level = 2; // 另一來源把角色升級
+    fillHp(st);
     const r = WIZ.commit(st);
     ok('等級不符被拒（STALE）', !r.ok && (r.error === 'STALE' || r.error === 'MISMATCH'), r);
   }
@@ -402,6 +427,7 @@ group('10. 提交前核對：角色／世界／等級不一致即拒且不寫入
     const a = mkChar('fighter', 1), b = mkChar('fighter', 1); b.id = 'c_b'; b.hp = { current: 5, max: 20, temp: 0 };
     const st = newState([a, b]);
     open(st, a.id); WIZ.chooseClass(st, 'fighter');
+    fillHp(st);
     const r = WIZ.commit(st);
     ok('只升目標角色', r.ok && r.character.id === a.id);
     ok('其他角色完全不受影響（b）', b.classes[0].level === 1 && b.hp.max === 20);
@@ -415,6 +441,7 @@ group('11. 連按只升一級（同草稿提交兩次）');
   const ch = mkChar('fighter', 1);
   const st = newState([ch]);
   open(st, ch.id); WIZ.chooseClass(st, 'fighter');
+  fillHp(st);
   const r1 = WIZ.commit(st);
   const r2 = WIZ.commit(st);
   ok('第一次成功', r1.ok);
@@ -438,6 +465,7 @@ group('12. 不可映射的選項：拒絕並說明原因');
   step = WIZ.currentStep(st);
   ok('第二步灌注', step.kind === 'choice' && step.key === 'infusions', step.kind);
   WIZ.setChoices(st, 'infusions', step.options.slice(0, step.count));
+  fillHp(st);
   const r = WIZ.commit(st);
   ok('灌注無法映射 → 整體拒絕（UNMAPPED_CHOICE）', !r.ok && r.error === 'UNMAPPED_CHOICE', r);
   ok('未半套寫入（角色未變）', ch.classes[0].level === 1 && ch.hp.max === 30);
@@ -489,6 +517,7 @@ group('15. ASI 只套用一次（單項 +2／兩項 +1／上限／feats 形狀�
   open(st, ch.id); WIZ.chooseClass(st, 'fighter');
   ok('戰士 3→4 第一步 ASI', WIZ.currentStep(st).kind === 'asi', WIZ.currentStep(st).kind);
   ok('單項 con 接受', WIZ.setAsi(st, { type: 'score', a: 'con' }).ok);
+  fillHp(st);
   const r = WIZ.commit(st);
   ok('提交成功', r.ok, r);
   const a = r.character;
@@ -507,6 +536,7 @@ group('15. ASI 只套用一次（單項 +2／兩項 +1／上限／feats 形狀�
   const st = newState([ch]);
   open(st, ch.id); WIZ.chooseClass(st, 'fighter');
   ok('兩項 con/dex 接受', WIZ.setAsi(st, { type: 'score', a: 'con', b: 'dex' }).ok);
+  fillHp(st);
   const r = WIZ.commit(st);
   ok('提交成功', r.ok, r);
   const a = r.character;
@@ -527,6 +557,7 @@ group('15. ASI 只套用一次（單項 +2／兩項 +1／上限／feats 形狀�
   ok('含加值已達 20 → setAsi 被拒', !bad.ok && bad.error === 'ABILITY_CAPPED', bad);
   // Bypass setAsi to force the draft, then commit must also refuse.
   st.draft.asi = { type: 'score', a: 'con' };
+  fillHp(st);
   const c = WIZ.commit(st);
   ok('含加值已達 20 → commit 亦被拒', !c.ok && c.error === 'ABILITY_CAPPED', c);
   ok('被拒後角色不變', ch.abilities.con === 19 && ch.abilityBonus.con === 1 && ch.classes[0].level === 3);
@@ -545,6 +576,7 @@ group('15. ASI 只套用一次（單項 +2／兩項 +1／上限／feats 形狀�
   const st = newState([ch]);
   open(st, ch.id); WIZ.chooseClass(st, 'fighter');
   ok('選專長 Alert', WIZ.setAsi(st, { type: 'feat', feat: 'Alert' }).ok);
+  fillHp(st);
   const r = WIZ.commit(st);
   ok('提交成功', r.ok, r);
   const a = r.character;
@@ -563,6 +595,7 @@ group('15. ASI 只套用一次（單項 +2／兩項 +1／上限／feats 形狀�
   const st = newState([ch]);
   open(st, ch.id); WIZ.chooseClass(st, 'fighter');
   WIZ.setAsi(st, { type: 'score', a: 'wis' });
+  fillHp(st);
   const r = WIZ.commit(st);
   ok('既有加值保留且只加一次（1+2=3）', r.ok && r.character.abilityBonus.wis === 3, r.character && r.character.abilityBonus);
   ok('既有加值：abilities.wis 不變', r.character.abilities.wis === 10);
@@ -574,6 +607,7 @@ group('15. ASI 只套用一次（單項 +2／兩項 +1／上限／feats 形狀�
   const st = newState([ch]);
   open(st, ch.id); WIZ.chooseClass(st, 'fighter');
   WIZ.setAsi(st, { type: 'score', a: 'con' });
+  fillHp(st);
   const r = WIZ.commit(st);
   ok('HP max 只加一次（52+8=60）', r.ok && r.character.hp.max === 60, r.character && r.character.hp.max);
   ok('feats 只一筆', r.character.feats.length === 1, r.character.feats.length);
@@ -589,6 +623,7 @@ group('16. HP 體質加值（有效屬性 = abilities + abilityBonus）');
   const st = newState([ch]);
   open(st, ch.id); WIZ.chooseClass(st, 'fighter');
   ok('HP 增量 = 6 + 有效體質(+3) = 9', st.plan && st.plan.hpGain === 9, st.plan && st.plan.hpGain);
+  fillHp(st);
   const r = WIZ.commit(st);
   ok('提交後 HP max 11+9=20', r.ok && r.character.hp.max === 20, r.character && r.character.hp.max);
   ok('abilityBonus.con 未變', r.character.abilityBonus.con === 2);
@@ -601,6 +636,7 @@ group('16. HP 體質加值（有效屬性 = abilities + abilityBonus）');
   const st = newState([ch]);
   open(st, ch.id); WIZ.chooseClass(st, 'fighter');
   WIZ.setAsi(st, { type: 'score', a: 'con' });
+  fillHp(st);
   const r = WIZ.commit(st);
   ok('ASI 提高體質：本級 HP 仍用舊值 (+2 → 8)', r.ok && r.character.hp.max === 48, r.character && r.character.hp.max);
   ok('abilityBonus.con 已 +2（下級起生效）', r.character.abilityBonus.con === 2);
@@ -624,6 +660,7 @@ group('17. 專精 expertise 無 options 時不卡住');
   const r = WIZ.setChoices(st, 'expertise', ['隱匿', '巧手']);
   ok('可完成專精選擇', r.ok, r);
   ok('未熟練技能被拒', !WIZ.setChoices(st, 'expertise', ['隱匿', '運動']).ok);
+  fillHp(st);
   const rr = WIZ.commit(st);
   ok('提交成功並記錄', rr.ok && rr.character.classes[0].choices.expertise.length === 2, rr.error);
 }

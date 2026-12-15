@@ -130,7 +130,10 @@ function fillStep(state, ch, cls, opts) {
     }
     r = WIZ.setChoices(state, st.key, picks);
   } else if (st.kind === 'spells') return fillSpellsPrecise(state);
-  else if (st.kind === 'preview') r = { ok: true };
+  else if (st.kind === 'preview') {
+    // U2：HP 改由玩家輸入；此測試以規則平均值代入以求流程可重現。
+    r = (st.hpGain === null || st.hpGain === undefined) ? WIZ.setHp(state, state.plan.hpGain) : { ok: true };
+  }
   else r = { ok: false, error: 'UNKNOWN_STEP:' + st.kind };
   return r.ok ? null : (r.error || 'STEP_FAILED');
 }
@@ -305,7 +308,7 @@ function runClass(cls) {
     while (g2++ < 30) {
       const step = WIZ.currentStep(st);
       if (!step) { stepErr = 'NO_STEP'; break; }
-      if (step.kind === 'preview') break;
+      if (step.kind === 'preview') { if (step.hpGain === null || step.hpGain === undefined) WIZ.setHp(st, st.plan.hpGain); break; }
       const e = fillStep(st, before, cls, opts);
       if (e) { stepErr = e; break; }
       if (step.kind !== 'class') WIZ.next(st);
@@ -397,7 +400,7 @@ function joinClass(ch, cls2, sub) {
   let g = 0;
   while (g++ < 20) {
     const s2 = WIZ.currentStep(st);
-    if (!s2 || s2.kind === 'preview') break;
+    if (!s2 || s2.kind === 'preview') { WIZ.setHp(st, st.plan.hpGain); break; }
     const cs = s2.options || [];
     let picks = cs.slice(0, s2.count);
     if (picks.length < s2.count) picks = fillExtra(st, s2, picks);
@@ -413,11 +416,13 @@ function joinClass(ch, cls2, sub) {
     if (nv && nv.done) break;
     if (s2.kind === 'spells' || s2.kind === 'choice') {
       const nx = WIZ.currentStep(st);
-      if (!nx || nx.kind === 'preview') break;
+      if (!nx || nx.kind === 'preview') alsoHp(st);
     }
   }
   return WIZ.commit(st);
 }
+// U2：HP 改由玩家輸入；兼職測試以規則平均值代入。
+function alsoHp(st) { const c = WIZ.currentStep(st); if (c && c.kind === 'preview' && (c.hpGain === null || c.hpGain === undefined)) WIZ.setHp(st, st.plan.hpGain); }
 {
   const a = mcChar('fighter', 5);
   const r = joinClass(a, 'wizard');

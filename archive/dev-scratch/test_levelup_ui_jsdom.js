@@ -65,12 +65,13 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
   ch.name = '升級戰士';
   ch.classes = [{ name_en: 'fighter', name: 'Fighter', level: 1 }];
   ch.hp = { current: 10, max: 30, temp: 0 };
+  vm.selectedWorldKey = vm.LOCAL_WORLD_ID;   // 先設世界，避免換角色 watcher 重置內頁
   vm.chars = [ch];
-  vm.selectedCharId = ch.id;
   vm.currentView = 'characters';
-  vm.activeModule = 'classes';
-  vm.selectedWorldKey = vm.LOCAL_WORLD_ID;
+  vm.selectedCharId = ch.id;
   await wait(150);
+  vm.activeModule = 'classes';
+  await wait(100);
 
   ok('本地世界 sessionMode=local', vm.sessionMode === 'local', vm.sessionMode);
   ok('精靈外掛已載入（DND5E_LEVELUP_WIZARD 存在）', !!w.DND5E_LEVELUP_WIZARD);
@@ -84,7 +85,8 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
   await wait(80);
   ok('精靈已開啟', vm.levelupOpen === true);
   ok('第一步為選職業', vm.levelupStep && vm.levelupStep.kind === 'class', vm.levelupStep);
-  ok('DOM 有精靈對話框與 fieldset/legend', !!doc.querySelector('#levelup-wizard') && !!doc.querySelector('#levelup-wizard fieldset legend'));
+  // U2：升級精靈已併入角色頁「職業與等級」頁內（非獨立 modal）。
+  ok('DOM 有頁內升級卡片與 fieldset/legend', !!doc.querySelector('[data-levelup-page]') && !!doc.querySelector('[data-levelup-page] fieldset legend'));
 
   // 取消後原卡不變
   vm.levelupChooseClass('fighter'); await wait(50);
@@ -98,10 +100,13 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
   vm.openLevelupWizard(); await wait(80);
   vm.levelupChooseClass('fighter'); await wait(60);
   ok('選職業後到預覽', vm.levelupStep && vm.levelupStep.kind === 'preview', vm.levelupStep && vm.levelupStep.kind);
+  // U2：HP 由玩家輸入本級增加值（以規則平均 6 代入，維持 30→36 斷言）。
+  ok('未填 HP 時不可提交（U2）', vm.levelupCanCommit === false, vm.levelupCanCommit);
+  vm.levelupHpSet('6'); await wait(80);
   const canCommitLocal = vm.levelupCanCommit === true;
-  ok('本地世界可提交（levelupCanCommit=true）', canCommitLocal, vm.levelupCanCommit);
+  ok('填 HP 後本地世界可提交（levelupCanCommit=true）', canCommitLocal, vm.levelupCanCommit);
   // 提交按鈕存在且可按下
-  const btn = doc.querySelector('#levelup-wizard [data-levelup-commit]');
+  const btn = doc.querySelector('[data-levelup-page] [data-levelup-commit]');
   ok('提交按鈕存在', !!btn);
   if (btn) ok('提交按鈕未停用', btn.disabled === false);
   // 連按兩次
@@ -136,6 +141,8 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
   await wait(120);
   vm.selectedWorldKey = 'w_dm_test';
   await wait(120);
+  vm.activeModule = 'classes'; // 換角色 watcher 會關閉內頁；U2 升級卡片在「職業與等級」頁內
+  await wait(100);
   ok('DM 世界已選定（selectedWorldObj.type=dm）', vm.selectedWorldObj && vm.selectedWorldObj.type === 'dm', vm.selectedWorldKey);
   const lvBeforeDM = dmCh.classes[0].level, maxBeforeDM = dmCh.hp.max;
   const abBeforeDM = JSON.stringify(dmCh.abilityBonus), featsBeforeDM = (dmCh.feats || []).length;
@@ -155,9 +162,11 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
   vm.levelupChooseClass('fighter'); await wait(100);
   ok('DM 世界走到最終預覽（preview）', vm.levelupStep && vm.levelupStep.kind === 'preview', vm.levelupStep && vm.levelupStep.kind);
   ok('DM 世界 levelupCanCommit=false', vm.levelupCanCommit === false, { can: vm.levelupCanCommit, w: vm.selectedWorldObj && vm.selectedWorldObj.type, key: vm.selectedWorldKey, open: vm.levelupOpen, mode: vm.sessionMode });
-  const dbtnNow = doc.querySelector('#levelup-wizard [data-levelup-commit]');
+  const dbtnNow = doc.querySelector('[data-levelup-page] [data-levelup-commit]');
   ok('DM 世界最終預覽的提交鍵必定存在', !!dbtnNow);
-  ok('DM 世界提交鍵必定 disabled', !!dbtnNow && dbtnNow.disabled === true, dbtnNow && dbtnNow.disabled);
+  vm.levelupHpSet('6'); await wait(60); // U2：即使填了 HP，DM 世界仍不可提交
+  const dbtnNow2 = doc.querySelector('[data-levelup-page] [data-levelup-commit]');
+  ok('DM 世界提交鍵必定 disabled', !!dbtnNow2 && dbtnNow2.disabled === true, dbtnNow2 && dbtnNow2.disabled);
   vm.commitLevelup(); await wait(300);
   vm.cancelLevelup(); await wait(200);
   ok('DM 世界提交無效（等級未變）', dmCh.classes[0].level === lvBeforeDM, dmCh.classes[0].level);
@@ -188,6 +197,7 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
   ok('戰士 3→4 第一步為 ASI', vm.levelupStep && vm.levelupStep.kind === 'asi', vm.levelupStep && vm.levelupStep.kind);
   vm.levelupAsiMode = 'score'; vm.levelupAsiA = 'con'; vm.levelupAsiB = '';
   vm.levelupApplyAsi(); await wait(100);
+  vm.levelupHpSet('6'); await wait(80); // U2：填入本級 HP 增加值
   ok('ASI 後到預覽且可提交', vm.levelupCanCommit === true, { can: vm.levelupCanCommit, kind: vm.levelupStep && vm.levelupStep.kind });
   vm.commitLevelup(); await wait(300);
   ok('ASI 戰士升到 4 級', asiCh.classes[0].level === 4, asiCh.classes[0].level);
@@ -214,17 +224,19 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
     if (vm.levelupStep.canNext) { vm.levelupNext(); await wait(30); } else break;
   }
   const firstChoice = vm.levelupStep.kind === 'choice' ? vm.levelupStep : null;
+  await (async () => { if (vm.levelupStep && vm.levelupStep.kind === 'preview') vm.levelupHpSet('5'); })(); await wait(40);
   ok('吟遊詩人升 3 級有多選選項', !!firstChoice && firstChoice.count > 1, vm.levelupStep && {kind: vm.levelupStep.kind, counts: vm.levelupStep.counts, count: vm.levelupStep.count, error: vm.levelupError});
   if (firstChoice && firstChoice.options.length >= firstChoice.count) {
     const picks = firstChoice.options.slice(0, firstChoice.count);
     vm.levelupToggleChoice(firstChoice.key, picks[0]); await wait(20);
     ok('第一個選項保留但不可進下一步', vm.levelupPartial.choice.length === 1 && vm.levelupStep.canNext === false);
     picks.slice(1).forEach(x => vm.levelupToggleChoice(firstChoice.key, x)); await wait(30);
-    ok('選滿後可進下一步', vm.levelupStep.canNext === true, vm.levelupStep);
+    ok('選滿後可進下一步（或已到預覽＝待填 HP）', vm.levelupStep.canNext === true || (vm.levelupStep.kind === 'preview' && vm.levelupStep.hpGain === null && vm.levelupHpGain === null), vm.levelupStep);
     if (vm.levelupStep.kind === 'preview') { vm.levelupPrev(); await wait(30); }
     vm.levelupToggleChoice(firstChoice.key, picks[0]); await wait(20);
     ok('取消一項後不可進下一步', vm.levelupStep.canNext === false && vm.levelupPartial.choice.length === picks.length - 1, { kind: vm.levelupStep.kind, partial: vm.levelupPartial.choice });
   }
+  await (async () => { if (vm.levelupStep && vm.levelupStep.kind === 'preview') vm.levelupHpSet('5'); })(); await wait(40);
   vm.cancelLevelup();
   const spellCh = w.DND5E_CHAR.defaultChar();
   spellCh.id = 'c_wiz_partial_' + Date.now();
@@ -242,7 +254,7 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
         if (first) { ok('首個法術保留但不可進下一步', vm.levelupPartial.spells[group].length === 1 && vm.levelupStep.canNext === false); first = false; }
       }
     }
-    ok('所有法術選滿後可進下一步', vm.levelupStep.canNext === true, vm.levelupStep.kind);
+    ok('所有法術選滿後可進下一步（或已到預覽＝待填 HP）', vm.levelupStep.canNext === true || (vm.levelupStep.kind === 'preview' && vm.levelupHpGain === null), vm.levelupStep && vm.levelupStep.kind);
   }
   vm.cancelLevelup();
 

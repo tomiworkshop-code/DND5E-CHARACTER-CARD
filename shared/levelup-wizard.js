@@ -163,6 +163,12 @@
       st.label_zh = s.label_zh || s.key; st.chosen = (d.chosen[s.key] || []).slice();
     }
     if (s.type === 'asi') { st.chosen = d.asi; st.blocked = !!(d.plan && d.plan.newLevel >= 20); }
+    if (s.type === 'preview') {
+      // HP：由玩家輸入本級增加值（不自動代填、不代擲骰）；hpFixed 為規則平均值供提示。
+      st.hpGain = (typeof d.hpGain === 'number' && d.hpGain >= 1) ? d.hpGain : null;
+      st.hpFixed = (d.plan && Number(d.plan.hpGain)) || 0;
+      st.hpValid = st.hpGain !== null;
+    }
     if (s.type === 'spells') fillSpellDescriptor(state, st, s);
     if (s.type === 'hp') st.gain = s.gain;
     if (s.type === 'preview') st.chosen = d.chosen;
@@ -189,7 +195,7 @@
     var label = classLabel(state._ctx.classChoices, d.className);
     rows.push({ label: '職業', value: (label.name_zh || d.className) + ' ' + plan.currentLevel + ' → ' + plan.newLevel + (d.isNewClass ? '（新兼職）' : '') });
     if (d.pendingSubclass) rows.push({ label: '子職業', value: d.pendingSubclass });
-    rows.push({ label: 'HP 上限', value: '+' + (plan.hpGain || 0) });
+    rows.push({ label: 'HP 上限', value: (typeof d.hpGain === 'number' && d.hpGain >= 1) ? ('+' + d.hpGain) : '未填寫' });
     if (d.asi) {
       rows.push({ label: '屬性／專長', value: d.asi.type === 'feat' ? ('專長：' + d.asi.feat)
         : ('+' + (d.asi.b ? 1 : 2) + ' ' + (ABILITY_ZH[d.asi.a] || d.asi.a) + (d.asi.b ? '、' + (ABILITY_ZH[d.asi.b] || d.asi.b) : '')) });
@@ -243,7 +249,7 @@
     d.className = k;
     d.baseKey = k; d.baseLevel = baseLv; d.isNewClass = idx === -1;
     d.plan = plan; d.pendingSubclass = null; d.chosen = {}; d.chosenLabels = {};
-    d.spells = null; d.asi = null;
+    d.spells = null; d.asi = null; d.hpGain = null;
     // Plan summary is exposed as state.plan for callers and templates.
     state.plan = plan;
     var hpSum = (plan.steps || []).reduce(function (a, x) { return a + (Number(x.gain) || 0); }, 0);
@@ -637,6 +643,25 @@
     return setSpells(state, val);
   }
 
+  /**
+   * 玩家輸入本級 HP 增加值（整數，最少 1）。不自動代填、不替玩家擲骰。
+   * 傳入 null／空字串／非整數 → 清除輸入（回到未填）。
+   * 回傳 { ok:true, hpGain } 或 err('HP_INVALID', ...)／err('NOT_OPEN')。
+   */
+  function setHp(state, value) {
+    if (!state || state.status !== 'open' || !state.draft) return err('NOT_OPEN');
+    var d = state.draft;
+    if (!d.plan) return err('NO_PLAN');
+    if (value === null || value === undefined || (typeof value === 'string' && value.trim() === '')) {
+      d.hpGain = null;
+      return { ok: true, hpGain: null };
+    }
+    var n = (typeof value === 'number') ? value : Number(String(value).trim());
+    if (!isFinite(n) || Math.floor(n) !== n || n < 1) return err('HP_INVALID', { hpGain: value });
+    d.hpGain = n;
+    return { ok: true, hpGain: n };
+  }
+
   /** Clear an incomplete active choice without changing other steps. */
   function clearCurrentStep(state) {
     if (!state || state.status !== 'open' || !state.draft) return err('NOT_OPEN');
@@ -657,8 +682,9 @@
     if (!d.plan) return false;
     var s = d.steps[d.index];
     if (!s) return false;
-    // Preview / legacy hp rows are informational; nothing to fill.
-    if (s.type === 'preview' || s.type === 'hp') return true;
+    // Preview row carries the player-entered HP gain (must be an integer >= 1).
+    if (s.type === 'preview') return (typeof d.hpGain === 'number' && d.hpGain >= 1);
+    if (s.type === 'hp') return true;
     if (s.type === 'subclass') return !!d.pendingSubclass;
     if (s.type === 'asi') return !!(d.asi && (d.asi.type === 'score' || (d.asi.type === 'feat' && d.asi.feat)));
     if (s.type === 'choice') {
@@ -865,7 +891,9 @@
     next.level = totalLevel(next);
     applySpells(state, d, next, idx);
     next.hp = Object.assign({ current: 0, max: 0, temp: 0 }, next.hp || {});
-    next.hp.max = (Number(next.hp.max) || 0) + (Number(re.hpGain) || 0);
+    // HP 增加值由玩家在本級輸入（已於 allStepsComplete 驗證為整數 >= 1）。
+    var hpGainPlayer = (typeof d.hpGain === 'number' && d.hpGain >= 1) ? d.hpGain : (Number(re.hpGain) || 0);
+    next.hp.max = (Number(next.hp.max) || 0) + hpGainPlayer;
     var slots = L.spellSlotsFor(next);
     next.spellSlots = widenSlots(ch.spellSlots, slots.slots);
     if (slots.pactSlots) next.pactSlots = clone(slots.pactSlots);
@@ -878,7 +906,7 @@
     (merged.classes || []).forEach(function (c, i) { if (clsKey(c) === d.className) tIdx = i; });
     if (tIdx !== -1) {
       var _lg = merged.classes[tIdx].levelLog && typeof merged.classes[tIdx].levelLog === 'object' ? merged.classes[tIdx].levelLog : {};
-      _lg[String(re.newLevel)] = buildLevelLogEntry(state, d, re, merged.classes[tIdx]);
+      _lg[String(re.newLevel)] = buildLevelLogEntry(state, d, re, merged.classes[tIdx], hpGainPlayer);
       merged.classes[tIdx].levelLog = _lg;
     }
     result.character = merged;
@@ -890,8 +918,9 @@
   function commitResult(state) { return state && state.result ? state.result : null; }
 
   // Phase C entry shape; plan-level keys are kept under `plan` so later edits stay writable.
-  function buildLevelLogEntry(state, d, re, target) {
-    var e = { source: 'wizard', at: new Date().toISOString(), level: re.newLevel, hpGain: Number(re.hpGain) || 0, plan: { steps: [] } };
+  function buildLevelLogEntry(state, d, re, target, hpGainOverride) {
+    var hpVal = (hpGainOverride !== undefined && hpGainOverride !== null) ? Number(hpGainOverride) : (Number(re.hpGain) || 0);
+    var e = { source: 'wizard', at: new Date().toISOString(), level: re.newLevel, hpGain: Number(hpVal) || 0, plan: { steps: [] } };
     (re.steps || []).forEach(function (s) {
       var c = { type: s.type };
       if (s.key) { c.key = s.key; c.kind = s.kind; c.label_zh = s.label_zh; c.count = s.count; }
@@ -1087,6 +1116,7 @@
     chooseSubclass: chooseSubclass,
     setAsi: setAsi,
     setChoices: setChoices,
+    setHp: setHp,
     setSpells: setSpells,
     fillSpellsAuto: fillSpellsAuto,
     clearCurrentStep: clearCurrentStep,

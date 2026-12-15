@@ -258,6 +258,8 @@
         const levelupAsiFeat = ref('');
         // UI-only partial picks; the wizard stores a step only when its count is complete.
         const levelupPartial = Vue.reactive({ id: '', choice: [], spells: { cantrips: [], known: [], prepared: [], spellbook: [] } });
+        // U2：HP 由玩家在本級輸入（不自動代填、不代擲骰）；字串保留輸入框原值，整數 >= 1 才有效。
+        const levelupHpInput = ref('');
 
         const loadLevelupData = async () => {
           try {
@@ -293,6 +295,8 @@
         const levelupBtnEnabled = computed(() => !!(levelupData.loaded && selectedWorldObj.value && selectedChar.value));
         const levelupCanCommit = computed(() => {
           const W = levelupWiz();
+          // 追蹤 levelupStep（每次 refresh 換新物件）以確保輸入 HP 後重算提交閘門。
+          void levelupStep.value;
           if (!levelupOpen.value || !W || !levelupState.value) return false;
           // DM-hosted worlds are preview-only (both connected and offline-dm views).
           const w = selectedWorldObj.value;
@@ -300,6 +304,80 @@
           if (!W.canCommit(levelupState.value)) return false;
           return sessionMode.value === 'local';
         });
+        // U2：本級 HP 增加值（玩家輸入）。未填／非整數／< 1 → null。
+        const levelupHpGain = computed(() => {
+          // 追蹤 levelupStep（每次 refresh 換新物件）以確保輸入 HP 後重算。
+          void levelupStep.value;
+          const st = levelupState.value;
+          const d = st && st.draft;
+          return (d && typeof d.hpGain === 'number' && d.hpGain >= 1) ? d.hpGain : null;
+        });
+        function levelupHpSet(val, el) {
+          // 輸入框是受控的：Vue 重繪後 value 會回到 levelupHpInput；用 el.value 作唯一來源。
+          if (el && el.value !== undefined) val = el.value;
+          levelupHpInput.value = (val === null || val === undefined) ? '' : String(val);
+          const W = levelupWiz(); const st = levelupState.value;
+          if (!W || !st || !st.draft || !st.draft.plan) return;
+          const r = W.setHp(st, val);
+          if (r.ok) { levelupError.value = ''; levelupRefreshStep(); return; }
+          // 非法值（如 0、負數、小數）：不存入草稿，只提示；確認鍵維持停用。
+          levelupError.value = 'HP 增加值須為 1 或以上的整數。';
+          levelupRefreshStep();
+        }
+        // 規則平均值（供提示文字参考用；不代填入）。
+        const levelupHpAverage = computed(() => {
+          const st = levelupState.value;
+          return (st && st.plan && Number(st.plan.hpGain)) || 0;
+        });
+        // 本級職業生命骰（d6／d8／d10／d12）與體質調整值，供 HP 說明文字用。
+        const levelupHpHint = computed(() => {
+          const st = levelupState.value;
+          const plan = st && st.plan;
+          const ch = selectedChar.value;
+          const out = { die: '', avgDie: '', conMod: 0, avg: levelupHpAverage.value };
+          if (!plan) return out;
+          const dice = { barbarian: 12, fighter: 10, paladin: 10, ranger: 10, bard: 8, cleric: 8, druid: 8, monk: 8, rogue: 8, warlock: 8, artificer: 8, sorcerer: 6, wizard: 6 };
+          const d = dice[plan.class] || 0;
+          if (d) { out.die = 'd' + d; out.avgDie = String(Math.floor(d / 2) + 1); }
+          const conScore = (ch && ch.abilities && Number(ch.abilities.con) || 10) + (ch && ch.abilityBonus && Number(ch.abilityBonus.con) || 0);
+          out.conMod = Math.floor((conScore - 10) / 2);
+          out.conText = (out.conMod >= 0 ? '+' : '') + out.conMod;
+          return out;
+        });
+        // U2：角色頁「職業與等級」各職業逐級列表底部加「升一級」；下一級 = 該職業最高級 + 1（兼職可選既有職業或新兼職）。
+        const levelupNextLevel = computed(() => {
+          const ch = selectedChar.value;
+          const list = (ch && ch.classes) || [];
+          let max = 0;
+          list.forEach(c => { max = Math.max(max, Number(c && c.level) || 0); });
+          return Math.min(20, max + 1);
+        });
+        const levelupPageStartLabel = computed(() => {
+          const ch = selectedChar.value;
+          const nm = (ch && ch.name) || '此角色';
+          return nm + ' 升至第 ' + levelupNextLevel.value + ' 級';
+        });
+        const levelupPageShow = computed(() => {
+          const ch = selectedChar.value;
+          if (!ch) return false;
+          const list = ch.classes || [];
+          if (!list.length) return true; // 無職業資料仍可由新兼職起步
+          return levelupNextLevel.value <= 20 && list.some(c => (Number(c && c.level) || 0) < 20);
+        });
+        const levelupIsDmWorld = computed(() => {
+          const w = selectedWorldObj.value;
+          return !!(w && w.type === 'dm');
+        });
+        const levelupPageEnabled = computed(() => levelupBtnEnabled.value && !levelupIsDmWorld.value && sessionMode.value === 'local');
+        // U2：舊「升級」按鈕改為導向「職業與等級」頁並展開升級區。
+        function levelupGoToPage() {
+          if (!levelupBtnEnabled.value) return;
+          if (currentView.value !== 'characters') currentView.value = 'characters';
+          if (activeModule.value !== 'classes') activeModule.value = 'classes';
+          isEditMode.value = false;
+          if (levelupIsDmWorld.value || sessionMode.value !== 'local') return;
+          if (!levelupOpen.value) openLevelupWizard();
+        }
         const levelupSummary = computed(() => {
           const st = levelupState.value;
           if (!st || !st.plan) return null;
@@ -371,7 +449,8 @@
             SPELL_UNDER: '法術數量不足。', SPELL_OVER: '法術數量超出上限。', SPELL_DUPLICATE: '法術重複。',
             SPELL_NOT_AVAILABLE: '法術不在本職業可選清單。', SPELL_ALREADY_KNOWN: '此戲法已會。',
             ASI_SAME_ABILITY: '兩個屬性不可相同。', ABILITY_CAPPED: '屬性已達上限。', FEAT_INVALID: '專長不可選。',
-            SUBCLASS_NOT_FOUND: '子職業名稱不合法。', UNMAPPED_CHOICE: '部分選項目前無法安全存檔，整個提交已取消。'
+            SUBCLASS_NOT_FOUND: '子職業名稱不合法。', UNMAPPED_CHOICE: '部分選項目前無法安全存檔，整個提交已取消。',
+            HP_INVALID: 'HP 增加值須為 1 或以上的整數。'
           };
           return map[code] || ('升級未完成（' + code + '）。');
         }
@@ -411,6 +490,7 @@
           levelupState.value = st;
           levelupResult.value = null;
           levelupPartial.id = '';
+          levelupHpInput.value = '';
           levelupOpen.value = true;
           levelupResetInputs();
           levelupRefreshStep();
@@ -419,7 +499,7 @@
           const W = levelupWiz();
           if (W && levelupState.value) W.cancel(levelupState.value);
           levelupState.value = null; levelupStep.value = null; levelupOpen.value = false; levelupError.value = '';
-          levelupPartial.id = '';
+          levelupPartial.id = ''; levelupHpInput.value = '';
         }
         function levelupChooseClass(clsK) {
           const W = levelupWiz(); if (!W || !levelupState.value) return;
@@ -528,6 +608,7 @@
           Object.keys(nc).forEach(k => { ch[k] = nc[k]; });
           levelupResult.value = { name: ch.name || '角色', className: levelupClassName((st.plan && st.plan.class) || '') };
           levelupOpen.value = false;
+          levelupHpInput.value = '';
           levelupState.value = null; levelupStep.value = null; levelupError.value = '';
         }
         function levelupSelectedChar() {
@@ -2798,6 +2879,8 @@
           openLevelupWizard, cancelLevelup, levelupChooseClass, levelupChooseSubclass,
           levelupApplyAsi, levelupNext, levelupPrev, commitLevelup,
           levelupClassName, levelupClassLevel, levelupOptionLabel, levelupAsiText,
+          levelupHpInput, levelupHpGain, levelupHpSet, levelupHpAverage, levelupHpHint,
+          levelupNextLevel, levelupPageStartLabel, levelupPageShow, levelupIsDmWorld, levelupPageEnabled, levelupGoToPage,
           levelupAbilityDefs, levelupFeatOptions, levelupClasses, levelupSpellGroups,
           /* C 期等級紀錄 */
           levelHistory, levelHistoryOpen: _levelHistoryToggle, levelHistoryReadOnly, levelHistoryClasses, levelHistoryActive,
