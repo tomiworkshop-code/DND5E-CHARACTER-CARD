@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.6 · Build 1215.1';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.7 · Build 1215.2';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -39,6 +39,7 @@
   <script src="../shared/familiar-presets.js"></script>
   <script src="../shared/level-rules.js"></script>
   <script src="../shared/levelup-wizard.js"></script>
+  <script src="../shared/creation-wizard.js"></script>
   <script src="../shared/level-history.js"></script>
   <script src="../shared/plush/parts-race-extras.js"></script>
   <script src="../shared/plush/parts-race-forms.js"></script>
@@ -290,7 +291,7 @@
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.9.6 · Build 1215.1
+          v2.9.7 · Build 1215.2
         </div>
       </div>
     </transition>
@@ -365,11 +366,214 @@
             <plush-icon name="door"></plush-icon>
             <span><span class="block font-bold text-sm">線上出團</span><span class="block text-xs mt-1">輸入 DM 房號加入</span></span>
           </button>
-          <button type="button" @click.prevent="createNewChar" class="plush-tile quick-tile">
+          <button type="button" @click.prevent="openCreateWizard" class="plush-tile quick-tile">
             <plush-icon name="plus"></plush-icon>
-            <span><span class="block font-bold text-sm">創建新角色</span><span class="block text-xs mt-1">展開新的冒險</span></span>
+            <span><span class="block font-bold text-sm">創建新角色</span><span class="block text-xs mt-1">開啟建角精靈，展開新的冒險</span></span>
+          </button>
+          <button type="button" @click.prevent="createNewChar" class="plush-tile quick-tile" data-blank-char>
+            <plush-icon name="character"></plush-icon>
+            <span><span class="block font-bold text-sm">空白角色</span><span class="block text-xs mt-1">略過精靈，直接建立</span></span>
           </button>
         </div>
+      </template>
+
+      <!-- 模塊：建角精靈（U3） -->
+      <template v-if="currentView === 'create'">
+        <section data-create-wizard class="module-card space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="plush-tag">建角精靈</span>
+              <h2 tabindex="-1" ref="createStepEl" class="text-xl font-bold mt-2 focus:outline-none">{{ CREATE_STEPS[createDraft.wizardStep].label }}</h2>
+            </div>
+            <button type="button" @click="switchView('dashboard')" class="px-3 py-1.5 bg-gray-100 rounded-lg text-sm">回到儀表板</button>
+          </div>
+
+          <!-- 草稿提示：有草稿時問「繼續上次」或「重新開始」 -->
+          <div v-if="createDraft.showDraftPrompt" data-create-draft-prompt class="border border-amber-200 bg-amber-50 rounded-lg p-3 text-sm space-y-2">
+            <p class="text-amber-900">發現上次未完成的建角草稿（{{ createDraft.classKey ? createClassDef(createDraft.classKey)?.name_zh || createDraft.classKey : '尚未選職業' }}，第 {{ createDraft.wizardStep + 1 }} 步）。要繼續上次嗎？</p>
+            <div class="flex gap-2">
+              <button type="button" @click="createResumeDraft" class="px-3 py-2 rounded-lg text-sm font-bold text-white bg-green-600">繼續上次</button>
+              <button type="button" @click="createDiscardDraft" class="px-3 py-2 rounded-lg text-sm bg-white border border-gray-300">重新開始</button>
+            </div>
+          </div>
+
+          <template v-else>
+            <!-- 頂部步驟列 -->
+            <nav aria-label="建角步驟">
+              <ol class="flex flex-wrap gap-2 text-sm">
+                <li v-for="(st, i) in CREATE_STEPS" :key="st.key">
+                  <button type="button" @click="createGoStep(i)" :aria-current="i === createDraft.wizardStep ? 'step' : undefined" :class="['px-2 py-1 rounded-lg border', i === createDraft.wizardStep ? 'bg-purple-100 border-purple-300 font-bold' : 'bg-white border-gray-200']">
+                    <span>{{ i + 1 }}. {{ st.label }}</span>
+                    <span class="ml-1 text-xs">（{{ createStepLabel(i) }}）</span>
+                  </button>
+                </li>
+              </ol>
+            </nav>
+
+            <!-- 步驟 1：職業 -->
+            <div v-if="createDraft.wizardStep === 0" data-step-panel="class" class="space-y-3">
+              <p class="text-sm text-gray-600">先選職業——它決定之後最多選擇。新角色一律由 1 級開始。</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button v-for="c in CLASSES" :key="c.name_en" type="button" @click="createChooseClass(c.name_en)" :aria-pressed="createDraft.classKey === c.name_en ? 'true' : 'false'" class="text-left border rounded-lg p-3" :class="createDraft.classKey === c.name_en ? 'border-purple-400 bg-purple-50' : 'border-gray-200 bg-white'">
+                  <div class="font-bold">{{ c.name_zh }}</div>
+                  <div class="text-xs text-gray-600 mt-1">生命骰 {{ c.hit_dice || '—' }}</div>
+                  <div v-if="createClassPrimaryText(c)" class="text-xs text-gray-600">主要屬性：{{ createClassPrimaryText(c) }}</div>
+                  <div v-if="createClassSavesText(c)" class="text-xs text-gray-600">豁免熟練：{{ createClassSavesText(c) }}</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- 步驟 2：背景 -->
+            <div v-if="createDraft.wizardStep === 1" data-step-panel="background" class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label v-for="b in BACKGROUNDS" :key="b.name" class="border rounded-lg p-3 text-sm flex gap-2 items-start cursor-pointer" :class="createDraft.background === b.name ? 'border-purple-400 bg-purple-50' : 'border-gray-200 bg-white'">
+                  <input type="radio" name="create-bg" :checked="createDraft.background === b.name" @change="createChooseBackground(b.name)" :aria-label="b.name">
+                  <span><span class="font-bold block">{{ b.name }}</span><span class="text-xs text-gray-600">{{ (b.grantedSkills || []).join('、') }}</span><span v-if="b.note" class="text-xs text-gray-500 block">{{ b.note }}</span></span>
+                </label>
+              </div>
+              <div class="border border-gray-200 rounded-lg p-3 text-sm space-y-2">
+                <label for="create-custom-bg" class="font-bold block">自訂背景</label>
+                <input id="create-custom-bg" type="text" :value="createDraft.customBackground" @input="createSetCustomBackground($event.target.value)" placeholder="自填背景名稱" class="w-full border border-gray-300 rounded-lg p-2 text-base">
+                <p class="text-xs text-gray-500">自訂背景的技能留待之後在技能頁設定。</p>
+              </div>
+              <div v-if="createBgSkills.length" data-bg-skills class="border border-green-200 bg-green-50 rounded-lg p-3 text-sm">
+                <span class="font-bold">選定後自動得到的技能：</span>{{ createBgSkills.join('、') }}
+              </div>
+            </div>
+
+            <!-- 步驟 3：種族與子種族 -->
+            <div v-if="createDraft.wizardStep === 2" data-step-panel="race" class="space-y-3">
+              <div>
+                <label for="create-race" class="block text-xs font-bold text-gray-500 mb-1">種族</label>
+                <select id="create-race" data-create-race :value="createDraft.race" @change="createChooseRace($event.target.value)" class="w-full border border-gray-300 rounded-lg p-2 text-base bg-white">
+                  <option value="">— 請選擇種族 —</option>
+                  <option v-for="r in raceOptions" :key="r.name" :value="r.name">{{ r.name }}</option>
+                </select>
+              </div>
+              <div v-if="createSubraceMenu.length">
+                <label for="create-subrace" class="block text-xs font-bold text-gray-500 mb-1">子種族</label>
+                <select id="create-subrace" :value="createDraft.subrace" @change="createChooseSubrace($event.target.value)" class="w-full border border-gray-300 rounded-lg p-2 text-base bg-white">
+                  <option value="">— 不選子種族 —</option>
+                  <option v-for="o in createSubraceMenu" :key="o.id || o.label" :value="o.label">{{ o.label }}</option>
+                </select>
+              </div>
+              <div v-if="createSelectedRaceObj" class="border border-gray-200 rounded-lg p-3 text-sm">
+                <div class="font-bold">種族固定能力加值</div>
+                <div class="text-gray-700 mt-1">{{ createRaceBonusText }}</div>
+                <p v-if="createRaceHasChoose()" class="text-xs text-amber-800 mt-1">此種族的自選加值請建立後到能力值頁調整</p>
+              </div>
+            </div>
+
+            <!-- 步驟 4：能力值 -->
+            <div v-if="createDraft.wizardStep === 3" data-step-panel="abilities" class="space-y-4">
+              <fieldset class="space-y-2">
+                <legend class="text-sm font-bold">選擇能力值方式</legend>
+                <label class="block border rounded-lg p-2 text-sm cursor-pointer"><input type="radio" name="create-ability-mode" value="manual" :checked="createDraft.abilityMode === 'manual'" @change="createSetAbilityMode('manual')"> 自行輸入<span class="block text-xs text-gray-500 ml-5">直接填 3–20。</span></label>
+                <label class="block border rounded-lg p-2 text-sm cursor-pointer"><input type="radio" name="create-ability-mode" value="roll" :checked="createDraft.abilityMode === 'roll'" @change="createSetAbilityMode('roll')"> 隨機擲骰<span class="block text-xs text-gray-500 ml-5">擲 4 粒六面骰去最低，共 6 組，由你分配。</span></label>
+                <label class="block border rounded-lg p-2 text-sm cursor-pointer"><input type="radio" name="create-ability-mode" value="array" :checked="createDraft.abilityMode === 'array'" @change="createSetAbilityMode('array')"> 標準陣列<span class="block text-xs text-gray-500 ml-5">15、14、13、12、10、8，由你分配。</span></label>
+                <label class="block border rounded-lg p-2 text-sm cursor-pointer"><input type="radio" name="create-ability-mode" value="pointbuy" :checked="createDraft.abilityMode === 'pointbuy'" @change="createSetAbilityMode('pointbuy')"> 27 點購點<span class="block text-xs text-gray-500 ml-5">每項 8–15，共用 27 點；8=0、9=1、10=2、11=3、12=4、13=5、14=7、15=9。</span></label>
+              </fieldset>
+
+              <div v-if="createDraft.abilityMode === 'pointbuy'" data-create-pointbuy class="border border-gray-200 rounded-lg p-3 text-sm">
+                <div>剩餘點數：<span class="font-bold" :class="createAbilityRemaining < 0 ? 'text-red-700' : ''">{{ createAbilityRemaining }}</span></div>
+                <p v-if="createAbilityRemaining < 0" class="text-xs text-red-700 mt-1">已超支，請減少點數才可前進下一步。</p>
+              </div>
+
+              <div v-if="createDraft.abilityMode === 'roll'" data-create-roll class="space-y-2">
+                <div class="flex gap-2 items-center">
+                  <button type="button" @click="createRollAbilities" class="px-3 py-1.5 bg-purple-600 text-white rounded-lg text-sm">擲骰</button>
+                  <button v-if="createDraft.rollPool.length === 6" type="button" @click="createRerollAbilities" class="px-3 py-1.5 bg-gray-100 rounded-lg text-sm">重擲</button>
+                  <span v-if="createDraft.rollPool.length === 6" class="text-xs text-gray-500">擲出：{{ createDraft.rollPool.map(createPoolValue).join('、') }}（每個數只能用一次）</span>
+                </div>
+              </div>
+
+              <div v-if="createDraft.abilityMode === 'array'" data-create-array class="text-xs text-gray-600">
+                標準陣列池：{{ createDraft.arrayPool.join('、') }}（每個數只能用一次）
+              </div>
+
+              <template v-if="createDraft.abilityMode === 'manual'">
+                <div v-for="k in ['str','dex','con','int','wis','cha']" :key="k" class="border border-gray-200 rounded-lg p-3">
+                  <label :for="'create-ability-' + k" class="block text-xs font-bold text-gray-500 mb-1">{{ ABILITY_ZH[k] || k }}</label>
+                  <div class="flex items-center gap-2">
+                    <input :id="'create-ability-' + k" type="number" min="3" max="20" step="1" :data-create-ability="k" :value="createDraft.abilities[k]" @input="createSetAbility(k, $event.target.value)" @blur="createBlurAbility(k)" :aria-invalid="createAbilityError(k) ? 'true' : 'false'" :aria-describedby="createAbilityError(k) ? 'create-ability-err-' + k : 'create-ability-hint'" class="w-24 border border-gray-300 rounded-lg p-2 text-base">
+                    <span class="text-sm">種族加值 {{ createRaceBonus()[k] >= 0 ? '+' : '' }}{{ createRaceBonus()[k] }}</span>
+                    <span class="text-sm font-bold">總值 {{ createAbilityTotal(k) }}</span>
+                    <span class="text-sm text-gray-600 whitespace-nowrap">（調整值 {{ createAbilityModText(k) }}）</span>
+                  </div>
+                  <div v-if="createAbilityError(k)" :id="'create-ability-err-' + k" :data-create-ability-error="k" class="text-xs text-red-700 mt-1">{{ createAbilityError(k) }}</div>
+                </div>
+                <p id="create-ability-hint" class="text-xs text-gray-500">六項能力值範圍 3–20；離開輸入框或按下一步時才會顯示錯誤訊息。</p>
+              </template>
+
+              <template v-if="createDraft.abilityMode === 'pointbuy' || ((createDraft.abilityMode === 'array' || createDraft.abilityMode === 'roll') && (createDraft.abilityMode === 'array' ? createDraft.arrayPool : createDraft.rollPool).length === 6)">
+                <div v-for="k in ['str','dex','con','int','wis','cha']" :key="k" class="border border-gray-200 rounded-lg p-3">
+                  <label :for="'create-ability-' + k" class="block text-xs font-bold text-gray-500 mb-1">{{ ABILITY_ZH[k] || k }}</label>
+                  <div class="flex items-center gap-2">
+                    <button v-if="createDraft.abilityMode === 'pointbuy'" type="button" @click="createPointBuyStep(k, -1)" :disabled="createPointBuyDisabled(k, -1)" :data-create-pb-minus="k" :aria-label="'減少' + (ABILITY_ZH[k] || k) + ' 1 點'" class="w-10 h-10 rounded-lg bg-gray-100 text-lg font-bold">−</button>
+                    <select v-if="createDraft.abilityMode === 'pointbuy'" :id="'create-ability-' + k" data-create-ability="" :value="createDraft.abilities[k]" @change="createSetAbility(k, $event.target.value)" class="w-20 border border-gray-300 rounded-lg p-2 text-base bg-white">
+                      <option v-for="v in [8,9,10,11,12,13,14,15]" :key="v" :value="v">{{ v }}</option>
+                    </select>
+                    <button v-if="createDraft.abilityMode === 'pointbuy'" type="button" @click="createPointBuyStep(k, 1)" :disabled="createPointBuyDisabled(k, 1)" :data-create-pb-plus="k" :aria-label="'增加' + (ABILITY_ZH[k] || k) + ' 1 點'" class="w-10 h-10 rounded-lg bg-gray-100 text-lg font-bold">+</button>
+                    <select v-if="createDraft.abilityMode === 'array' || createDraft.abilityMode === 'roll'" :id="'create-ability-' + k" :data-create-ability="k" :value="createAssignModel()[k]" @change="createAssignPool(k, $event.target.value)" class="w-24 border border-gray-300 rounded-lg p-2 text-base bg-white">
+                      <option value="">—</option>
+                      <option v-for="p in (createDraft.abilityMode === 'array' ? createDraft.arrayPool : createDraft.rollPool)" :key="createPoolValue(p)" :value="createPoolValue(p)" :disabled="createPoolRemainingCount(createPoolValue(p)) <= 0 && Number(createAssignModel()[k]) !== createPoolValue(p)">
+                        {{ createPoolValue(p) }}{{ createPoolRemainingCount(createPoolValue(p)) <= 0 && Number(createAssignModel()[k]) !== createPoolValue(p) ? '（已用）' : '' }}
+                      </option>
+                    </select>
+                    <span class="text-sm ml-2">種族加值 {{ createRaceBonus()[k] >= 0 ? '+' : '' }}{{ createRaceBonus()[k] }}</span>
+                    <span class="text-sm font-bold">總值 {{ createAbilityTotal(k) }}</span>
+                    <span class="text-sm text-gray-600 whitespace-nowrap">（調整值 {{ createAbilityModText(k) }}）</span>
+                  </div>
+                  <div v-if="createAbilityError(k)" :id="'create-ability-err-' + k" :data-create-ability-error="k" class="text-xs text-red-700 mt-1">{{ createAbilityError(k) }}</div>
+                </div>
+              </template>
+              <p class="text-xs text-gray-500">六項能力值範圍 3–20；驗證訊息會在離開輸入框或按下一步時顯示。</p>
+            </div>
+
+            <!-- 步驟 5：總覽 -->
+            <div v-if="createDraft.wizardStep === 4" data-step-panel="summary" class="space-y-3">
+              <div class="border border-gray-200 rounded-lg p-3 text-sm space-y-1">
+                <div><span class="text-gray-500">職業：</span>{{ createClassDef(createDraft.classKey)?.name_zh || '—' }}（1 級）</div>
+                <div><span class="text-gray-500">背景：</span>{{ createSelectedBg?.name || '—' }}<span v-if="createBgSkills.length">（{{ createBgSkills.join('、') }}）</span></div>
+                <div><span class="text-gray-500">種族／子種族：</span>{{ createDraft.race || '—' }} {{ createDraft.subrace ? '· ' + createDraft.subrace : '' }}</div>
+                <div><span class="text-gray-500">1 級 HP：</span>{{ createHpPreview }}</div>
+                <p v-if="createRaceHasChoose()" class="text-xs text-amber-800">此種族的自選加值請建立後到能力值頁調整</p>
+              </div>
+              <table class="w-full text-sm border border-gray-200">
+                <thead><tr><th class="text-left p-1">能力</th><th class="text-left p-1">基礎值</th><th class="text-left p-1">種族加值</th><th class="text-left p-1">總值</th><th class="text-left p-1">調整值</th></tr></thead>
+                <tbody>
+                  <tr v-for="k in ['str','dex','con','int','wis','cha']" :key="k" class="border-t border-gray-100">
+                    <td class="p-1">{{ ABILITY_ZH[k] || k }}</td>
+                    <td class="p-1">{{ createAbilityBase(k) }}</td>
+                    <td class="p-1">{{ createRaceBonus()[k] >= 0 ? '+' : '' }}{{ createRaceBonus()[k] }}</td>
+                    <td class="p-1 font-bold">{{ createAbilityTotal(k) }}</td>
+                    <td class="p-1">{{ createAbilityModText(k) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="space-y-2">
+                <label for="create-name" class="block text-xs font-bold text-gray-500">角色名稱（必填）</label>
+                <input id="create-name" data-create-name type="text" :value="createDraft.name" @input="createSetName($event.target.value)" class="w-full border border-gray-300 rounded-lg p-2 text-base">
+                <p v-if="!String(createDraft.name || '').trim()" class="text-xs text-red-700">請填寫角色名稱才可建立。</p>
+                <label for="create-alignment" class="block text-xs font-bold text-gray-500">陣營（選填）</label>
+                <select id="create-alignment" data-create-alignment :value="createDraft.alignment" @change="createSetAlignment($event.target.value)" class="w-full border border-gray-300 rounded-lg p-2 text-base bg-white">
+                  <option value="">— 未設定 —</option>
+                  <option v-for="a in ALIGNMENTS" :key="a" :value="a">{{ a }}</option>
+                </select>
+              </div>
+              <button type="button" data-create-submit @click="createSubmit" :disabled="!createCanSubmit" :aria-disabled="!createCanSubmit" class="px-4 py-2 rounded-lg text-sm font-bold text-white" :class="createCanSubmit ? 'bg-green-600' : 'bg-gray-300 cursor-not-allowed'">建立角色</button>
+            </div>
+
+            <!-- 底部導覽 -->
+            <div class="flex items-center justify-between border-t border-gray-100 pt-3">
+              <button type="button" @click="createPrev" :disabled="createDraft.wizardStep === 0" class="px-3 py-2 bg-gray-100 rounded-lg text-sm disabled:opacity-40">上一步</button>
+              <div class="flex gap-2">
+                <button type="button" @click="createDiscardDraft" class="px-3 py-2 bg-gray-100 rounded-lg text-sm">放棄草稿</button>
+                <button v-if="createDraft.wizardStep < 4" type="button" @click="createNext" :disabled="!createCanNext" class="px-3 py-2 bg-purple-600 text-white rounded-lg text-sm disabled:opacity-40">下一步</button>
+              </div>
+            </div>
+          </template>
+        </section>
       </template>
 
       <!-- 模塊：專屬角色管理 Dashboard -->

@@ -2028,6 +2028,7 @@
           switch(currentView.value) {
             case 'dashboard': return '個人儀表板';
             case 'characters': return '我的角色';
+            case 'create': return '建角精靈';
             case 'worlds': return '冒險世界';
             case 'session': return '出團';
             case 'settings': return '設定';
@@ -2871,6 +2872,442 @@
           familiarImport.pickerOpen = false;
         };
 
+        /* ===== U3 建角精靈（純邏輯在 shared/creation-wizard.js） ===== */
+        const CW = (typeof window !== 'undefined' && window.DND5E_CREATION_WIZARD) || null;
+        const CREATE_STEPS = [
+          { key: 'class', label: '職業' },
+          { key: 'background', label: '背景' },
+          { key: 'race', label: '種族與子種族' },
+          { key: 'abilities', label: '能力值' },
+          { key: 'summary', label: '總覽' }
+        ];
+        const CREATE_DRAFT_KEY = 'dnd_creation_draft_v1';
+
+        function createBlankDraft() {
+          return {
+            active: false, wizardStep: 0, classKey: '', background: '', customBackground: '',
+            race: '', subrace: '', abilityMode: 'manual',
+            abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+            arrayPool: [15, 14, 13, 12, 10, 8], arrayAssign: { str: '', dex: '', con: '', int: '', wis: '', cha: '' },
+            rollPool: [], rollAssign: { str: '', dex: '', con: '', int: '', wis: '', cha: '' },
+            abilityErrors: {}, name: '', alignment: '',
+            showDraftPrompt: false
+          };
+        }
+        const createDraft = ref(createBlankDraft());
+        const createStepEl = ref(null);
+
+        function createLoadDraft() {
+          try {
+            const raw = localStorage.getItem(CREATE_DRAFT_KEY);
+            if (!raw) return null;
+            const d = JSON.parse(raw);
+            if (!d || typeof d !== 'object') return null;
+            return d;
+          } catch (e) { return null; }
+        }
+        function createSaveDraft() {
+          try {
+            const d = createDraft.value;
+            if (!d || !d.active) return;
+            const copy = Object.assign({}, d, { showDraftPrompt: false });
+            localStorage.setItem(CREATE_DRAFT_KEY, JSON.stringify(copy));
+          } catch (e) {}
+        }
+        function createClearDraftStorage() {
+          try { localStorage.removeItem(CREATE_DRAFT_KEY); } catch (e) {}
+        }
+        function createDraftHasContent(d) {
+          return !!(d && (d.classKey || d.background || d.customBackground || d.race || d.subrace || d.name));
+        }
+
+        /* 職業卡資料（名稱、生命骰、主要屬性、豁免熟練；資料沒有就不顯示） */
+        function createClassDef(key) {
+          return (coreRules.CLASSES || []).find(c => String(c.name_en || '').toLowerCase() === String(key || '').toLowerCase()) || null;
+        }
+        function createClassSavesText(def) {
+          if (!def || !CW) return '';
+          const k = String(def.name_en || '').toLowerCase();
+          const list = CW.CLASS_SAVES[k] || [];
+          return list.map(x => CW.ABILITY_ZH[x] || x).join('、');
+        }
+        function createClassPrimaryText(def) {
+          if (!def) return '';
+          const raw = def.primary_abilities || def.primaryAbility || def.primary || '';
+          if (!raw) return '';
+          if (Array.isArray(raw)) return raw.map(x => CW.ABILITY_ZH[x] || x).join('、');
+          return String(raw);
+        }
+
+        /* 種族／子種族：沿用既有 buildSubraceMenu / subraceStoreLabel 規則（不另寫一套） */
+        const createSelectedRaceObj = computed(() => {
+          const nm = createDraft.value.race;
+          if (!nm) return null;
+          return (dataState.races || []).find(r => r && ((r.name_zh && r.name_zh === nm) || (r.name_en && r.name_en === nm))) || null;
+        });
+        const createSubraceMenu = computed(() => buildSubraceMenu(createDraft.value.race));
+        const createSelectedSubraceObj = computed(() => {
+          const nm = createDraft.value.subrace;
+          if (!nm) return null;
+          const hit = createSubraceMenu.value.find(o => sameSubraceOption(o.name, o.source, nm) || o.name === nm);
+          if (!hit) return null;
+          return findSubraceObj(createDraft.value.race, hit);
+        });
+        function findSubraceObj(raceName, opt) {
+          const parents = (dataState.races || []).filter(r => r && ((r.name_zh && r.name_zh === raceName) || (r.name_en && r.name_en === raceName)));
+          for (const p of parents) {
+            for (const s of (p.subraces || [])) {
+              if (!s) continue;
+              const nm = String(s.name_zh || s.name_en || '').trim();
+              if (!nm || nm !== opt.name) continue;
+              const src = s.source || p.source || '';
+              if (opt.source && String(src) !== String(opt.source)) continue;
+              return s;
+            }
+          }
+          return null;
+        }
+        function createRaceBonus() {
+          if (!CW) return { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
+          return CW.raceBonusTotal(createSelectedRaceObj.value, createSelectedSubraceObj.value);
+        }
+        function createRaceHasChoose() {
+          if (!CW) return false;
+          return CW.raceHasChoosableBonus(createSelectedRaceObj.value, createSelectedSubraceObj.value);
+        }
+        function createAbilityTotal(key) {
+          const d = createDraft.value;
+          const base = Number(d.abilities && d.abilities[key]);
+          const bonus = createRaceBonus()[key] || 0;
+          return (isFinite(base) ? base : 0) + bonus;
+        }
+
+        /* 步驟完成狀態與可否前進 */
+        function createStepComplete(idx) {
+          const d = createDraft.value;
+          if (idx === 1) return !!(d.classKey && createClassDef(d.classKey));
+          if (idx === 2) return !!(d.background || String(d.customBackground || '').trim());
+          if (idx === 3) return !!d.race;
+          if (idx === 4) return createAbilityValid();
+          if (idx === 5) return !!String(d.name || '').trim();
+          return true;
+        }
+        function createAbilityValid() {
+          const d = createDraft.value;
+          if (!CW) return false;
+          if (d.abilityMode === 'manual') return Object.keys(CW.validateScores(d.abilities)).length === 0;
+          if (d.abilityMode === 'pointbuy') {
+            const rem = CW.pointBuyRemaining(d.abilities);
+            return rem !== null && rem >= 0;
+          }
+          if (d.abilityMode === 'array') return CW.validateAssignment(d.arrayPool, d.arrayAssign).ok;
+          if (d.abilityMode === 'roll') return d.rollPool.length === 6 && CW.validateAssignment(d.rollPool, d.rollAssign).ok;
+          return false;
+        }
+        const createAbilityRemaining = computed(() => CW ? CW.pointBuyRemaining(createDraft.value.abilities) : null);
+        const createCanNext = computed(() => createStepComplete(createDraft.value.wizardStep));
+
+        /* 導覽 */
+        function createGoStep(idx) {
+          const d = createDraft.value;
+          const target = Number(idx);
+          if (!(target >= 0 && target <= 4)) return;
+          // 只能跳回已到過的步驟或下一步（不可越級跳過未完成）
+          if (target > d.wizardStep && !createCanNext.value) return;
+          if (target > d.wizardStep + 1) return;
+          d.wizardStep = target;
+          createSaveDraft();
+          Vue.nextTick(() => {
+            const el = createStepEl.value;
+            if (el && el.focus) el.focus();
+          });
+        }
+        function createNext() { createGoStep(createDraft.value.wizardStep + 1); }
+        function createPrev() { createGoStep(createDraft.value.wizardStep - 1); }
+        function createStepLabel(i) {
+          const done = createStepComplete(i + 1);
+          return done ? '已完成' : '未完成';
+        }
+
+        /* 開啟精靈 */
+        function openCreateWizard() {
+          const saved = createLoadDraft();
+          if (saved && createDraftHasContent(saved)) {
+            createDraft.value = Object.assign(createBlankDraft(), saved, { active: true, showDraftPrompt: true });
+          } else {
+            createDraft.value = createBlankDraft();
+            createDraft.value.active = true;
+            createDraft.value.showDraftPrompt = false;
+          }
+          switchView('create');
+          if (currentView.value !== 'create') currentView.value = 'create';
+          Vue.nextTick(() => { const el = createStepEl.value; if (el && el.focus) el.focus(); });
+        }
+        function createResumeDraft() {
+          const d = createDraft.value;
+          d.showDraftPrompt = false;
+          d.active = true;
+          createDraft.value = Object.assign(createBlankDraft(), d);
+          Vue.nextTick(() => { const el = createStepEl.value; if (el && el.focus) el.focus(); });
+        }
+        function createDiscardDraft() {
+          createClearDraftStorage();
+          const d = createDraft.value;
+          const fresh = createBlankDraft();
+          fresh.active = true;
+          createDraft.value = fresh;
+          Vue.nextTick(() => { const el = createStepEl.value; if (el && el.focus) el.focus(); });
+        }
+        function createDiscardAndClear() {
+          createDiscardDraft();
+        }
+
+        /* 步驟 1：職業 */
+        function createChooseClass(key) {
+          const d = createDraft.value;
+          d.classKey = key || '';
+          createSaveDraft();
+        }
+
+        /* 步驟 2：背景 */
+        function createChooseBackground(name) {
+          const d = createDraft.value;
+          d.background = name || '';
+          if (name) d.customBackground = '';
+          createSaveDraft();
+        }
+        function createSetCustomBackground(v) {
+          const d = createDraft.value;
+          d.customBackground = v || '';
+          if (d.customBackground) d.background = '';
+          createSaveDraft();
+        }
+        const createSelectedBg = computed(() => {
+          const d = createDraft.value;
+          if (d.customBackground && String(d.customBackground).trim()) {
+            return { name: String(d.customBackground).trim(), grantedSkills: [], note: '', custom: true };
+          }
+          if (!d.background) return null;
+          return (coreRules.BACKGROUNDS || []).find(b => b && b.name === d.background) || null;
+        });
+        const createBgSkills = computed(() => {
+          const b = createSelectedBg.value;
+          return (b && Array.isArray(b.grantedSkills)) ? b.grantedSkills : [];
+        });
+
+        /* 步驟 3：種族／子種族 */
+        function createChooseRace(name) {
+          const d = createDraft.value;
+          d.race = name || '';
+          if (d.subrace) {
+            const menu = buildSubraceMenu(d.race);
+            const keep = menu.some(o => sameSubraceOption(o.name, o.source, d.subrace) || o.name === d.subrace);
+            if (!keep) d.subrace = '';
+          }
+          createSaveDraft();
+        }
+        function createChooseSubrace(idOrName) {
+          const d = createDraft.value;
+          const menu = buildSubraceMenu(d.race);
+          if (!idOrName) { d.subrace = ''; createSaveDraft(); return; }
+          const opt = menu.find(o => o.id && o.id === idOrName) || menu.find(o => o.name === idOrName) || menu.find(o => o.label === idOrName);
+          if (!opt) return;
+          // 沿用 subraceStoreLabel 的現有字串規則：同名有歧義才寫「名（來源）」
+          const sameName = menu.filter(o => o.name === opt.name);
+          d.subrace = sameName.length <= 1 ? opt.name : (opt.name + '（' + (opt.source || '—') + '）');
+          createSaveDraft();
+        }
+
+        /* 步驟 4：能力值 */
+        function createSetAbilityMode(mode) {
+          const d = createDraft.value;
+          const prev = d.abilityMode;
+          d.abilityMode = mode;
+          d.abilityErrors = {};
+          if (mode === 'pointbuy') {
+            const cur = d.abilities || {};
+            const vals = Object.values(cur).map(Number);
+            const valid = vals.length === 6 && vals.every(v => CW && CW.pointBuyCost(v) !== null);
+            if (!valid) { d.abilities = { str: 8, dex: 8, con: 8, int: 8, wis: 8, cha: 8 }; }
+          } else if (mode === 'array') {
+            if (!Array.isArray(d.arrayPool) || d.arrayPool.length !== 6) d.arrayPool = [15, 14, 13, 12, 10, 8];
+            if (CW && CW.validateAssignment(d.arrayPool, d.arrayAssign).ok) {
+              d.abilities = Object.assign({}, d.arrayAssign);
+            } else {
+              d.arrayAssign = { str: '', dex: '', con: '', int: '', wis: '', cha: '' };
+            }
+          }
+          createSaveDraft();
+        }
+        function createSetAbility(key, val) {
+          const d = createDraft.value;
+          if (!CW || CW.ABILITY_KEYS.indexOf(key) === -1) return;
+          const n = val === '' || val === null ? '' : Number(val);
+          d.abilities[key] = n;
+          if (d.abilityMode !== 'manual') d.abilityMode = 'manual';
+          if (d.abilityErrors && d.abilityErrors[key]) {
+            const errs = CW.validateScores(d.abilities);
+            const next = Object.assign({}, d.abilityErrors);
+            if (errs[key]) next[key] = errs[key]; else delete next[key];
+            d.abilityErrors = next;
+          }
+          createSaveDraft();
+        }
+        function createBlurAbility(key) {
+          const d = createDraft.value;
+          if (!CW) return;
+          const errs = CW.validateScores(d.abilities);
+          const next = Object.assign({}, d.abilityErrors);
+          if (errs[key]) next[key] = errs[key]; else delete next[key];
+          d.abilityErrors = next;
+          createSaveDraft();
+        }
+        function createAbilityError(key) {
+          const e = createDraft.value.abilityErrors || {};
+          return e[key] || '';
+        }
+        function createValidateAllAbilities() {
+          const d = createDraft.value;
+          if (!CW) return false;
+          if (d.abilityMode === 'manual') {
+            const errs = CW.validateScores(d.abilities);
+            d.abilityErrors = errs;
+            return Object.keys(errs).length === 0;
+          }
+          d.abilityErrors = {};
+          return createAbilityValid();
+        }
+
+        /* 27 點購點加減 */
+        function createPointBuyStep(key, delta) {
+          const d = createDraft.value;
+          if (!CW || d.abilityMode !== 'pointbuy') return;
+          if (!CW.canPointBuyStep(d.abilities, key, delta)) return;
+          d.abilities[key] = Number(d.abilities[key]) + (delta > 0 ? 1 : -1);
+          createSaveDraft();
+        }
+        function createPointBuyDisabled(key, delta) {
+          const d = createDraft.value;
+          if (!CW) return true;
+          return !CW.canPointBuyStep(d.abilities, key, delta);
+        }
+
+        /* 標準陣列／擲骰：分配 */
+        function createAssignPool(key, val) {
+          const d = createDraft.value;
+          if (!CW || CW.ABILITY_KEYS.indexOf(key) === -1) return;
+          const v = val === '' || val === null ? '' : Number(val);
+          if (d.abilityMode === 'array') {
+            d.arrayAssign[key] = v;
+            if (CW.validateAssignment(d.arrayPool, d.arrayAssign).ok) {
+              d.abilities = { str: Number(d.arrayAssign.str), dex: Number(d.arrayAssign.dex), con: Number(d.arrayAssign.con), int: Number(d.arrayAssign.int), wis: Number(d.arrayAssign.wis), cha: Number(d.arrayAssign.cha) };
+            }
+          } else if (d.abilityMode === 'roll') {
+            d.rollAssign[key] = v;
+            if (CW.validateAssignment(d.rollPool, d.rollAssign).ok) {
+              d.abilities = { str: Number(d.rollAssign.str), dex: Number(d.rollAssign.dex), con: Number(d.rollAssign.con), int: Number(d.rollAssign.int), wis: Number(d.rollAssign.wis), cha: Number(d.rollAssign.cha) };
+            }
+          }
+          createSaveDraft();
+        }
+        function createPoolOptionLabel(p) {
+          const v = (p && typeof p === 'object') ? p.total : p;
+          return String(v);
+        }
+        function createPoolValue(p) {
+          return (p && typeof p === 'object') ? p.total : p;
+        }
+        function createAssignModel() {
+          const d = createDraft.value;
+          return d.abilityMode === 'roll' ? d.rollAssign : (d.abilityMode === 'array' ? d.arrayAssign : {});
+        }
+        // 已分配數值用過的次數（用於停用選項表示「每個數只用一次」）
+        function createPoolRemainingCount(val) {
+          const d = createDraft.value;
+          const pool = d.abilityMode === 'roll' ? d.rollPool : d.arrayPool;
+          const assign = d.abilityMode === 'roll' ? d.rollAssign : d.arrayAssign;
+          if (!Array.isArray(pool)) return 0;
+          const total = pool.filter(p => Number(createPoolValue(p)) === Number(val)).length;
+          const used = Object.keys(assign || {}).filter(k => assign[k] !== '' && assign[k] !== null && Number(assign[k]) === Number(val)).length;
+          return total - used;
+        }
+
+        /* 隨機擲骰 */
+        function createRollAbilities() {
+          const d = createDraft.value;
+          if (!CW) return;
+          d.rollPool = CW.rollAbilitySet(Math.random).map(r => r.total);
+          d.rollAssign = { str: '', dex: '', con: '', int: '', wis: '', cha: '' };
+          createSaveDraft();
+        }
+        function createRerollAbilities() {
+          const ok = typeof confirm === 'function' ? confirm('重擲會清空已分配的六項能力值，確定要重擲嗎？') : true;
+          if (!ok) return;
+          createRollAbilities();
+        }
+
+        /* 步驟 5：名稱與陣營 */
+        function createSetName(v) { createDraft.value.name = v || ''; createSaveDraft(); }
+        function createSetAlignment(v) { createDraft.value.alignment = v || ''; createSaveDraft(); }
+        const createCanSubmit = computed(() => {
+          const d = createDraft.value;
+          return !!(d && String(d.name || '').trim() && createStepComplete(1) && createStepComplete(2) && createStepComplete(3) && createStepComplete(4));
+        });
+
+        /* 建立角色：沿用 createNewChar 的存檔路徑（chars.push → selectedCharId → switchView('characters')） */
+        function createSubmit() {
+          if (!CW || !createCanSubmit.value) return false;
+          const d = createDraft.value;
+          const res = CW.buildCharacter({
+            name: d.name, classKey: d.classKey, background: d.background, customBackground: d.customBackground,
+            race: d.race, subrace: d.subrace, abilities: d.abilities, alignment: d.alignment,
+            abilityMode: d.abilityMode
+          }, { classes: coreRules.CLASSES, backgrounds: coreRules.BACKGROUNDS, races: dataState.races || [], skills: coreRules.SKILLS });
+          if (!res || !res.ok) { return false; }
+          const newChar = res.character;
+          chars.value.push(newChar);
+          selectedCharId.value = newChar.id;
+          createClearDraftStorage();
+          createDraft.value = createBlankDraft();
+          switchView('characters');
+          return true;
+        }
+
+        /* 總覽：HP 預覽值 */
+        const createHpPreview = computed(() => {
+          const d = createDraft.value;
+          const def = createClassDef(d.classKey);
+          if (!def || !CW) return 0;
+          const hd = CW.hitDieMax(def);
+          const conTotal = (Number(d.abilities && d.abilities.con) || 10) + (createRaceBonus().con || 0);
+          return Math.max(1, hd + CW.abilityMod(conTotal));
+        });
+        function createPreviewChar() {
+          const d = createDraft.value;
+          if (!CW) return null;
+          const res = CW.buildCharacter({
+            name: d.name || '預覽', classKey: d.classKey, background: d.background, customBackground: d.customBackground,
+            race: d.race, subrace: d.subrace, abilities: d.abilities, alignment: d.alignment
+          }, { classes: coreRules.CLASSES, backgrounds: coreRules.BACKGROUNDS, races: dataState.races || [], skills: coreRules.SKILLS });
+          return res && res.ok ? res.character : null;
+        }
+
+        /* 精靈模板用的顯示小幫手 */
+        const ABILITY_ZH_CREATE = { str: '力量', dex: '敏捷', con: '體質', int: '智力', wis: '感知', cha: '魅力' };
+        function createAbilityModText(key) {
+          const m = (CW ? CW.abilityMod(createAbilityTotal(key)) : 0);
+          return (m >= 0 ? '+' : '') + m;
+        }
+        function createAbilityBase(key) {
+          const v = Number(createDraft.value.abilities && createDraft.value.abilities[key]);
+          return isFinite(v) ? v : 0;
+        }
+        const createRaceBonusText = computed(() => {
+          const b = createRaceBonus();
+          const parts = Object.keys(b).filter(k => b[k]).map(k => (ABILITY_ZH_CREATE[k] || k) + ' ' + (b[k] > 0 ? '+' : '') + b[k]);
+          return parts.length ? parts.join('、') : '無固定加值';
+        });
+
         return {
           /* B 期升級精靈 */
           levelupData, levelupOpen, levelupStep, levelupError, levelupResult,
@@ -2974,6 +3411,18 @@ sendRoomRequest,
           viewTitle,
           switchView,
           openSessionSection,
+
+          /* U3 建角精靈 */
+          CREATE_STEPS, createDraft, createStepEl, createClassDef, createClassSavesText, createClassPrimaryText,
+          createSelectedRaceObj, createSubraceMenu, createSelectedSubraceObj, createRaceBonus, createRaceHasChoose,
+          createAbilityTotal, createStepComplete, createStepLabel, createAbilityValid, createAbilityRemaining, createCanNext,
+          createSelectedBg, createBgSkills, createCanSubmit, createHpPreview,
+          openCreateWizard, createResumeDraft, createDiscardDraft, createGoStep, createNext, createPrev,
+          createChooseClass, createChooseBackground, createSetCustomBackground, createChooseRace, createChooseSubrace,
+          createSetAbilityMode, createSetAbility, createBlurAbility, createAbilityError, createValidateAllAbilities,
+          createPointBuyStep, createPointBuyDisabled, createAssignPool, createAssignModel, createPoolOptionLabel, createPoolValue, createPoolRemainingCount,
+          createRollAbilities, createRerollAbilities, createSetName, createSetAlignment, createSubmit, createPreviewChar,
+          ABILITY_ZH: ABILITY_ZH_CREATE, createAbilityModText, createAbilityBase, createRaceBonusText,
 
           worlds,
           selectedWorldObj,
