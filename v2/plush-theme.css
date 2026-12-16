@@ -104,6 +104,14 @@ main input:focus, main select:focus, main textarea:focus { outline: 2px dashed #
 [data-lh-missing="1"] .timeline-level__badge { background: #fbecc4; color: #7a5314; }
 [data-lh-timeline] > li[data-lh-missing="1"] { border-style: dashed; }
 [data-cls-levels] > li[data-cls-missing="1"] { border-style: dashed; }
-[data-cls-levels] summary { list-style-position: outside; }
-[data-cls-levels] summary::-webkit-details-marker { color: var(--plum); }
+/* 特性 summary：原生三角形 outside 會懸到左側蓋住「N 級」徽章 → 改自繪 ::before 箭頭（緊貼文字、不外懸） */
+[data-cls-levels] summary { list-style: none; display: flex; align-items: flex-start; gap: .35em; }
+[data-cls-levels] summary::-webkit-details-marker { display: none; }
+[data-cls-levels] summary::before { content: ""; flex-shrink: 0; inline-size: .9em; block-size: .9em; margin-top: .2em;
+  background-color: var(--plum);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+  rotate: -90deg; }
+[data-cls-levels] details[open] > summary::before { rotate: 0deg; }
+@media (prefers-reduced-motion: no-preference) { [data-cls-levels] summary::before { transition: rotate .2s; } }
 @media (max-width: 420px) { .timeline-level__badge { min-width: 2.6em; font-size: .72rem; } }

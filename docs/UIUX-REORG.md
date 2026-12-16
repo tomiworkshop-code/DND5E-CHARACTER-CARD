@@ -170,3 +170,4 @@
 - 全站畫風是否走目前概念圖的羊皮紙／木框／封蠟、角色插畫方向？若希望偏其他美術風格，請提供參考圖。
 - 首頁預設載入何種資料**非目前決策事項**；先改善整體視覺。
 | 升級法術清單修正（2026-12-16，SW v40）：奧法詭術師／奧法騎士的 `expanded_class_list: wizard` 舊版被當成「全職業開放」，升級時戲法／法術混入 Psion、UA、牧師、德魯伊等全部 54 戲法／87 個 1 環；`level-rules.spellsAvailableFor` 改為改用該職業（wizard）的 `spell_index` 包含／排除名單（25 戲法／36 個 1 環），魔法奧秘仍全職業。升級精靈法術勾選：選滿後其餘勾選框停用並顯示「已選滿」，超額 change 事件會把原生勾選還原（舊版 Vue 狀態不變不重繪，畫面留勾像沒上限）；長法術名改換行不截斷。版本：SW `dnd-v2-v40`、`v2.9.9 · Build 1216.2`。回歸：`archive/dev-scratch/test_levelup_spell_pool.js`（新增，38 項）＋原 13 套全綠。未做：奧法騎士／詭術師的學派限制（防護／塑能、惑控／幻術）與詭術師必帶法師之手仍未強制 | level-rules |
+| 職業與等級排版修正（2026-12-16，SW v41）：① 特性 `summary` 原生三角形用 `list-style-position: outside` 會懸到左側蓋住「N 級」徽章 → 改 `list-style:none`＋自繪 `::before` mask 箭頭（緊貼文字、展開轉向、reduced-motion 才動畫）；② 頂部「升級」與頁內「升一級」重複 → 在職業與等級檢視頁隱藏頂部捷徑（`data-levelup-top`），其他分頁照常保留。版本：SW `dnd-v2-v41`、`v2.9.10 · Build 1216.3`。回歸：`archive/dev-scratch/test_layout_levels.js`（新增）＋`test_u2_level_page` 更新 | index.html / plush-theme.css |

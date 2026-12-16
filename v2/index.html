@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.9 · Build 1216.2';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.10 · Build 1216.3';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -291,7 +291,7 @@
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.9.9 · Build 1216.2
+          v2.9.10 · Build 1216.3
         </div>
       </div>
     </transition>
@@ -766,7 +766,8 @@
             </div>
 
             <div class="flex items-center gap-2 self-start md:self-auto">
-              <button type="button" @click="levelupGoToPage" :disabled="!levelupBtnEnabled" :aria-label="'前往職業與等級頁升級：' + (selectedChar?.name || '此角色')" :title="sessionMode === 'local' ? (levelupData.error || '前往「職業與等級」頁升級（本地單人世界）') : 'DM 託管世界只能預覽，請由 DM 升級'" class="text-sm px-3 py-1.5 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed">
+              <!-- 已在「職業與等級」檢視頁時，頁內已有「升一級」，頂部捷徑隱藏避免重複入口 -->
+              <button v-if="!(activeModule === 'classes' && !isEditMode)" data-levelup-top type="button" @click="levelupGoToPage" :disabled="!levelupBtnEnabled" :aria-label="'前往職業與等級頁升級：' + (selectedChar?.name || '此角色')" :title="sessionMode === 'local' ? (levelupData.error || '前往「職業與等級」頁升級（本地單人世界）') : 'DM 託管世界只能預覽，請由 DM 升級'" class="text-sm px-3 py-1.5 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed">
                 <plush-icon name="levelup"></plush-icon> 升級
               </button>
               <button type="button" id="level-history-btn" @click="levelHistoryOpen" class="text-sm px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition flex items-center gap-1">

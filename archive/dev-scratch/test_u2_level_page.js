@@ -96,6 +96,7 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
   ok('等級紀錄入口按鈕仍在', !!doc.querySelector('#level-history-btn') && /等級紀錄/.test(doc.querySelector('#level-history-btn').textContent));
 
   // ---- 2. 舊升級按鈕導向新頁 ----
+  vm.activeModule = 'story'; await wait(80);
   const topBtn = Array.from(doc.querySelectorAll('button')).find(b => /^\s*升級\s*$/.test((b.textContent || '').replace(/\s+/g, ' ').trim()) && !b.hasAttribute('data-levelup-start'));
   ok('頂部舊「升級」按鈕仍在', !!topBtn);
   const topLabel = topBtn ? (topBtn.getAttribute('aria-label') || '') : '';
@@ -104,6 +105,7 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
   if (topBtn) { topBtn.dispatchEvent(new w.Event('click')); await wait(150); }
   ok('點頂部升級按鈕 → 導向職業與等級頁', vm.activeModule === 'classes', vm.activeModule);
   ok('導向後角色頁職業區塊出現', !!doc.querySelector('[data-classes-timeline]'));
+  ok('在職業與等級檢視頁：頂部升級隱藏，只留頁內「升一級」', !doc.querySelector('[data-levelup-top]') && !!doc.querySelector('[data-classes-timeline] [data-levelup-start]'));
 
   // ---- 3. 按「升一級」→ 頁內展開第 2 級卡片（非獨立 modal） ----
   const addBtn2 = doc.querySelector('[data-classes-timeline] [data-levelup-start]');
@@ -209,7 +211,10 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
   ok('DM 世界「升一級」停用', !!dmAdd && dmAdd.disabled === true, dmAdd && dmAdd.disabled);
   const dmNote = doc.querySelector('[data-classes-timeline] [data-levelup-dm-note]');
   ok('DM 世界有唯讀文字說明', !!dmNote && /DM/.test(dmNote.textContent || ''), dmNote && dmNote.textContent);
-  ok('DM 世界頂部升級按鈕停用', !!topBtn && !!(doc.querySelector('button[aria-label*="升級"]') || {}).closest);
+  ok('DM 世界：職業與等級檢視頁不重複顯示頂部升級', !doc.querySelector('[data-levelup-top]'));
+  vm.activeModule = 'story'; await wait(100);
+  ok('DM 世界：其他分頁仍有頂部升級捷徑', !!doc.querySelector('[data-levelup-top]'));
+  vm.activeModule = 'classes'; await wait(100);
 
   // ---- 9. 滿級（20）不顯示「升一級」 ----
   const maxCh = w.DND5E_CHAR.defaultChar();
@@ -232,9 +237,9 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 
   // ---- 11. 版本字串與 SW ----
   const sw = fs.readFileSync(path.join(REPO, 'v2/service-worker.js'), 'utf8');
-  ok('SW CACHE = dnd-v2-v40', /const CACHE = 'dnd-v2-v40'/.test(sw), (sw.match(/const CACHE = '([^']+)'/) || [])[1]);
-  ok('index.html 版本字串 v2.9.9 · Build 1216.2', /v2\.9\.9 · Build 1216\.2/.test(html));
-  ok('側欄顯示版本與 APP_VERSION 一致（無舊版本字串）', !/Build 1210\.3|Build 1215\.1/.test(html) && (html.match(/v2\.9\.9 · Build 1216\.2/g)||[]).length >= 2);
+  ok('SW CACHE = dnd-v2-v41', /const CACHE = 'dnd-v2-v41'/.test(sw), (sw.match(/const CACHE = '([^']+)'/) || [])[1]);
+  ok('index.html 版本字串 v2.9.10 · Build 1216.3', /v2\.9\.10 · Build 1216\.3/.test(html));
+  ok('側欄顯示版本與 APP_VERSION 一致（無舊版本字串）', !/Build 1210\.3|Build 1215\.1/.test(html) && (html.match(/v2\.9\.10 · Build 1216\.3/g)||[]).length >= 2);
 
   finish();
 
