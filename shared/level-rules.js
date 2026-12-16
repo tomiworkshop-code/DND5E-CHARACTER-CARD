@@ -765,6 +765,79 @@ var conMod = data.conMod;
       { isNewClass: true, firstCharLevel: firstCharLevel, subclassLevel: subLevel });
   }
 
+  // ---- 三分之一施法者的學派限制（PHB：魔能騎士＝防護／塑能；詭術師＝惑控／幻術） ----
+  // 已知法術（1 環以上）須屬限定學派；3、8、14、20 級各給 1 個「不限學派」名額（累計）。
+  // 戲法不受學派限制；詭術師必須會「法師之手」。以累計名額判斷，換法術或補記錄都適用。
+  var SCHOOL_ZH = { A: '防護', C: '咒法', D: '預言', E: '惑控', V: '塑能', I: '幻術', N: '死靈', T: '變化', P: '靈能' };
+  var SCHOOL_RULES = {
+    fighter: { match: /eldritch\s*knight|魔能騎士|奧法騎士/i, schools: ['A', 'V'], label: '魔能騎士' },
+    rogue: { match: /arcane\s*trickster|詭術師/i, schools: ['E', 'I'], label: '詭術師', requiredCantrip: 'Mage Hand', requiredCantripZh: '法師之手' }
+  };
+  var ANY_SCHOOL_LEVELS = [3, 8, 14, 20];
+  function schoolRuleFor(classKey, subclass, level) {
+    var r = SCHOOL_RULES[key(classKey)];
+    level = Number(level) || 0;
+    if (!r || !subclass || !r.match.test(String(subclass)) || level < 3) return null;
+    var free = 0;
+    ANY_SCHOOL_LEVELS.forEach(function (l) { if (level >= l) free++; });
+    return {
+      class: key(classKey), label: r.label, schools: r.schools.slice(),
+      schoolsZh: r.schools.map(function (x) { return SCHOOL_ZH[x]; }),
+      anySchoolTotal: free, anySchoolLevels: ANY_SCHOOL_LEVELS.slice(),
+      requiredCantrip: r.requiredCantrip || null, requiredCantripZh: r.requiredCantripZh || null
+    };
+  }
+  function spellSchoolOf(spellsData, name) {
+    var list = (spellsData && spellsData.spells) || spellsData || [];
+    var low = String(name || '').trim().toLowerCase();
+    for (var i = 0; i < list.length; i++) {
+      var s = list[i];
+      if (s && String(s.name_en || s.name || '').toLowerCase() === low) return { school: s.school || null, level: Number(s.level) || 0 };
+    }
+    return null;
+  }
+  /**
+   * opts: { classKey, subclass, level, spells, priorKnown:[名], pickedKnown:[名], priorCantrips:[名], pickedCantrips:[名], checkCantrips:bool }
+   * 回傳 { ok:true, rule, offBefore, offPicked, offRemaining } 或 { ok:false, code, ... }；無限制時 rule=null。
+   */
+  function checkSchoolPicks(opts) {
+    opts = opts || {};
+    var rule = schoolRuleFor(opts.classKey, opts.subclass, opts.level);
+    if (!rule) return { ok: true, rule: null };
+    function isOff(n) {
+      var info = spellSchoolOf(opts.spells, n);
+      if (!info || !info.school || info.level === 0) return false; // 查不到或戲法：不計
+      return rule.schools.indexOf(info.school) === -1;
+    }
+    var seen = {};
+    var offBefore = 0;
+    (opts.priorKnown || []).forEach(function (n) { var k = String(n).toLowerCase(); if (seen[k]) return; seen[k] = 1; if (isOff(n)) offBefore++; });
+    var offPicked = 0;
+    (opts.pickedKnown || []).forEach(function (n) { if (isOff(n)) offPicked++; });
+    var remaining = Math.max(0, rule.anySchoolTotal - offBefore);
+    var base = { rule: rule, offBefore: offBefore, offPicked: offPicked, offRemaining: remaining };
+    if (offPicked > remaining) {
+      var r = { ok: false, code: 'SPELL_SCHOOL_LIMIT', need: remaining, got: offPicked };
+      Object.keys(base).forEach(function (k) { r[k] = base[k]; });
+      return r;
+    }
+    if (opts.checkCantrips && rule.requiredCantrip) {
+      var req = rule.requiredCantrip.toLowerCase();
+      var has = (opts.priorCantrips || []).concat(opts.pickedCantrips || []).some(function (n) { return String(n).toLowerCase() === req; });
+      if (!has) {
+        var r2 = { ok: false, code: 'SPELL_REQUIRED_CANTRIP', name: rule.requiredCantrip };
+        Object.keys(base).forEach(function (k) { r2[k] = base[k]; });
+        return r2;
+      }
+    }
+    base.ok = true;
+    return base;
+  }
+  function isOffSchool(rule, spell) {
+    if (!rule || !spell || !spell.school || !(Number(spell.level) > 0)) return false;
+    return rule.schools.indexOf(spell.school) === -1;
+  }
+
   var API = {
     CLASS_KEYS: CLASS_KEYS.slice(),
     FULL: FULL, HALF: HALF, THIRD_SLOTS: THIRD_SLOTS, PACT_LEVEL: PACT_LEVEL, PACT_COUNT: PACT_COUNT,
@@ -782,6 +855,10 @@ var conMod = data.conMod;
     hpGain: hpGain,
     planLevelUp: planLevelUp,
     resolveChoices: resolveChoices,
+    SCHOOL_ZH: SCHOOL_ZH,
+    schoolRuleFor: schoolRuleFor,
+    checkSchoolPicks: checkSchoolPicks,
+    isOffSchool: isOffSchool,
     isThirdCaster: function (cls, subclass, level) {
       return isThird({ key: key(cls), level: Number(level) || 1, subclass: subclass || null });
     }

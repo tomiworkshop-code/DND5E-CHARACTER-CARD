@@ -294,7 +294,7 @@ ok('SW ASSETS 含新檔且順序在 doll.js 前',
   sw.indexOf('parts-race-extras.js') > 0 && sw.indexOf('parts-race-extras.js') < sw.indexOf('doll.js') &&
   sw.indexOf('parts-race-dataset.js') > 0 && sw.indexOf('parts-race-dataset.js') < sw.indexOf('doll.js'));
 ok('SW 升版 >= dnd-v2-v35', Number((sw.match(/const CACHE = 'dnd-v2-v(\d+)'/) || [])[1]) >= 35, (sw.match(/const CACHE = '([^']+)'/) || [])[1]);
-ok('版本字串 >= v2.9.10 · Build 1216.3', Number((html.match(/Build (\d+)\.(\d+)/) || [])[2] || 0) >= 2 && /v2\.9\.10 · Build 1216\.3/.test(html));
+ok('版本字串 >= v2.9.11 · Build 1216.4', Number((html.match(/Build (\d+)\.(\d+)/) || [])[2] || 0) >= 2 && /v2\.9\.11 · Build 1216\.4/.test(html));
 
 group('7f. 新部件檔與圖層邊界');
 ok('index.html 在 doll.js 前載入 parts-race-forms.js / parts-race-feats.js',

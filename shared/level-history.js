@@ -752,6 +752,19 @@
       });
       } catch (ex) { if (ex && ex.code) spellFail = ex; else throw ex; }
       if (spellFail) return err(spellFail.code, spellFail);
+      // 魔能騎士／詭術師學派名額與必學戲法（只檢查本次實際驗過的組別）
+      if (!free && L.checkSchoolPicks) {
+        var chkK = !touched || touched.known === 1;
+        var chkC = (!touched || touched.cantrips === 1) && (reqS.cantrips || 0) > 0;
+        if (chkK || chkC) {
+          var priorK = [];
+          inf.entries.forEach(function (e) { if (e && e.level < level) var es = e.spells || {}; priorK = priorK.concat(arr(e.known), arr(e.spellbook), arr(es.known), arr(es.spellbook)); });
+          var scr = L.checkSchoolPicks({ classKey: clsK, subclass: ssub, level: level, spells: ctx.spells,
+            priorKnown: priorK, pickedKnown: chkK ? arr(sp.known) : [],
+            priorCantrips: Object.keys(seen0), pickedCantrips: arr(sp.cantrips), checkCantrips: chkC });
+          if (scr && !scr.ok) return err(scr.code, { need: scr.need, got: scr.got, name: scr.name });
+        }
+      }
     }
     return { ok: true };
   }

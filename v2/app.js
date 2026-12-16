@@ -448,6 +448,8 @@
             CHOICE_DUPLICATE: '有重複的選項。', CHOICE_NOT_AVAILABLE: '選項不符先決條件或不可選。',
             SPELL_UNDER: '法術數量不足。', SPELL_OVER: '法術數量超出上限。', SPELL_DUPLICATE: '法術重複。',
             SPELL_NOT_AVAILABLE: '法術不在本職業可選清單。', SPELL_ALREADY_KNOWN: '此戲法已會。',
+            SPELL_SCHOOL_LIMIT: '超出不限學派名額：魔能騎士須選防護或塑能系，詭術師須選惑控或幻術系（3、8、14、20 級各多 1 個不限學派名額）。',
+            SPELL_REQUIRED_CANTRIP: '詭術師的戲法必須包含「法師之手」。',
             ASI_SAME_ABILITY: '兩個屬性不可相同。', ABILITY_CAPPED: '屬性已達上限。', FEAT_INVALID: '專長不可選。',
             SUBCLASS_NOT_FOUND: '子職業名稱不合法。', UNMAPPED_CHOICE: '部分選項目前無法安全存檔，整個提交已取消。',
             HP_INVALID: 'HP 增加值須為 1 或以上的整數。'
@@ -549,6 +551,30 @@
         function levelupSpellFull(g) {
           return !!(g && g.count > 0 && ((levelupPartial.spells || {})[g.key] || []).length >= g.count);
         }
+        /* 魔能騎士／詭術師學派限制：學派中文、是否越界、越界名額是否用完 */
+        const levelupLR = () => (typeof window !== 'undefined' && window.DND5E_LEVEL_RULES) || null;
+        function levelupSchoolZh(s) {
+          const L = levelupLR();
+          return (s && s.school && L && L.SCHOOL_ZH && L.SCHOOL_ZH[s.school]) || '';
+        }
+        function levelupSpellOff(s) {
+          const step = levelupStep.value; const L = levelupLR();
+          return !!(step && step.schoolRule && L && L.isOffSchool && L.isOffSchool(step.schoolRule, s));
+        }
+        function levelupOffPicked() {
+          const step = levelupStep.value; if (!step || !step.schoolRule) return 0;
+          const opts = step.knownOptions || [];
+          return ((levelupPartial.spells || {}).known || []).filter(n => {
+            const s = opts.find(o => String(o.name_en).toLowerCase() === String(n).toLowerCase());
+            return s && levelupSpellOff(s);
+          }).length;
+        }
+        function levelupSpellBlocked(g, s) {
+          if (levelupHasPick((levelupPartial.spells || {})[g.key], s.name_en)) return false;
+          if (levelupSpellFull(g)) return true;
+          const step = levelupStep.value;
+          return !!(g.key === 'known' && step && step.schoolRule && levelupSpellOff(s) && levelupOffPicked() >= step.schoolRule.offRemaining);
+        }
         function levelupToggleSpell(group, name, ev) {
           const W = levelupWiz(); const st = levelupState.value; const step = levelupStep.value;
           if (!W || !st || !step || step.kind !== 'spells') return;
@@ -562,6 +588,14 @@
               if (ev && ev.target) ev.target.checked = false;
               levelupError.value = '已達應選數量，請先取消其他選項。';
               return;
+            }
+            if (group === 'known' && step.schoolRule) {
+              const sp = (step.knownOptions || []).find(o => String(o.name_en).toLowerCase() === String(name).toLowerCase());
+              if (sp && levelupSpellOff(sp) && levelupOffPicked() >= step.schoolRule.offRemaining) {
+                if (ev && ev.target) ev.target.checked = false;
+                levelupError.value = step.schoolRule.label + '的已知法術須為' + step.schoolRule.schoolsZh.join('或') + '系；不限學派名額已用完。';
+                return;
+              }
             }
             arr.push(name);
           } else arr.splice(i, 1);
@@ -848,7 +882,8 @@
             SUBCLASS_INVALID: '子職業名稱不合法。', SUBCLASS_WRONG_LEVEL: '只有子職業等級可設定子職業。',
             CHOICE_UNDER: '選項數量不足。', CHOICE_OVER: '選項數量超出上限。', CHOICE_DUPLICATE: '有重複的選項。',
             CHOICE_NOT_AVAILABLE: '選項不符合此級的先決條件或不在可選清單。', CHOICE_WRONG_LEVEL: '此選項並非本職業在此級取得。', SPELL_UNDER: '法術數量不足。', SPELL_OVER: '法術數量超出上限。',
-            SPELL_DUPLICATE: '法術重複。', SPELL_NOT_AVAILABLE: '法術不可選。', SPELL_ALREADY_KNOWN: '此戲法已會。'
+            SPELL_DUPLICATE: '法術重複。', SPELL_NOT_AVAILABLE: '法術不可選。', SPELL_ALREADY_KNOWN: '此戲法已會。',
+            SPELL_SCHOOL_LIMIT: '超出不限學派名額：魔能騎士須選防護或塑能系，詭術師須選惑控或幻術系。', SPELL_REQUIRED_CANTRIP: '詭術師的戲法必須包含「法師之手」。'
           };
           return map[code] || ('修改未完成（' + code + '）。');
         }
@@ -3735,7 +3770,7 @@
           /* B 期升級精靈 */
           levelupData, levelupOpen, levelupStep, levelupError, levelupResult,
           levelupBtnEnabled, levelupCanCommit, levelupSummary, levelupSelCharId,
-          levelupAsiA, levelupAsiB, levelupAsiMode, levelupAsiFeat, levelupPartial, levelupHasPick, levelupToggleChoice, levelupToggleSpell, levelupSpellFull, levelupRetryLoad,
+          levelupAsiA, levelupAsiB, levelupAsiMode, levelupAsiFeat, levelupPartial, levelupHasPick, levelupToggleChoice, levelupToggleSpell, levelupSpellFull, levelupSpellBlocked, levelupSpellOff, levelupSchoolZh, levelupOffPicked, levelupRetryLoad,
           openLevelupWizard, cancelLevelup, levelupChooseClass, levelupChooseSubclass,
           levelupApplyAsi, levelupNext, levelupPrev, commitLevelup,
           levelupClassName, levelupClassLevel, levelupOptionLabel, levelupAsiText,

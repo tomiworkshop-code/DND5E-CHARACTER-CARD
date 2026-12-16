@@ -544,6 +544,34 @@
     }
     return Object.keys(out).length ? out : null;
   }
+  /** 本職業目前已知的 1 環以上法術（學派名額用）：單職業取 spellbook；兼職取該職業 levelLog 的記錄。 */
+  function priorKnownForClass(state, d) {
+    var ch = findCharacter(state, d.characterId) || {};
+    var classes = ch.classes || [];
+    var mine = null;
+    classes.forEach(function (c) { if (clsKey(c) === d.className) mine = c; });
+    if (!mine) return [];
+    if (classes.length === 1) {
+      return (ch.spellbook || []).filter(function (x) { return x && Number(x.level) !== 0; }).map(spellName).filter(Boolean);
+    }
+    var out = [];
+    var lg = mine.levelLog && typeof mine.levelLog === 'object' ? mine.levelLog : {};
+    Object.keys(lg).forEach(function (lv) {
+      var sp = lg[lv] && lg[lv].spells;
+      if (sp) out = out.concat(arrOf(sp.known), arrOf(sp.spellbook));
+    });
+    return out;
+  }
+  function schoolCheck(state, d, subclass, nextLv, picked) {
+    var ch = findCharacter(state, d.characterId) || {};
+    var own = classCantrips(ch);
+    return L.checkSchoolPicks({
+      classKey: d.className, subclass: subclass, level: nextLv, spells: state._ctx.spells,
+      priorKnown: priorKnownForClass(state, d), pickedKnown: arrOf(picked && picked.known),
+      priorCantrips: Object.keys(own), pickedCantrips: arrOf(picked && picked.cantrips),
+      checkCantrips: true
+    });
+  }
   /** Build option lists / counts for a spells step. */
   function fillSpellDescriptor(state, st, s) {
     var d = state.draft;
@@ -579,6 +607,24 @@
     st.chosen.prepared = st.chosen.prepared || [];
     st.chosen.spellbook = st.chosen.spellbook || [];
     st.totals = s.totals || null;
+    // 魔能騎士／詭術師：學派限制與必學戲法（限定學派排前、必學戲法置頂）
+    var sc = L.checkSchoolPicks ? schoolCheck(state, d, subclass, nextLv, { known: [], cantrips: [] }) : { rule: null };
+    st.schoolRule = null;
+    if (sc && sc.rule) {
+      var rule = sc.rule;
+      var ownC = classCantrips(findCharacter(state, d.characterId) || {});
+      var needCantrip = !!(rule.requiredCantrip && st.counts.cantrips > 0 && !ownC[normSub(rule.requiredCantrip)]);
+      st.schoolRule = { label: rule.label, schools: rule.schools, schoolsZh: rule.schoolsZh, anySchoolTotal: rule.anySchoolTotal,
+        offBefore: sc.offBefore, offRemaining: sc.offRemaining,
+        requiredCantrip: needCantrip ? rule.requiredCantrip : null, requiredCantripZh: needCantrip ? rule.requiredCantripZh : null };
+      var offRank = function (x) { return L.isOffSchool(rule, x) ? 1 : 0; };
+      st.knownOptions = st.knownOptions.slice().sort(function (a, b) { return spellLv(a) - spellLv(b) || offRank(a) - offRank(b) || (spellName(a) < spellName(b) ? -1 : 1); });
+      if (needCantrip) {
+        var rq = normSub(rule.requiredCantrip);
+        st.cantripOptions = st.cantripOptions.filter(function (x) { return normSub(spellName(x)) === rq; })
+          .concat(st.cantripOptions.filter(function (x) { return normSub(spellName(x)) !== rq; }));
+      }
+    }
     return st;
   }
 
@@ -621,6 +667,12 @@
         if (!okSet[normSub(n)]) return err('SPELL_NOT_AVAILABLE', { group: g, name: n });
         picked[g].push(n);
       }
+    }
+    if (L.checkSchoolPicks) {
+      var sub2 = state.draft.pendingSubclass || (function () { var b = findBase(state.draft); return b && (b.subclass_en || b.subclass) || null; })();
+      var nl = state.draft.plan ? state.draft.plan.newLevel : 1;
+      var scr = schoolCheck(state, state.draft, sub2, nl, picked);
+      if (scr && !scr.ok) return err(scr.code, { need: scr.need, got: scr.got, name: scr.name, rule: scr.rule });
     }
     state.draft.spells = picked;
     settlePreview(state);

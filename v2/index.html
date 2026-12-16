@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.10 · Build 1216.3';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.11 · Build 1216.4';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -291,7 +291,7 @@
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.9.10 · Build 1216.3
+          v2.9.11 · Build 1216.4
         </div>
       </div>
     </transition>
@@ -1186,13 +1186,16 @@
 
                       <fieldset v-else-if="levelupStep.kind === 'spells'" id="lu-spell-options" class="border border-gray-200 rounded-lg p-3 space-y-3">
                         <legend class="text-sm font-bold text-gray-700 px-1">法術選擇</legend>
+                        <div v-if="levelupStep.schoolRule" data-lu-school-rule role="note" class="text-[11px] text-purple-900 bg-purple-50 border border-purple-100 rounded px-2 py-1.5 leading-relaxed">
+                          {{ levelupStep.schoolRule.label }}：已知法術須為<strong>{{ levelupStep.schoolRule.schoolsZh.join('或') }}系</strong>；3、8、14、20 級各多 1 個不限學派名額，目前剩 <strong data-lu-school-left>{{ Math.max(0, levelupStep.schoolRule.offRemaining - levelupOffPicked()) }}</strong> 個。戲法不限學派。<span v-if="levelupStep.schoolRule.requiredCantrip">戲法必須包含「{{ levelupStep.schoolRule.requiredCantripZh }}」。</span>
+                        </div>
                         <div v-for="g in levelupSpellGroups(levelupStep)" :key="g.key">
                           <div class="text-xs font-bold text-gray-600 mb-1" :data-lu-spell-count="g.key">{{ g.label }}（需 {{ g.count }}、已選 {{ (levelupPartial.spells[g.key] || []).length }}）<span v-if="g.count > 0 && (levelupPartial.spells[g.key] || []).length >= g.count" class="ml-1 font-normal text-green-700">已選滿；要換請先取消一個</span></div>
                           <div v-if="g.count === 0" class="text-[11px] text-gray-400">此類不需新增</div>
                           <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1">
-                            <label v-for="s in g.options" :key="g.key + s.name_en" class="flex items-start gap-1 text-xs px-1 py-1 rounded" :class="levelupSpellFull(g) && !levelupHasPick(levelupPartial.spells[g.key], s.name_en) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-50 cursor-pointer'">
-                              <input type="checkbox" :value="s.name_en" :data-lu-spell="g.key + ':' + s.name_en" :checked="levelupHasPick(levelupPartial.spells[g.key], s.name_en)" :disabled="levelupSpellFull(g) && !levelupHasPick(levelupPartial.spells[g.key], s.name_en)" @change="levelupToggleSpell(g.key, s.name_en, $event)" class="mt-0.5 shrink-0">
-                              <span class="min-w-0 break-words">{{ s.name_zh || s.name_en }}</span>
+                            <label v-for="s in g.options" :key="g.key + s.name_en" class="flex items-start gap-1 text-xs px-1 py-1 rounded" :class="levelupSpellBlocked(g, s) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-50 cursor-pointer'">
+                              <input type="checkbox" :value="s.name_en" :data-lu-spell="g.key + ':' + s.name_en" :checked="levelupHasPick(levelupPartial.spells[g.key], s.name_en)" :disabled="levelupSpellBlocked(g, s)" @change="levelupToggleSpell(g.key, s.name_en, $event)" class="mt-0.5 shrink-0">
+                              <span class="min-w-0 break-words">{{ s.name_zh || s.name_en }}<span v-if="g.key === 'cantrips' && levelupStep.schoolRule && levelupStep.schoolRule.requiredCantrip === s.name_en" data-lu-required class="ml-1 text-[10px] px-1 rounded bg-amber-100 text-amber-800">必選</span><span v-if="g.key === 'known' && levelupStep.schoolRule && levelupSchoolZh(s)" :data-lu-school="s.school" class="ml-1 text-[10px] px-1 rounded" :class="levelupSpellOff(s) ? 'bg-gray-100 text-gray-500' : 'bg-purple-100 text-purple-800'">{{ levelupSchoolZh(s) }}{{ levelupSpellOff(s) ? '・占不限學派名額' : '' }}</span></span>
                             </label>
                           </div>
                         </div>

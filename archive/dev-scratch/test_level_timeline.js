@@ -277,7 +277,7 @@ function txt(el) { return el ? el.textContent : ''; }
   // ---- 5. Service worker 版本與清單 ----
   const sw = fs.readFileSync(path.join(REPO, 'v2/service-worker.js'), 'utf8');
   ok('SW CACHE >= v36（本次 v37）', Number((sw.match(/const CACHE = 'dnd-v2-v(\d+)'/) || [])[1]) >= 36, (sw.match(/const CACHE = 'dnd-v2-v(\d+)'/) || [])[1]);
-  ok('版本字串 = v2.9.10 · Build 1216.3', /v2\.9\.10 · Build 1216\.3/.test(html));
+  ok('版本字串 = v2.9.11 · Build 1216.4', /v2\.9\.11 · Build 1216\.4/.test(html));
   ok('SW 仍含 app.js / plush-theme.css', sw.includes("'./app.js'") && sw.includes("'./plush-theme.css'"));
 
   finish();

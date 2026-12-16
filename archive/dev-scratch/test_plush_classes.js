@@ -173,8 +173,8 @@ const inOrder = (txt) => NEW9.every((c, i) => txt.indexOf('class-' + c + '.js') 
   (i === 0 || txt.indexOf('class-' + NEW9[i - 1] + '.js') < txt.indexOf('class-' + c + '.js')));
 ok('index.html 依序載入 9 檔且在 class-generic.js 之前', inOrder(html));
 ok('service-worker ASSETS 同樣依序載入 9 檔', inOrder(sw));
-ok('SW CACHE = dnd-v2-v41', /const CACHE = 'dnd-v2-v41'/.test(sw));
-ok('版本字串 v2.9.10 · Build 1216.3', /v2\.9\.10 · Build 1216\.3/.test(html));
+ok('SW CACHE = dnd-v2-v42', /const CACHE = 'dnd-v2-v42'/.test(sw));
+ok('版本字串 v2.9.11 · Build 1216.4', /v2\.9\.11 · Build 1216\.4/.test(html));
 const subInOrder = (txt) => B1.every((c) => txt.indexOf('subs-' + c + '.js') > txt.indexOf('class-' + c + '.js') &&
   txt.indexOf('subs-' + c + '.js') < (txt.indexOf('class-generic.js') > 0 ? txt.indexOf('class-generic.js') : txt.indexOf('doll.js') > 0 ? txt.indexOf('doll.js') : 1e9));
 ok('index.html 在各自 class 檔之後、class-generic.js 之前載入 7 個 subs-*.js', subInOrder(html));
