@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.7 · Build 1215.2';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.8 · Build 1216.1';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -291,7 +291,7 @@
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.9.7 · Build 1215.2
+          v2.9.8 · Build 1216.1
         </div>
       </div>
     </transition>
@@ -530,14 +530,179 @@
               <p class="text-xs text-gray-500">六項能力值範圍 3–20；驗證訊息會在離開輸入框或按下一步時顯示。</p>
             </div>
 
-            <!-- 步驟 5：總覽 -->
-            <div v-if="createDraft.wizardStep === 4" data-step-panel="summary" class="space-y-3">
+            <!-- 步驟 5：職業選擇（U3.1）：職業技能、1 級選項、子職業、法術、熟練、語言 -->
+            <div v-if="createDraft.wizardStep === 4" data-step-panel="choices" class="space-y-4">
+              <p class="text-sm text-gray-600">這一步補上 1 級角色缺的職業技能、1 級職業選項、法術、熟練與語言。全部選妥才能在下一步（總覽）建立角色。</p>
+              <div v-if="createDraft.choiceNotes" data-create-choices-note role="status" class="border border-amber-200 bg-amber-50 text-amber-900 rounded-lg p-2 text-sm">{{ createDraft.choiceNotes }}</div>
+
+              <!-- 職業選項總覽提示（選項未載入時） -->
+              <div v-if="!createChoicePlan || !createChoicePlan.ok" data-create-choices-unavailable class="border border-amber-200 bg-amber-50 text-amber-900 rounded-lg p-2 text-sm">升級規則資料載入失敗，無法計算 1 級職業選項。請回到儀表板再試。</div>
+
+              <template v-else>
+                <!-- 子職業（1 級就得選子職業的職業：由 planLevelUp 判斷，不寫死） -->
+                <fieldset v-if="createNeedsSubclass" data-create-subclass-fieldset class="border border-gray-200 rounded-lg p-3 text-sm space-y-2">
+                  <legend class="text-sm font-bold px-1">子職業（1 級必選）</legend>
+                  <p class="text-xs text-gray-500">此職業 1 級就要決定子職業，並帶入該子職業 1 級授予的法術。選錯可按其他選項更換；更換後不相符的選項會被清掉並提示。</p>
+                  <div class="space-y-1">
+                    <label v-for="s in createSubclassList" :key="'sub-' + s.name_en" class="flex items-start gap-2 border rounded-lg p-2 cursor-pointer" :class="createDraft.subclass === s.name_en ? 'border-purple-400 bg-purple-50' : 'border-gray-200 bg-white'">
+                      <input type="radio" name="create-subclass" :data-create-subclass="s.name_en" :value="s.name_en" :checked="createDraft.subclass === s.name_en" @change="createChooseSubclass(s.name_en)" :id="'create-subclass-' + s.name_en.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()">
+                      <span><span class="font-bold">{{ s.name_zh || s.name_en }}</span><span v-if="s.source" class="text-xs text-gray-500 ml-1">{{ s.source }}</span></span>
+                    </label>
+                  </div>
+                  <p v-if="createDraft.choicesAttempted && !createDraft.subclass" id="create-subclass-err" data-create-subclass-error class="text-xs text-red-700">請選一個子職業。</p>
+                </fieldset>
+
+                <!-- 職業技能 -->
+                <fieldset data-create-skill-fieldset :aria-describedby="createSkillError ? 'create-skill-err' : undefined" class="border border-gray-200 rounded-lg p-3 text-sm space-y-2">
+                  <legend class="text-sm font-bold px-1">職業技能（應選 {{ createSkillCount }} 項）</legend>
+                  <p class="text-xs text-gray-500">背景已具備的技能不能再選（顯示「已具備」並停用）；已達應選數量後其餘技能亦停用。</p>
+                  <p class="text-xs" data-create-skill-count :class="createSkillError ? 'text-red-700' : 'text-gray-600'">已選 {{ (createDraft.classSkills || []).length }} / {{ createSkillCount }} 項<span v-if="createSkillRemaining > 0">（還需 {{ createSkillRemaining }} 項）</span></p>
+                  <div class="grid grid-cols-2 gap-1">
+                    <label v-for="it in createSkillPool" :key="'sk-' + it.zh" :for="'create-skill-' + it.zh" class="flex items-center gap-2 border rounded-lg p-2" :class="it.bg ? 'border-gray-100 bg-gray-50 text-gray-400' : (createSkillChecked(it.zh) ? 'border-purple-400 bg-purple-50' : (createSkillDisabled(it.zh) ? 'border-gray-100 bg-gray-50 text-gray-400' : 'border-gray-200 bg-white'))">
+                      <input :id="'create-skill-' + it.zh" type="checkbox" :data-create-skill="it.zh" :checked="createSkillChecked(it.zh)" :disabled="createSkillDisabled(it.zh)" :aria-disabled="createSkillDisabled(it.zh) ? 'true' : 'false'" :aria-invalid="createSkillError ? 'true' : 'false'" :aria-describedby="createSkillError ? 'create-skill-err' : undefined" @change="createSkillToggle(it.zh, $event.target.checked)">
+                      <span>{{ it.zh }}<span v-if="it.bg" class="text-xs ml-1">（背景已具備）</span></span>
+                    </label>
+                  </div>
+                  <p v-if="createSkillError" id="create-skill-err" data-create-skill-error role="alert" class="text-xs text-red-700">{{ createSkillError }}</p>
+                </fieldset>
+
+                <!-- 1 級職業選項（class-choices.json advancement 含 1 的選項都出現） -->
+                <fieldset v-for="st in createChoiceSteps" :key="'ch-' + st.key" :data-create-choice-fieldset="st.key" :aria-describedby="createChoiceErrorFor(st) ? createChoiceErrorId(st) : undefined" class="border border-gray-200 rounded-lg p-3 text-sm space-y-2">
+                  <legend class="text-sm font-bold px-1">{{ createChoiceOptions(st).label_zh || st.label_zh || st.key }}（{{ createChoiceCount(st) }} 項）</legend>
+                  <p v-if="createChoiceOptions(st).help_zh" class="text-xs text-gray-500">{{ createChoiceOptions(st).help_zh }}</p>
+                  <p class="text-xs text-gray-600" :data-create-choice-count="st.key">{{ createChoiceCountLabel(st) }}</p>
+                  <template v-if="createChoiceOptions(st).freeText">
+                    <label :for="'create-choice-' + st.key" class="block text-xs text-gray-600">自填{{ createChoiceOptions(st).label_zh || st.key }}名稱</label>
+                    <input :id="'create-choice-' + st.key" type="text" :data-create-choice-input="st.key" :value="(createChoicePicked(st.key)[0] || '')" :aria-invalid="createChoiceErrorFor(st) ? 'true' : 'false'" :aria-describedby="createChoiceErrorFor(st) ? createChoiceErrorId(st) : undefined" @input="createChoiceFreeText(st, $event.target.value)" class="w-full border border-gray-300 rounded-lg p-2 text-base">
+                  </template>
+                  <template v-else>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
+                      <label v-for="o in createChoiceOptions(st).options" :key="st.key + ':' + o.name_en" :for="'create-choice-' + st.key + '-' + o.name_en.replace(/[^a-zA-Z0-9\u4e00-\u9fff]/g, '-')" class="flex items-center gap-2 border rounded-lg p-2" :class="createChoicePicked(st.key).some(x => String(x).toLowerCase() === String(o.name_en).toLowerCase()) ? 'border-purple-400 bg-purple-50' : 'border-gray-200 bg-white'">
+                        <input :id="'create-choice-' + st.key + '-' + o.name_en.replace(/[^a-zA-Z0-9\u4e00-\u9fff]/g, '-')" type="checkbox" :data-create-choice="st.key + ':' + o.name_en" :checked="createChoicePicked(st.key).some(x => String(x).toLowerCase() === String(o.name_en).toLowerCase())" :value="o.name_en" :aria-invalid="createChoiceErrorFor(st) ? 'true' : 'false'" :aria-describedby="createChoiceErrorFor(st) ? createChoiceErrorId(st) : undefined" @change="createChoiceToggle(st, o.name_en, $event.target.checked)">
+                        <span>{{ o.name_zh || o.name_en }}<span v-if="o.help_zh" class="block text-xs text-gray-500">{{ o.help_zh }}</span></span>
+                      </label>
+                    </div>
+                  </template>
+                  <p v-if="createChoiceErrorFor(st)" :id="createChoiceErrorId(st)" :data-create-choice-error="st.key" role="alert" class="text-xs text-red-700">{{ createChoiceErrorFor(st) }}</p>
+                </fieldset>
+
+                <!-- 法術（施法職業 1 級；無此法術步驟的職業不出現） -->
+                <fieldset v-if="createSpellStep" data-create-spell-fieldset class="border border-gray-200 rounded-lg p-3 text-sm space-y-3">
+                  <legend class="text-sm font-bold px-1">法術（1 級{{ createSpellStep.classNameZh }}）</legend>
+                  <div v-for="g in ['cantrips','known']" :key="'sp-' + g" v-show="createSpellCount(g) > 0" :data-create-spell-group="g" class="space-y-1">
+                    <p class="text-xs" :data-create-spell-count="g">
+                      {{ createSpellGroupName[g] }}（應選 {{ createSpellCount(g) }} 個，已選 {{ createSpellPicked(g).length }} 個）
+                    </p>
+                    <template v-if="g === 'cantrips'">
+                      <div class="grid grid-cols-2 gap-1">
+                        <label v-for="o in createCantripPool" :key="'cp-' + o.name_en" :for="'create-cantrip-' + o.name_en.replace(/[^a-zA-Z0-9]/g, '-')" class="flex items-center gap-2 border rounded-lg p-2" :class="createSpellPicked('cantrips').some(x => String(x).toLowerCase() === String(o.name_en).toLowerCase()) ? 'border-purple-400 bg-purple-50' : 'border-gray-200 bg-white'">
+                          <input :id="'create-cantrip-' + o.name_en.replace(/[^a-zA-Z0-9]/g, '-')" type="checkbox" :data-create-cantrip="o.name_en" :checked="createSpellPicked('cantrips').some(x => String(x).toLowerCase() === String(o.name_en).toLowerCase())" :aria-invalid="createSpellError('cantrips') ? 'true' : 'false'" :aria-describedby="createSpellError('cantrips') ? createSpellErrorId('cantrips') : undefined" @change="createSpellToggle('cantrips', o.name_en, $event.target.checked)">
+                          <span>{{ o.name_zh || o.name_en }}</span>
+                        </label>
+                      </div>
+                    </template>
+                    <template v-else>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
+                        <label v-for="o in createLevel1SpellPool" :key="g + '-' + o.name_en" :for="'create-spell-' + g + '-' + o.name_en.replace(/[^a-zA-Z0-9]/g, '-')" class="flex items-center gap-2 border rounded-lg p-2" :class="createSpellPicked(g).some(x => String(x).toLowerCase() === String(o.name_en).toLowerCase()) ? 'border-purple-400 bg-purple-50' : 'border-gray-200 bg-white'">
+                          <input :id="'create-spell-' + g + '-' + o.name_en.replace(/[^a-zA-Z0-9]/g, '-')" type="checkbox" :data-create-spell="g + ':' + o.name_en" :checked="createSpellPicked(g).some(x => String(x).toLowerCase() === String(o.name_en).toLowerCase())" :value="o.name_en" :aria-invalid="createSpellError(g) ? 'true' : 'false'" :aria-describedby="createSpellError(g) ? createSpellErrorId(g) : undefined" @change="createSpellToggle(g, o.name_en, $event.target.checked)">
+                          <span>{{ o.name_zh || o.name_en }}</span>
+                        </label>
+                      </div>
+                    </template>
+                    <p v-if="createSpellError(g)" :id="createSpellErrorId(g)" :data-create-spell-error="g" role="alert" class="text-xs text-red-700">{{ createSpellError(g) }}</p>
+                  </div>
+                  <div v-for="g in ['prepared','spellbook']" :key="'sp-' + g" v-show="createSpellCount(g) > 0" :data-create-spell-group="g" :data-create-spell-countonly="g" class="space-y-1">
+                    <p class="text-xs" :data-create-spell-count="g">
+                      {{ createSpellGroupName[g] }}：1 級可{{ g === 'prepared' ? '準備' : '抄寫' }} {{ createSpellCount(g) }} 個<span v-if="g === 'prepared'" class="block text-gray-500">準備型施法者只顯示數量與說明，不在創角時逐個選；建立後可在法術頁調整準備清單。</span><span v-else class="block text-gray-500">法師法術書 1 級可抄寫數量，建立後可在法術頁補選。</span>
+                    </p>
+                  </div>
+                </fieldset>
+
+                <!-- 種族語言與自選語言 -->
+                <fieldset data-create-lang-fieldset class="border border-gray-200 rounded-lg p-3 text-sm space-y-2">
+                  <legend class="text-sm font-bold px-1">語言</legend>
+                  <div class="space-y-1" data-create-lang-fixed>
+                    <p class="text-xs text-gray-500">種族語言（自動帶入）：</p>
+                    <p class="text-sm" data-create-lang-fixed-list>{{ createRaceLangFixed.length ? createRaceLangFixed.join('、') : '—' }}</p>
+                  </div>
+                  <div v-if="createRaceLangSelfPick > 0" data-create-lang-self class="space-y-1">
+                    <p class="text-xs text-gray-500">自選語言（應選 {{ createRaceLangSelfPick }} 種，已選 {{ (createDraft.raceLanguages || []).length }} 種）</p>
+                    <div class="grid grid-cols-2 gap-1">
+                      <label v-for="l in createLangOptions" :key="'lang-' + l" :for="'create-lang-' + l" class="flex items-center gap-2 border rounded-lg p-2" :class="(createDraft.raceLanguages || []).indexOf(l) !== -1 ? 'border-purple-400 bg-purple-50' : 'border-gray-200 bg-white'">
+                        <input :id="'create-lang-' + l" type="checkbox" :data-create-lang="l" :checked="(createDraft.raceLanguages || []).indexOf(l) !== -1" :aria-invalid="createLangError() ? 'true' : 'false'" :aria-describedby="createLangError() ? 'create-lang-err' : undefined" :disabled="createRaceLangFixed.indexOf(l) !== -1 || (createRaceLangSelfPick <= (createDraft.raceLanguages || []).length && (createDraft.raceLanguages || []).indexOf(l) === -1)" @change="createLangToggle(l, $event.target.checked)">
+                        <span>{{ l }}</span>
+                      </label>
+                    </div>
+                    <p v-if="createLangError()" id="create-lang-err" data-create-lang-error role="alert" class="text-xs text-red-700">{{ createLangError() }}</p>
+                  </div>
+                </fieldset>
+
+                <!-- 熟練（自動帶入） -->
+                <div class="border border-gray-200 rounded-lg p-3 text-sm space-y-1" data-create-prof-preview>
+                  <div class="font-bold">熟練（依職業自動帶入）</div>
+                  <div><span class="text-gray-500">護甲：</span>{{ createProficiencyPreview.armor.length ? createProficiencyPreview.armor.join('、') : '無' }}</div>
+                  <div><span class="text-gray-500">武器：</span>{{ createProficiencyPreview.weapons.length ? createProficiencyPreview.weapons.join('、') : '無' }}</div>
+                  <div><span class="text-gray-500">工具：</span>{{ createProficiencyPreview.tools.length ? createProficiencyPreview.tools.join('、') : '無' }}</div>
+                </div>
+              </template>
+            </div>
+
+            <!-- 步驟 6：總覽 -->
+            <div v-if="createDraft.wizardStep === 5" data-step-panel="summary" class="space-y-3">
               <div class="border border-gray-200 rounded-lg p-3 text-sm space-y-1">
-                <div><span class="text-gray-500">職業：</span>{{ createClassDef(createDraft.classKey)?.name_zh || '—' }}（1 級）</div>
+                <div><span class="text-gray-500">職業：</span>{{ createClassDef(createDraft.classKey)?.name_zh || '—' }}（1 級）<span v-if="createDraft.subclass"> · 子職業：{{ createSubclassChosenLabel }}</span></div>
                 <div><span class="text-gray-500">背景：</span>{{ createSelectedBg?.name || '—' }}<span v-if="createBgSkills.length">（{{ createBgSkills.join('、') }}）</span></div>
                 <div><span class="text-gray-500">種族／子種族：</span>{{ createDraft.race || '—' }} {{ createDraft.subrace ? '· ' + createDraft.subrace : '' }}</div>
                 <div><span class="text-gray-500">1 級 HP：</span>{{ createHpPreview }}</div>
                 <p v-if="createRaceHasChoose()" class="text-xs text-amber-800">此種族的自選加值請建立後到能力值頁調整</p>
+              </div>
+              <div class="border border-gray-200 rounded-lg p-3 text-sm space-y-2" data-create-summary-choices>
+                <div data-create-summary-skills>
+                  <div class="font-bold">技能</div>
+                  <div v-if="createBgSkills.length || (createDraft.classSkills || []).length" class="space-y-1">
+                    <div v-for="zh in createBgSkills" :key="'ss-bg-' + zh"><span class="text-gray-700">{{ zh }}</span><span class="text-xs text-gray-500 ml-1">（背景）</span></div>
+                    <div v-for="zh in (createDraft.classSkills || [])" :key="'ss-cl-' + zh"><span class="text-gray-700">{{ zh }}</span><span class="text-xs text-gray-500 ml-1">（職業）</span></div>
+                  </div>
+                  <div v-else class="text-xs text-gray-400">尚未選技能</div>
+                </div>
+                <div data-create-summary-expertise>
+                  <div class="font-bold">專精（熟練加倍）</div>
+                  <div v-if="createChoicePicked('expertise').length">{{ createChoicePicked('expertise').join('、') }}</div>
+                  <div v-else class="text-xs text-gray-400">無</div>
+                </div>
+                <div data-create-summary-class-choices>
+                  <div class="font-bold">職業選項（1 級）</div>
+                  <div v-if="createChoiceSteps.some(st => st.kind !== 'expertise')">
+                    <div v-for="st in createChoiceSteps.filter(st => st.kind !== 'expertise')" :key="'sum-ch-' + st.key"><span class="text-gray-500">{{ createChoiceOptions(st).label_zh || st.label_zh }}：</span>{{ createChoicePicked(st.key).map(n => createChoiceLabel(st, n)).join('、') || '—' }}</div>
+                  </div>
+                  <div v-else class="text-xs text-gray-400">此職業 1 級無職業選項</div>
+                </div>
+                <div data-create-summary-subclass>
+                  <div class="font-bold">子職業</div>
+                  <div v-if="createDraft.subclass">{{ createSubclassChosenLabel }}</div>
+                  <div v-else class="text-xs text-gray-400">{{ createNeedsSubclass ? '尚需選子職業' : '此職業 3 級起才選子職業' }}</div>
+                </div>
+                <div data-create-summary-spells>
+                  <div class="font-bold">法術</div>
+                  <template v-if="createSpellStep">
+                    <div v-if="createSubclassGrantSpells.length" data-create-summary-granted-spells><span class="text-gray-500">子職業授予（自動帶入）：</span>{{ createSubclassGrantSpells.map(n => createSpellNameZh(n)).join('、') }}</div>
+                    <div v-if="createSpellPicked('cantrips').length"><span class="text-gray-500">戲法：</span>{{ createSpellPicked('cantrips').map(n => createSpellNameZh(n)).join('、') }}</div>
+                    <div v-for="g in ['known','prepared','spellbook']" :key="'sum-sp-' + g" v-show="createSpellPicked(g).length"><span class="text-gray-500">{{ createSpellGroupName[g] }}：</span>{{ createSpellPicked(g).map(n => createSpellNameZh(n)).join('、') }}</div>
+                    <div class="text-xs text-gray-500">1 級法術位：{{ (createSpellStep.counts.cantrips ? '戲法 ' + createSpellStep.counts.cantrips + ' 個' : '') }}{{ createSpellStep.counts.known ? ' · 已知 ' + createSpellStep.counts.known : '' }}{{ createSpellStep.counts.prepared ? ' · 可準備 ' + createSpellStep.counts.prepared : '' }}{{ createSpellStep.counts.spellbook ? ' · 法術書 ' + createSpellStep.counts.spellbook : '' }}</div>
+                  </template>
+                  <div v-else class="text-xs text-gray-400">此職業 1 級尚未能施法</div>
+                </div>
+                <div data-create-summary-proficiencies>
+                  <div class="font-bold">熟練</div>
+                  <div><span class="text-gray-500">護甲：</span>{{ createProficiencyPreview.armor.length ? createProficiencyPreview.armor.join('、') : '無' }}</div>
+                  <div><span class="text-gray-500">武器：</span>{{ createProficiencyPreview.weapons.length ? createProficiencyPreview.weapons.join('、') : '無' }}</div>
+                  <div><span class="text-gray-500">工具：</span>{{ createProficiencyPreview.tools.length ? createProficiencyPreview.tools.join('、') : '無' }}</div>
+                </div>
+                <div data-create-summary-languages>
+                  <div class="font-bold">語言</div>
+                  <div>{{ createRaceLangFixed.concat(createDraft.raceLanguages || []).join('、') || '—' }}</div>
+                  <div v-if="createRaceLangSelfPick > (createDraft.raceLanguages || []).length" class="text-xs text-amber-800">向缺 {{ createRaceLangSelfPick - (createDraft.raceLanguages || []).length }} 種自選語言，請回上一步補選。</div>
+                </div>
               </div>
               <table class="w-full text-sm border border-gray-200">
                 <thead><tr><th class="text-left p-1">能力</th><th class="text-left p-1">基礎值</th><th class="text-left p-1">種族加值</th><th class="text-left p-1">總值</th><th class="text-left p-1">調整值</th></tr></thead>
@@ -569,7 +734,7 @@
               <button type="button" @click="createPrev" :disabled="createDraft.wizardStep === 0" class="px-3 py-2 bg-gray-100 rounded-lg text-sm disabled:opacity-40">上一步</button>
               <div class="flex gap-2">
                 <button type="button" @click="createDiscardDraft" class="px-3 py-2 bg-gray-100 rounded-lg text-sm">放棄草稿</button>
-                <button v-if="createDraft.wizardStep < 4" type="button" @click="createNext" :disabled="!createCanNext" class="px-3 py-2 bg-purple-600 text-white rounded-lg text-sm disabled:opacity-40">下一步</button>
+                <button v-if="createDraft.wizardStep < 5" type="button" @click="createNext" :disabled="!createCanNext" class="px-3 py-2 bg-purple-600 text-white rounded-lg text-sm disabled:opacity-40">下一步</button>
               </div>
             </div>
           </template>

@@ -232,9 +232,9 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 
   // ---- 11. 版本字串與 SW ----
   const sw = fs.readFileSync(path.join(REPO, 'v2/service-worker.js'), 'utf8');
-  ok('SW CACHE = dnd-v2-v38', /const CACHE = 'dnd-v2-v38'/.test(sw), (sw.match(/const CACHE = '([^']+)'/) || [])[1]);
-  ok('index.html 版本字串 v2.9.7 · Build 1215.2', /v2\.9\.7 · Build 1215\.2/.test(html));
-  ok('側欄顯示版本與 APP_VERSION 一致（無舊版本字串）', !/Build 1210\.3|Build 1215\.1/.test(html) && (html.match(/v2\.9\.7 · Build 1215\.2/g)||[]).length >= 2);
+  ok('SW CACHE = dnd-v2-v39', /const CACHE = 'dnd-v2-v39'/.test(sw), (sw.match(/const CACHE = '([^']+)'/) || [])[1]);
+  ok('index.html 版本字串 v2.9.8 · Build 1216.1', /v2\.9\.8 · Build 1216\.1/.test(html));
+  ok('側欄顯示版本與 APP_VERSION 一致（無舊版本字串）', !/Build 1210\.3|Build 1215\.1/.test(html) && (html.match(/v2\.9\.8 · Build 1216\.1/g)||[]).length >= 2);
 
   finish();
 

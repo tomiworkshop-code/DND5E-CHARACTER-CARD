@@ -2879,6 +2879,7 @@
           { key: 'background', label: '背景' },
           { key: 'race', label: '種族與子種族' },
           { key: 'abilities', label: '能力值' },
+          { key: 'choices', label: '職業選擇' },
           { key: 'summary', label: '總覽' }
         ];
         const CREATE_DRAFT_KEY = 'dnd_creation_draft_v1';
@@ -2891,6 +2892,12 @@
             arrayPool: [15, 14, 13, 12, 10, 8], arrayAssign: { str: '', dex: '', con: '', int: '', wis: '', cha: '' },
             rollPool: [], rollAssign: { str: '', dex: '', con: '', int: '', wis: '', cha: '' },
             abilityErrors: {}, name: '', alignment: '',
+            /* U3.1 第 6 步（職業選擇）：classSkills 技能、expertise 專精、classChoices 1 級選項、
+             * subclass 子職業(en)、spells { cantrips, known, prepared, spellbook }、raceLanguages 自選語言、
+             * choiceNotes 改動提示、choicesErrors 欄位驗證錯誤、choicesAttempted 是否已按下一步 */
+            classSkills: [], expertise: [], classChoices: {}, subclass: '',
+            spells: { cantrips: [], known: [], prepared: [], spellbook: [] },
+            raceLanguages: [], choiceNotes: '', choicesErrors: {}, choicesAttempted: false,
             showDraftPrompt: false
           };
         }
@@ -2982,14 +2989,15 @@
           return (isFinite(base) ? base : 0) + bonus;
         }
 
-        /* 步驟完成狀態與可否前進 */
+        /* 步驟完成狀態與可否前進（共 6 步：0 職業、1 背景、2 種族、3 能力值、4 職業選擇、5 總結） */
         function createStepComplete(idx) {
           const d = createDraft.value;
           if (idx === 1) return !!(d.classKey && createClassDef(d.classKey));
           if (idx === 2) return !!(d.background || String(d.customBackground || '').trim());
           if (idx === 3) return !!d.race;
           if (idx === 4) return createAbilityValid();
-          if (idx === 5) return !!String(d.name || '').trim();
+          if (idx === 5) return createChoicesValid();
+          if (idx === 6) return !!String(d.name || '').trim();
           return true;
         }
         function createAbilityValid() {
@@ -3005,13 +3013,13 @@
           return false;
         }
         const createAbilityRemaining = computed(() => CW ? CW.pointBuyRemaining(createDraft.value.abilities) : null);
-        const createCanNext = computed(() => createStepComplete(createDraft.value.wizardStep));
+        const createCanNext = computed(() => createStepComplete(createDraft.value.wizardStep + 1));
 
         /* 導覽 */
         function createGoStep(idx) {
           const d = createDraft.value;
           const target = Number(idx);
-          if (!(target >= 0 && target <= 4)) return;
+          if (!(target >= 0 && target <= 5)) return;
           // 只能跳回已到過的步驟或下一步（不可越級跳過未完成）
           if (target > d.wizardStep && !createCanNext.value) return;
           if (target > d.wizardStep + 1) return;
@@ -3022,8 +3030,62 @@
             if (el && el.focus) el.focus();
           });
         }
-        function createNext() { createGoStep(createDraft.value.wizardStep + 1); }
+        function createNext() {
+          const d = createDraft.value;
+          /* 在職業選擇步驟：未完成時按下「下一步」才顯示錯誤文字（不即時） */
+          if (d.wizardStep === 4 && !createChoicesValid()) {
+            d.choicesAttempted = true;
+            createSaveDraft();
+            return;
+          }
+          createGoStep(d.wizardStep + 1);
+        }
         function createPrev() { createGoStep(createDraft.value.wizardStep - 1); }
+        /* 職業技能選取（checkbox；背景已技能停用；數量達上限後其餘不可再選） */
+        function createSkillToggle(zh, checked) {
+          const d = createDraft.value;
+          if (!CW) return;
+          const key = CW.skillKey(zh);
+          if (createBgSkillKeys().indexOf(key) !== -1) return; // 背景已具備不可選
+          const cur = (d.classSkills || []).slice();
+          const i = cur.findIndex(x => CW.skillKey(x) === key);
+          if (checked === undefined) checked = i === -1;
+          if (checked) {
+            if (i !== -1) return;
+            if (cur.length >= createSkillCount.value) return;
+            cur.push(zh);
+          } else if (i !== -1) cur.splice(i, 1);
+          /* 專精須以熟練為前提：若取消的職業技能正在專精清單中且也不再由背景提供 → 一併清掉並提示 */
+          let note = '';
+          const expNow = ((d.classChoices || {}).expertise || d.expertise || []);
+          if (!checked && expNow.length) {
+            const stillProf = cur.map(s => CW.skillKey(s)).indexOf(key) !== -1 || createBgSkillKeys().indexOf(key) !== -1;
+            if (!stillProf && expNow.map(x => CW.skillKey(x)).indexOf(key) !== -1) {
+              const keptExp = expNow.filter(x => CW.skillKey(x) !== key);
+              d.expertise = keptExp.slice();
+              d.classChoices = Object.assign({}, d.classChoices, { expertise: keptExp.slice() });
+              note = '「' + zh + '」已取消熟練，專精也一併清掉。';
+            }
+          }
+          d.classSkills = cur;
+          if (note) d.choiceNotes = note;
+          createSaveDraft();
+        }
+        function createSkillChecked(zh) {
+          if (!CW) return false;
+          const key = CW.skillKey(zh);
+          return (createDraft.value.classSkills || []).some(x => CW.skillKey(x) === key);
+        }
+        function createSkillDisabled(zh) {
+          if (!CW) return true;
+          const key = CW.skillKey(zh);
+          if (createBgSkillKeys().indexOf(key) !== -1) return true;
+          if (createSkillChecked(zh)) return false;
+          return (createDraft.value.classSkills || []).length >= createSkillCount.value;
+        }
+        /* 字體大小：技能項的 aria-label 由 <label for> 提供；錯誤區塊 id */
+        function createChoiceErrorId(step) { return 'create-choice-err-' + (step && step.key ? step.key : 'x'); }
+        function createSpellErrorId(group) { return 'create-spell-err-' + group; }
         function createStepLabel(i) {
           const done = createStepComplete(i + 1);
           return done ? '已完成' : '未完成';
@@ -3065,6 +3127,8 @@
         /* 步驟 1：職業 */
         function createChooseClass(key) {
           const d = createDraft.value;
+          const prev = d.classKey;
+          if (prev && prev !== key) createInvalidateChoices('已更換職業');
           d.classKey = key || '';
           createSaveDraft();
         }
@@ -3072,14 +3136,18 @@
         /* 步驟 2：背景 */
         function createChooseBackground(name) {
           const d = createDraft.value;
+          const prev = d.background;
           d.background = name || '';
           if (name) d.customBackground = '';
+          if (prev !== d.background) createReconcileAfterBackground();
           createSaveDraft();
         }
         function createSetCustomBackground(v) {
           const d = createDraft.value;
+          const prev = d.background;
           d.customBackground = v || '';
           if (d.customBackground) d.background = '';
+          if (prev !== d.background) createReconcileAfterBackground();
           createSaveDraft();
         }
         const createSelectedBg = computed(() => {
@@ -3094,6 +3162,339 @@
           const b = createSelectedBg.value;
           return (b && Array.isArray(b.grantedSkills)) ? b.grantedSkills : [];
         });
+
+        /* ===== U3.1 第 6 步「職業選擇」：技能、專精、1 級選項、子職業、法術、熟練、語言 =====
+         * 選項／法術規則全部重用 shared/creation-wizard.js → level-rules.planLevelUp / spellsAvailableFor，
+         * 不另寫平行規則；寫入形狀同升級精靈（classes[].choices / subclass / cantrips / spellbook）。 */
+        const createClassChoicesData = () => (levelupData && levelupData.choices) || null;
+        /* 技能底稿：背景技能不重複、正規化為背景技能 key */
+        function createBgSkillKeys() {
+          if (!CW) return [];
+          return (createBgSkills.value || []).map(s => CW.skillKey(s));
+        }
+        const createChoicePlan = computed(() => {
+          const d = createDraft.value;
+          if (!CW || !d.classKey) return null;
+          const cc = createClassChoicesData();
+          if (!cc) return null;
+          return CW.levelOnePlan({
+            classKey: d.classKey, subclass: d.subclass || '', abilities: d.abilities,
+            background: d.background, customBackground: d.customBackground, race: d.race, subrace: d.subrace,
+            classSkills: d.classSkills, expertise: d.expertise
+          }, { classes: coreRules.CLASSES, backgrounds: coreRules.BACKGROUNDS, races: dataState.races || [], skills: coreRules.SKILLS },
+            { classChoices: cc });
+        });
+        /* 本職業可選技能池（含「任何技能」全部 18 項），背景已具備的額外標記 */
+        const createSkillPool = computed(() => {
+          const def = createClassDef(createDraft.value.classKey);
+          if (!CW || !def) return [];
+          const all = CW.classSkillOptions(def, { classes: coreRules.CLASSES, skills: coreRules.SKILLS });
+          const bg = createBgSkillKeys();
+          return all.map(zh => ({ zh, bg: bg.indexOf(CW.skillKey(zh)) !== -1 }));
+        });
+        const createSkillCount = computed(() => {
+          const def = createClassDef(createDraft.value.classKey);
+          return (CW && def) ? CW.classSkillCount(def) : 0;
+        });
+        const createSkillRemaining = computed(() => Math.max(0, createSkillCount.value - ((createDraft.value.classSkills || []).length)));
+        const createSkillError = computed(() => {
+          const d = createDraft.value;
+          if (!d.choicesAttempted) return '';
+          const n = (d.classSkills || []).length;
+          const need = createSkillCount.value;
+          if (n < need) return '還需選 ' + (need - n) + ' 項職業技能（應選 ' + need + ' 項，已選 ' + n + ' 項）。';
+          if (n > need) return '已超過應選數量（應選 ' + need + ' 項）。';
+          return '';
+        });
+        /* 1 級選項步驟（planLevelUp 已把法術步驟分離出來，這裡只看 choice 步） */
+        const createChoiceSteps = computed(() => {
+          const plan = createChoicePlan.value;
+          if (!plan || !plan.ok) return [];
+          return (plan.steps || []).filter(s => s.type === 'choice');
+        });
+        const createNeedsSubclass = computed(() => !!(createChoicePlan.value && createChoicePlan.value.ok && createChoicePlan.value.needsSubclass));
+        const createSubclassList = computed(() => (createChoicePlan.value && createChoicePlan.value.ok) ? (createChoicePlan.value.subclasses || []) : []);
+        const createSubclassChosenLabel = computed(() => {
+          const hit = createSubclassList.value.find(s => String(s.name_en).toLowerCase() === String(createDraft.value.subclass || '').toLowerCase());
+          return hit ? (hit.name_zh || hit.name_en) : (createDraft.value.subclass || '');
+        });
+        /* 每一個 choice step 的選項清單（含專精規則）；回傳給模板 */
+        function createChoiceOptions(step) {
+          if (!CW || !step) return { kind: step && step.kind, label_zh: step && step.label_zh, help_zh: '', options: [], freeText: false };
+          return CW.choiceStepOptions(step, createDraft.value,
+            { classes: coreRules.CLASSES, backgrounds: coreRules.BACKGROUNDS, races: dataState.races || [], skills: coreRules.SKILLS },
+            { classChoices: createClassChoicesData(), classKey: createChoicePlan.value ? createChoicePlan.value.classKey : '' });
+        }
+        function createChoiceLabel(step, name) {
+          const o = createChoiceOptions(step);
+          return CW ? CW.choiceOptionLabel({ options: o.options }, name) : name;
+        }
+        function createChoicePicked(stepKey) {
+          const d = createDraft.value;
+          return ((d.classChoices || {})[stepKey] || []).slice();
+        }
+        function createChoiceCount(step) {
+          return Number(step && step.count) || 0;
+        }
+        function createChoiceToggle(step, name, checked) {
+          const d = createDraft.value;
+          const key = step && step.key;
+          if (!key || !CW) return;
+          const cur = createChoicePicked(key);
+          const low = String(name || '').toLowerCase();
+          const i = cur.findIndex(x => String(x).toLowerCase() === low);
+          if (checked === undefined) checked = i === -1;
+          if (checked) { if (i === -1) { if (cur.length >= createChoiceCount(step)) return; cur.push(name); } }
+          else if (i !== -1) cur.splice(i, 1);
+          d.classChoices = Object.assign({}, d.classChoices, { [key]: cur });
+          /* 專精（expertise）同步到 draft.expertise：技能取消熟練／換背景時要一併清掉，buildCharacter 亦讀此欄 */
+          if (key === 'expertise') d.expertise = cur.slice();
+          createSaveDraft();
+        }
+        /* 自由文字型（宿敵／自然探索者等無詞彙表）：整值取代，不逐字 push */
+        function createChoiceFreeText(step, value) {
+          const d = createDraft.value;
+          const key = step && step.key;
+          if (!key) return;
+          const v = String(value == null ? '' : value).trim();
+          const cur = createChoicePicked(key).slice();
+          cur.length = 0;
+          if (v) cur.push(v);
+          d.classChoices = Object.assign({}, d.classChoices, { [key]: cur });
+          createSaveDraft();
+        }
+        function createChoiceCountLabel(step) {
+          const n = createChoicePicked(step.key).length;
+          return '已選 ' + n + ' / ' + createChoiceCount(step);
+        }
+        function createChoiceErrorFor(step) {
+          const d = createDraft.value;
+          if (!step || !d.choicesAttempted) return '';
+          const n = createChoicePicked(step.key).length;
+          const need = createChoiceCount(step);
+          if (n < need) return '還需選 ' + (need - n) + ' 項「' + (step.label_zh || step.key) + '」。';
+          if (n > need) return '「' + (step.label_zh || step.key) + '」已超過應選數量。';
+          return '';
+        }
+        function createChoiceValid() {
+          const d = createDraft.value;
+          if (!CW) return false;
+          const bg = createBgSkillKeys();
+          const skills = (d.classSkills || []).map(s => CW.skillKey(s));
+          if (skills.length !== createSkillCount.value) return false;
+          if (skills.some(s => bg.indexOf(s) !== -1)) return false;
+          if (new Set(skills).size !== skills.length) return false;
+          const plan = createChoicePlan.value;
+          if (!plan || !plan.ok) return false;
+          if (plan.needsSubclass && !d.subclass) return false;
+          const steps = createChoiceSteps.value;
+          for (const st of steps) {
+            const got = createChoicePicked(st.key);
+            if (got.length !== (Number(st.count) || 0)) return false;
+          }
+          const sp = createSpellStep.value;
+          if (sp) {
+            const s = d.spells || {};
+            /* 戲法與已知法術要選足；準備法術／法術書是「可準備數量與說明」，不強迫選（0..上限） */
+            if ((s.cantrips || []).length !== sp.counts.cantrips) return false;
+            if ((s.known || []).length !== sp.counts.known) return false;
+            if ((s.prepared || []).length > sp.counts.prepared) return false;
+            if ((s.spellbook || []).length > sp.counts.spellbook) return false;
+          }
+          /* 自選語言：raceLanguages 數不足 → 未完成 */
+          if (createRaceLangSelfPick.value > (d.raceLanguages || []).length) return false;
+          return true;
+        }
+        function createChoicesValid() { return createChoiceValid(); }
+        /* 子職業選擇（1 級就得選子職業的職業：牧師／術士／契術師——由 planLevelUp 的 steps 判斷，不寫死） */
+        function createChooseSubclass(nameEn) {
+          const d = createDraft.value;
+          d.subclass = nameEn || '';
+          /* 換子職業：依 new subclass 的子職業選項 key 清掉不相符的（例如知識領域的 knowledge_skills） */
+          const keep = {};
+          const plan = createChoicePlan.value;
+          if (plan && plan.ok) {
+            const valid = new Set((plan.steps || []).filter(s => s.type === 'choice').map(s => s.key));
+            Object.keys(d.classChoices || {}).forEach(k => { if (valid.has(k)) keep[k] = d.classChoices[k]; });
+            d.classChoices = keep;
+          }
+          d.choiceNotes = '已選子職業：' + (nameEn || '（未選）');
+          createSaveDraft();
+        }
+        /* 法術步驟（planLevelUp 的 spells step；戲法／已知／準備／法術書數量） */
+        const createSpellStep = computed(() => {
+          const plan = createChoicePlan.value;
+          if (!plan || !plan.ok) return null;
+          const sp = (plan.steps || []).find(s => s.type === 'spells');
+          if (!sp) return null;
+          const counts = { cantrips: Number(sp.cantrips) || 0, known: Number(sp.known) || 0, prepared: Number(sp.prepared) || 0, spellbook: Number(sp.spellbook) || 0 };
+          if (!counts.cantrips && !counts.known && !counts.prepared && !counts.spellbook) return null;
+          return { counts, className: plan.className || '', classNameZh: plan.classNameZh || '' };
+        });
+        /* 可用法術清單：重用 level-rules.spellsAvailableFor（該職業、等級上限＝1 環），顯示中文名 */
+        const createSpellPool = computed(() => {
+          const d = createDraft.value;
+          const plan = createChoicePlan.value;
+          if (!plan || !plan.ok || typeof window === 'undefined' || !window.DND5E_LEVEL_RULES) return [];
+          const L = window.DND5E_LEVEL_RULES;
+          const cc = createClassChoicesData();
+          try {
+            const probe = { classes: [{ name_en: plan.className, level: 1, subclass: d.subclass || null }], abilities: d.abilities, abilityBonus: {} };
+            const avail = L.spellsAvailableFor(probe, availableSpells.value || [], cc) || [];
+            return avail.map(x => ({ name_en: x.name_en, name_zh: (x.spell && x.spell.name_zh) || x.name_en, level: Number(x.level) || 0 }));
+          } catch (e) { return []; }
+        });
+        const createCantripPool = computed(() => createSpellPool.value.filter(s => s.level === 0));
+        const createLevel1SpellPool = computed(() => createSpellPool.value.filter(s => s.level === 1));
+        const createSpellGroupName = { cantrips: '戲法', known: '已知法術', prepared: '準備法術', spellbook: '法術書' };
+        function createSpellCount(group) {
+          const sp = createSpellStep.value;
+          return sp ? (sp.counts[group] || 0) : 0;
+        }
+        function createSpellPicked(group) {
+          return ((createDraft.value.spells || {})[group] || []).slice();
+        }
+        function createSpellToggle(group, nameEn, checked) {
+          const d = createDraft.value;
+          if (!d.spells) d.spells = { cantrips: [], known: [], prepared: [], spellbook: [] };
+          const cur = (d.spells[group] || []).slice();
+          const low = String(nameEn || '').toLowerCase();
+          const i = cur.findIndex(x => String(x).toLowerCase() === low);
+          if (checked === undefined) checked = i === -1;
+          if (checked) {
+            if (i === -1) {
+              if (cur.length >= createSpellCount(group)) return;
+              cur.push(nameEn);
+            }
+          } else if (i !== -1) cur.splice(i, 1);
+          d.spells = Object.assign({}, d.spells, { [group]: cur });
+          createSaveDraft();
+        }
+        function createSpellError(group) {
+          const d = createDraft.value;
+          if (!d.choicesAttempted) return '';
+          const need = createSpellCount(group);
+          if (!need) return '';
+          const got = createSpellPicked(group).length;
+          /* 準備法術／法術書：不強迫選，只在上限被超時提示（上限並由 toggle 限制） */
+          if (group === 'prepared' || group === 'spellbook') return '';
+          if (got < need) return '還需選 ' + (need - got) + ' 個' + (createSpellGroupName[group] || group) + '（應選 ' + need + '）。';
+          if (got > need) return (createSpellGroupName[group] || group) + '已超過應選數量。';
+          return '';
+        }
+        /* 子職業 1 級授予的法術（subclass_spell_grants；例：生命領域 1 級 always-prepared 祝福術、治療傷勢） */
+        const createSubclassGrantSpells = computed(() => {
+          const d = createDraft.value;
+          const plan = createChoicePlan.value;
+          if (!plan || !plan.ok || !d.subclass) return [];
+          const cc = createClassChoicesData();
+          const grants = ((cc && cc.subclass_spell_grants) || {})[plan.classKey] || {};
+          let g = null;
+          Object.keys(grants).forEach(k => { if (String(k).toLowerCase() === String(d.subclass).toLowerCase()) g = grants[k]; });
+          if (!g) return [];
+          const out = [];
+          ['known', 'prepared', 'list'].forEach(group => {
+            const byLv = g[group];
+            if (!byLv || typeof byLv !== 'object') return;
+            Object.keys(byLv).forEach(lvKey => {
+              const lvNum = /^s(\d+)$/i.test(lvKey) ? Number(String(lvKey).slice(1)) : Number(lvKey);
+              if (!(lvNum <= 1)) return;
+              (byLv[lvKey] || []).forEach(n => { if (n && out.indexOf(n) === -1) out.push(n); });
+            });
+          });
+          return out;
+        });
+        /* 自選語言（races.json 語言敘述說「一種你所選擇的語言」等時） */
+        const createRaceLangInfo = computed(() => {
+          if (!CW) return { fixed: [], selfPick: 0 };
+          const subObj = createSelectedSubraceObj.value;
+          return CW.raceLanguages(createSelectedRaceObj.value, subObj,
+            { classes: coreRules.CLASSES, backgrounds: coreRules.BACKGROUNDS, races: dataState.races || [], skills: coreRules.SKILLS });
+        });
+        const createRaceLangFixed = computed(() => createRaceLangInfo.value.fixed || []);
+        const createRaceLangSelfPick = computed(() => Number(createRaceLangInfo.value.selfPick) || 0);
+        const createLangOptions = computed(() => {
+          const base = (coreRules.COMMON_LANGUAGES || []).map(l => String(l));
+          /* 已由種族固定給的語言不再列為自選 */
+          const fixed = new Set(createRaceLangFixed.value.map(l => String(l)));
+          return Array.from(new Set(base)).filter(l => !fixed.has(l));
+        });
+        function createLangToggle(name, checked) {
+          const d = createDraft.value;
+          const cur = (d.raceLanguages || []).slice();
+          const i = cur.indexOf(name);
+          if (checked === undefined) checked = i === -1;
+          if (checked) { if (i === -1) { if (cur.length >= createRaceLangSelfPick.value) return; cur.push(name); } }
+          else if (i !== -1) cur.splice(i, 1);
+          d.raceLanguages = cur;
+          createSaveDraft();
+        }
+        function createLangError() {
+          const d = createDraft.value;
+          if (!d.choicesAttempted) return '';
+          const need = createRaceLangSelfPick.value;
+          if (need > (d.raceLanguages || []).length) return '還需選 ' + (need - (d.raceLanguages || []).length) + ' 種自選語言。';
+          return '';
+        }
+        /* 專業熟練預覽（總覽用；buildCharacter 也寫入相同資料） */
+        const createProficiencyPreview = computed(() => {
+          const def = createClassDef(createDraft.value.classKey);
+          if (!CW || !def) return { armor: [], weapons: [], tools: [] };
+          return CW.classProficiencies(def);
+        });
+        /* 法術／選項中文名顯示 */
+        function createSpellNameZh(nameEn) {
+          const hit = (createSpellPool.value || []).find(s => String(s.name_en).toLowerCase() === String(nameEn).toLowerCase());
+          return hit ? (hit.name_zh || hit.name_en) : nameEn;
+        }
+        /* 草稿保存：把 classChoices 這層純物件送进去 */
+        function createSaveChoices() { createSaveDraft(); }
+
+        /* 關聯失效提示：改職業或背景時清掉與新選擇不相符的項目，並以文字說明不清儲存 */
+        function createInvalidateChoices(reason) {
+          const d = createDraft.value;
+          const notes = [];
+          if ((d.classSkills || []).length) { d.classSkills = []; notes.push('已選的職業技能'); }
+          if ((d.expertise || []).length || ((d.classChoices || {}).expertise || []).length) { d.expertise = []; notes.push('已選的專精'); }
+          if (Object.keys(d.classChoices || {}).length) { d.classChoices = {}; notes.push('已選的職業選項'); }
+          if (d.subclass) { d.subclass = ''; notes.push('已選的子職業'); }
+          const sp = d.spells || {};
+          if (['cantrips', 'known', 'prepared', 'spellbook'].some(g => (sp[g] || []).length)) {
+            d.spells = { cantrips: [], known: [], prepared: [], spellbook: [] };
+            notes.push('已選的法術');
+          }
+          d.choicesErrors = {};
+          d.choicesAttempted = false;
+          d.choiceNotes = notes.length ? (reason + '：因職業改變，' + notes.join('、') + '已清空，請在「職業選擇」重新選擇。') : '';
+        }
+        /* 背景改變：背景技能變了，職業技能中與新背景重複的項目清掉（專精須具備之熟練也可能失效） */
+        function createReconcileAfterBackground() {
+          const d = createDraft.value;
+          const bg = createBgSkillKeys();
+          const notes = [];
+          const before = (d.classSkills || []).slice();
+          const kept = before.filter(s => bg.indexOf(CW ? CW.skillKey(s) : s) === -1);
+          if (kept.length !== before.length) {
+            notes.push('「' + before.filter(s => bg.indexOf(CW.skillKey(s)) !== -1).join('、') + '」現在已由背景提供，已從職業技能清空');
+            d.classSkills = kept;
+          }
+          // 專精需以熟練技能為前提：若清掉後不再熟練 → 清專精
+          const sheet = CW ? CW.skillsSheet({ background: d.background, customBackground: d.customBackground, classSkills: d.classSkills }, { classes: coreRules.CLASSES, backgrounds: coreRules.BACKGROUNDS, races: dataState.races || [], skills: coreRules.SKILLS }) : {};
+          const exp = (((d.classChoices || {}).expertise || d.expertise || [])).slice();
+          const expKept = exp.filter(n => n === '盜賊工具' || (sheet[CW.skillKey(n)] && sheet[CW.skillKey(n)].proficient));
+          if (expKept.length !== exp.length) {
+            notes.push('「' + exp.filter(n => expKept.indexOf(n) === -1).join('、') + '」不再熟練，已從專精清空');
+            d.expertise = expKept.slice();
+            d.classChoices = Object.assign({}, d.classChoices, { expertise: expKept.slice() });
+          }
+          // 選項中的技能類（knowledge_skills 等）若與新背景重複，也只清背景重複項目
+          Object.keys(d.classChoices || {}).forEach(ck => {
+            const vals = (d.classChoices[ck] || []).slice();
+            const nv = vals.filter(n => bg.indexOf(CW ? CW.skillKey(n) : n) === -1);
+            if (nv.length !== vals.length) { d.classChoices = Object.assign({}, d.classChoices, { [ck]: nv }); notes.push('「' + vals.filter(n => nv.indexOf(n) === -1).join('、') + '」已由新背景提供，已從選項清空'); }
+          });
+          d.choiceNotes = notes.length ? ('背景已改變：' + notes.join('；') + '。') : '';
+        }
 
         /* 步驟 3：種族／子種族 */
         function createChooseRace(name) {
@@ -3251,18 +3652,34 @@
         function createSetAlignment(v) { createDraft.value.alignment = v || ''; createSaveDraft(); }
         const createCanSubmit = computed(() => {
           const d = createDraft.value;
-          return !!(d && String(d.name || '').trim() && createStepComplete(1) && createStepComplete(2) && createStepComplete(3) && createStepComplete(4));
+          return !!(d && String(d.name || '').trim() && createStepComplete(1) && createStepComplete(2) && createStepComplete(3) && createStepComplete(4) && createStepComplete(5));
         });
+
+        /* buildCharacter 需要的選項物件（與 createSubmit / 預覽共用） */
+        function createBuildOptions() {
+          const d = createDraft.value;
+          const spellIdx = {};
+          (availableSpells.value || []).forEach(s => { const n = s && s.name_en; if (n) spellIdx[n] = s; });
+          const cls = pickClassData(d.classKey);
+          return {
+            name: d.name, classKey: d.classKey, background: d.background, customBackground: d.customBackground,
+            race: d.race, subrace: d.subrace, abilities: d.abilities, alignment: d.alignment, abilityMode: d.abilityMode,
+            classSkills: (d.classSkills || []).slice(), expertise: (d.expertise && d.expertise.length ? d.expertise.concat((d.classChoices || {}).expertise || []) : ((d.classChoices || {}).expertise || [])).slice(),
+            classChoices: d.classChoices || {}, subclass: d.subclass || '',
+            spells: d.spells || { cantrips: [], known: [], prepared: [], spellbook: [] },
+            subclassGrantSpells: createSubclassGrantSpells.value,
+            raceLanguages: d.raceLanguages || [], classChoicesData: createClassChoicesData(), _spellIndex: spellIdx
+          };
+        }
+        function pickClassData(key) {
+          return (coreRules.CLASSES || []).find(c => String(c.name_en || '').toLowerCase() === String(key || '').toLowerCase()) || null;
+        }
 
         /* 建立角色：沿用 createNewChar 的存檔路徑（chars.push → selectedCharId → switchView('characters')） */
         function createSubmit() {
           if (!CW || !createCanSubmit.value) return false;
-          const d = createDraft.value;
-          const res = CW.buildCharacter({
-            name: d.name, classKey: d.classKey, background: d.background, customBackground: d.customBackground,
-            race: d.race, subrace: d.subrace, abilities: d.abilities, alignment: d.alignment,
-            abilityMode: d.abilityMode
-          }, { classes: coreRules.CLASSES, backgrounds: coreRules.BACKGROUNDS, races: dataState.races || [], skills: coreRules.SKILLS });
+          const res = CW.buildCharacter(createBuildOptions(),
+            { classes: coreRules.CLASSES, backgrounds: coreRules.BACKGROUNDS, races: dataState.races || [], skills: coreRules.SKILLS });
           if (!res || !res.ok) { return false; }
           const newChar = res.character;
           chars.value.push(newChar);
@@ -3285,10 +3702,8 @@
         function createPreviewChar() {
           const d = createDraft.value;
           if (!CW) return null;
-          const res = CW.buildCharacter({
-            name: d.name || '預覽', classKey: d.classKey, background: d.background, customBackground: d.customBackground,
-            race: d.race, subrace: d.subrace, abilities: d.abilities, alignment: d.alignment
-          }, { classes: coreRules.CLASSES, backgrounds: coreRules.BACKGROUNDS, races: dataState.races || [], skills: coreRules.SKILLS });
+          const res = CW.buildCharacter(Object.assign(createBuildOptions(), { name: d.name || '預覽' }),
+            { classes: coreRules.CLASSES, backgrounds: coreRules.BACKGROUNDS, races: dataState.races || [], skills: coreRules.SKILLS });
           return res && res.ok ? res.character : null;
         }
 
@@ -3423,6 +3838,16 @@ sendRoomRequest,
           createPointBuyStep, createPointBuyDisabled, createAssignPool, createAssignModel, createPoolOptionLabel, createPoolValue, createPoolRemainingCount,
           createRollAbilities, createRerollAbilities, createSetName, createSetAlignment, createSubmit, createPreviewChar,
           ABILITY_ZH: ABILITY_ZH_CREATE, createAbilityModText, createAbilityBase, createRaceBonusText,
+          /* U3.1 第 6 步：職業選擇 */
+          createSkillPool, createSkillCount, createSkillRemaining, createSkillError, createSkillToggle, createSkillChecked, createSkillDisabled,
+          createChoicePlan, createChoiceSteps, createNeedsSubclass, createSubclassList, createSubclassChosenLabel,
+          createChoiceOptions, createChoiceLabel, createChoicePicked, createChoiceCount, createChoiceToggle, createChoiceFreeText, createChoiceCountLabel,
+          createChoiceErrorFor, createChoiceErrorId, createChoicesValid, createChooseSubclass,
+          createSpellStep, createSpellPool, createCantripPool, createLevel1SpellPool, createSpellCount, createSpellPicked,
+          createSpellToggle, createSpellError, createSpellErrorId, createSpellNameZh, createSpellGroupName, createSubclassGrantSpells,
+          createRaceLangInfo, createRaceLangFixed, createRaceLangSelfPick, createLangOptions, createLangToggle, createLangError,
+          createProficiencyPreview, createInvalidateChoices, createReconcileAfterBackground, createSaveChoices,
+          createBgSkillKeys,
 
           worlds,
           selectedWorldObj,

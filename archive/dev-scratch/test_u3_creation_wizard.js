@@ -138,11 +138,11 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
   const SW_PATH = path.join(REPO, 'v2/service-worker.js');
   const htmlRaw = fs.readFileSync(HTML_PATH, 'utf8');
   const swRaw = fs.readFileSync(SW_PATH, 'utf8');
-  ok('SW CACHE 升為 dnd-v2-v38', /const CACHE = 'dnd-v2-v38'/.test(swRaw), (swRaw.match(/const CACHE = '([^']+)'/) || [])[1]);
+  ok('SW CACHE 升為 dnd-v2-v39', /const CACHE = 'dnd-v2-v39'/.test(swRaw), (swRaw.match(/const CACHE = '([^']+)'/) || [])[1]);
   ok('SW ASSETS 含 ../shared/creation-wizard.js', swRaw.includes("'../shared/creation-wizard.js'"));
   ok('index.html 載入 ../shared/creation-wizard.js', htmlRaw.includes('src="../shared/creation-wizard.js"'));
-  ok('index.html 第 14 行 APP_VERSION 為 v2.9.7 · Build 1215.2', htmlRaw.split('\n')[13] && htmlRaw.split('\n')[13].includes('v2.9.7 · Build 1215.2'), htmlRaw.split('\n')[13]);
-  ok('index.html 版本顯示文字有兩處 v2.9.7 · Build 1215.2', (htmlRaw.match(/v2\.9\.7 · Build 1215\.2/g) || []).length >= 2, (htmlRaw.match(/v2\.9\.7 · Build 1215\.2/g) || []).length);
+  ok('index.html 第 14 行 APP_VERSION 為 v2.9.8 · Build 1216.1', htmlRaw.split('\n')[13] && htmlRaw.split('\n')[13].includes('v2.9.8 · Build 1216.1'), htmlRaw.split('\n')[13]);
+  ok('index.html 版本顯示文字有兩處 v2.9.8 · Build 1216.1', (htmlRaw.match(/v2\.9\.8 · Build 1216\.1/g) || []).length >= 2, (htmlRaw.match(/v2\.9\.8 · Build 1216\.1/g) || []).length);
 
   // 精靈 markup 無 emoji（只看新增的 [data-create-wizard] 區段，避免舊頁既有符號干扰）
   const wizStart = htmlRaw.indexOf('data-create-wizard');
@@ -209,7 +209,7 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
     const nav = createEl.querySelector('nav[aria-label="建角步驟"]');
     ok('步驟列使用 <nav aria-label="建角步驟"><ol>', !!nav && !!nav.querySelector('ol'));
     const steps = nav ? Array.from(nav.querySelectorAll('ol > li')) : [];
-    ok('步驟列 5 步（職業→背景→種族→能力值→總覽）', steps.length === 5, steps.length);
+    ok('步驟列 6 步（職業→背景→種族→能力值→職業選擇→總覽）', steps.length === 6, steps.length);
     const cur = nav ? nav.querySelector('[aria-current="step"]') : null;
     ok('現步驟有 aria-current="step"', !!cur);
     ok('現步驟標示未完成（文字，不只顏色）', /未完成|已完成/.test(nav ? nav.textContent : ''));
@@ -310,6 +310,12 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
   vm.createSetAbility('str', 15); vm.createSetAbility('dex', 14); vm.createSetAbility('con', 13); vm.createSetAbility('int', 12); vm.createSetAbility('wis', 10); vm.createSetAbility('cha', 8);
   await wait(100);
   vm.createGoStep(4); await wait(150);
+  // U3.1：第 5 步「職業選擇」——先完成戰士的 2 項技能與 1 項戰鬥風格，才能前進總覽
+  vm.createSkillToggle('察覺', true); vm.createSkillToggle('隱匿', true);
+  const fsStep = vm.createChoiceSteps.find(s => s.key === 'fighting_style');
+  if (fsStep) vm.createChoiceToggle(fsStep, 'Archery', true);
+  await wait(120);
+  vm.createGoStep(5); await wait(150);
   let sHtml = doc.getElementById('app').innerHTML;
   ok('總覽顯示職業名（戰士）', /戰士/.test(sHtml));
   ok('總覽顯示背景（士兵）與技能', /士兵/.test(sHtml) && /運動|威嚇/.test(sHtml));
