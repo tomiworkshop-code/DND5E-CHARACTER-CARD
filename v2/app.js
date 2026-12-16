@@ -1827,9 +1827,14 @@
 
         const restResetResources = (type) => {
           const c = selectedChar.value;
-          if (!c || !Array.isArray(c.resources)) return;
+          if (!c || (type !== 'short' && type !== 'long')) return;
+          // A connected world's mechanical state belongs to the DM, including HP and resources.
+          if (!canApplyHp.value) {
+            alert('連線 DM 模式下休息須由 DM 確認；本地不會改動 HP 或資源。');
+            return;
+          }
           let count = 0;
-          c.resources.forEach(res => {
+          (Array.isArray(c.resources) ? c.resources : []).forEach(res => {
             if (type === 'short' && res.reset === 'short') {
               res.current = res.max;
               count++;
@@ -1839,7 +1844,40 @@
             }
           });
           const label = type === 'short' ? '短休' : '長休';
-          pushWorldLog(`${c.name || '冒險者'} 完成${label}，已重置 ${count} 項職業資源`, 'log');
+          if (type === 'short') {
+            pushWorldLog(`${c.name || '冒險者'} 完成${label}，已重置 ${count} 項職業資源`, 'log');
+            return;
+          }
+          // 2014 rules: full HP and spell slots, up to half the character's total Hit Dice
+          // (minimum one) regained. Temporary HP expires at the end of a long rest.
+          const beforeHp = c.hp && Number(c.hp.current);
+          const maxHp = c.hp && Number(c.hp.max);
+          if (c.hp && Number.isFinite(maxHp) && maxHp > 0) {
+            c.hp.current = maxHp;
+            c.hp.temp = 0;
+            if (c.deathSaves) {
+              c.deathSaves.success = 0;
+              c.deathSaves.fail = 0;
+            }
+          }
+          let restoredSlots = 0;
+          (Array.isArray(c.spellSlots) ? c.spellSlots : []).forEach(slot => {
+            if (slot && Number(slot.max) > 0) {
+              restoredSlots += Math.max(0, Number(slot.used) || 0);
+              slot.used = 0;
+            }
+          });
+          const totalLevel = (Array.isArray(c.classes) ? c.classes : []).reduce(
+            (sum, cl) => sum + (Number.isFinite(Number(cl && cl.level)) ? Math.max(0, Number(cl.level)) : 0), 0);
+          let restoredDice = 0;
+          if (totalLevel > 0 && Number.isFinite(Number(c.hitDiceUsed))) {
+            const used = Math.min(totalLevel, Math.max(0, Number(c.hitDiceUsed) || 0));
+            restoredDice = Math.min(used, Math.max(1, Math.floor(totalLevel / 2)));
+            c.hitDiceUsed = used - restoredDice;
+          }
+          const hpNote = c.hp && Number.isFinite(maxHp) && maxHp > 0
+            ? `，HP ${Number.isFinite(beforeHp) ? beforeHp : 0}→${maxHp}` : '，HP 上限未設定';
+          pushWorldLog(`${c.name || '冒險者'} 完成${label}${hpNote}，恢復 ${restoredSlots} 個法術位、${restoredDice} 顆生命骰，重置 ${count} 項職業資源`, 'log');
         };
 
         const isAddingResource = ref(false);

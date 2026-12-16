@@ -35,11 +35,11 @@ const readJson = (p) => JSON.parse(files.readFileSync(path.join(REPO, p), 'utf8'
   const swRaw = files.readFileSync(SW_PATH, 'utf8');
   ok("SW ASSETS 含 '../data/spell-summaries.json'", swRaw.includes("'../data/spell-summaries.json'"));
   ok("spell-summaries.json 放在 option-summaries.json 旁", /'\.\.\/data\/option-summaries\.json',\s*\n\s*'\.\.\/data\/spell-summaries\.json',/.test(swRaw));
-  ok("service-worker CACHE = dnd-v2-v43", /const CACHE = 'dnd-v2-v43'/.test(swRaw));
+  ok("service-worker CACHE = dnd-v2-v44", /const CACHE = 'dnd-v2-v44'/.test(swRaw));
 
   // ---------- jsdom ----------
   const htmlRaw = files.readFileSync(HTML_PATH, 'utf8');
-  ok('index.html 版本字串維持 v2.9.12 · Build 1216.5', /window\.APP_VERSION='v2\.9\.12 · Build 1216\.5'/.test(htmlRaw));
+  ok('index.html 版本字串維持 v2.9.13 · Build 1216.6', /window\.APP_VERSION='v2\.9\.13 · Build 1216\.6'/.test(htmlRaw));
   ok('index.html 四處皆含法術簡述標記（data-create-spell-desc／data-lu-spell-desc／data-spell-summary）', (htmlRaw.match(/data-create-spell-desc/g)||[]).length===2 && (htmlRaw.match(/data-lu-spell-desc/g)||[]).length===1 && (htmlRaw.match(/data-spell-summary/g)||[]).length===3, [(htmlRaw.match(/data-create-spell-desc/g)||[]).length,(htmlRaw.match(/data-lu-spell-desc/g)||[]).length,(htmlRaw.match(/data-spell-summary/g)||[]).length]);
   const VUE_LOCAL = '/tmp/vue.global.prod.js';
   if (!files.existsSync(VUE_LOCAL)) { console.log('  SKIP: 無 ' + VUE_LOCAL); finish(); return; }

@@ -154,6 +154,46 @@ if (!fs.existsSync(VUE_LOCAL)) {
     vm.restResetResources('short');
     assert(monkRes.current === 2, '短休重置 (restResetResources) 成功將短休資源 (氣點) 恢復至 max=2');
 
+    // 長休須一併回復 HP、法術位、部分生命骰；短休不能暗中回復這些數值。
+    testChar.hp = { current: 7, max: 30, temp: 5 };
+    testChar.deathSaves = { success: 1, fail: 1 };
+    testChar.spellSlots = [{ level: 1, max: 4, used: 3 }, { level: 2, max: 2, used: 1 }];
+    testChar.hitDiceUsed = 4; // 戰士3 + 武僧2：長休最多回復 floor(5/2)=2 顆
+    monkRes.current = 0;
+    vm.restResetResources('short');
+    assert(testChar.hp.current === 7 && testChar.hp.temp === 5 && testChar.spellSlots[0].used === 3 && testChar.hitDiceUsed === 4,
+      '短休不自動回 HP、法術位或生命骰');
+    assert(monkRes.current === 2, '短休仍回復短休職業資源');
+    monkRes.current = 0;
+    vm.restResetResources('long');
+    assert(testChar.hp.current === 30 && testChar.hp.temp === 0, '長休回滿 HP 並清除已到期臨時 HP');
+    assert(testChar.deathSaves.success === 0 && testChar.deathSaves.fail === 0, '長休回復 HP 時重置死亡豁免');
+    assert(testChar.spellSlots.every(s => s.used === 0), '長休恢復所有已消耗的法術位');
+    assert(testChar.hitDiceUsed === 2, '5 級兼職角色長休回復 2 顆生命骰，非全部回滿');
+    assert(monkRes.current === 2, '長休也回復短休職業資源');
+    assert(vm.activeWorldProgress.records.log[0].text.includes('HP 7→30'), '休息戰報寫入實際 HP 前後值');
+    vm.restResetResources('long');
+    assert(testChar.hitDiceUsed === 0, '再次長休後餘下生命骰可回滿');
+    testChar.classes = [{ name_en: 'fighter', level: 1 }];
+    testChar.hitDiceUsed = 1;
+    vm.restResetResources('long');
+    assert(testChar.hitDiceUsed === 0, '1 級角色長休至少回復 1 顆生命骰');
+
+    testChar.hp.current = 3;
+    testChar.spellSlots[0].used = 2;
+    monkRes.current = 0;
+    vm.worlds.push({ id: 'rest-online-test', type: 'dm', worldId: 'rest-online-test', name: '測試連線團' });
+    vm.selectedWorldKey = 'rest-online-test';
+    vm.room.status = 'connected';
+    vm.room.meta = { worldId: 'rest-online-test' };
+    assert(vm.sessionMode === 'connected' && vm.canApplyHp === false, '連線世界屬於 DM 機制權威');
+    vm.restResetResources('long');
+    assert(testChar.hp.current === 3 && testChar.spellSlots[0].used === 2 && monkRes.current === 0,
+      '連線 DM 模式不可由玩家本地長休改動機制數值');
+    assert(window._lastAlert.includes('由 DM 確認'), '連線休息提示由 DM 確認');
+    vm.room.status = 'disconnected';
+    vm.selectedWorldKey = 'local';
+
     // 測試新增自訂資源
     vm.customResourceForm.label = '自訂護符';
     vm.customResourceForm.max = 3;

@@ -42,9 +42,9 @@ const readJson = (p) => JSON.parse(files.readFileSync(path.join(REPO, p), 'utf8'
   const htmlRaw = files.readFileSync(HTML_PATH, 'utf8');
   const swRaw = files.readFileSync(SW_PATH, 'utf8');
   group('E. 版本與 SW');
-  ok('index.html 版本 v2.9.12 · Build 1216.5（兩處）', (htmlRaw.match(/v2\.9\.12 · Build 1216\.5/g) || []).length >= 2 && /window\.APP_VERSION='v2\.9\.12 · Build 1216\.5'/.test(htmlRaw));
+  ok('index.html 版本 v2.9.13 · Build 1216.6（兩處）', (htmlRaw.match(/v2\.9\.13 · Build 1216\.6/g) || []).length >= 2 && /window\.APP_VERSION='v2\.9\.13 · Build 1216\.6'/.test(htmlRaw));
   ok('index.html 不再有舊版本 v2.9.11 / 1216.4', !/v2\.9\.11/.test(htmlRaw) && !/Build 1216\.4/.test(htmlRaw));
-  ok('service-worker CACHE = dnd-v2-v43', /const CACHE = 'dnd-v2-v43'/.test(swRaw));
+  ok('service-worker CACHE = dnd-v2-v44', /const CACHE = 'dnd-v2-v44'/.test(swRaw));
 
   const VUE_LOCAL = '/tmp/vue.global.prod.js';
   if (!files.existsSync(VUE_LOCAL)) { console.log('  SKIP: 無 ' + VUE_LOCAL); finish(); return; }

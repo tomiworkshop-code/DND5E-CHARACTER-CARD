@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.12 · Build 1216.5';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.13 · Build 1216.6';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -291,7 +291,7 @@
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.9.12 · Build 1216.5
+          v2.9.13 · Build 1216.6
         </div>
       </div>
     </transition>
@@ -2026,10 +2026,10 @@
                       自動依據角色的職業與等級匯出對應資源（含多職業/兼職），亦可自由調整或新增自訂項目。
                     </div>
                     <div class="flex items-center gap-1.5 text-xs">
-                      <button @click="restResetResources('short')" class="px-2 py-1 rounded bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition font-medium">
+                      <button @click="restResetResources('short')" :disabled="!canApplyHp" class="px-2 py-1 rounded bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition font-medium disabled:opacity-50 disabled:cursor-not-allowed">
                         <plush-icon name="cup"></plush-icon> 短休重置
                       </button>
-                      <button @click="restResetResources('long')" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition font-medium">
+                      <button @click="restResetResources('long')" :disabled="!canApplyHp" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition font-medium disabled:opacity-50 disabled:cursor-not-allowed" title="回滿 HP、法術位及可恢復的生命骰；連線時由 DM 確認">
                         <plush-icon name="tent"></plush-icon> 長休重置
                       </button>
                       <button @click="isAddingResource = !isAddingResource" class="px-2 py-1 rounded bg-blue-600 text-white hover:bg-blue-700 transition font-medium">
@@ -2037,6 +2037,7 @@
                       </button>
                     </div>
                   </div>
+                  <p v-if="!canApplyHp" class="text-xs text-amber-700">連線 DM 模式：休息由 DM 確認，本地不能直接改動。</p>
 
                   <!-- 新增自訂資源 Form -->
                   <div v-if="isAddingResource" class="bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-2 text-xs">
@@ -2270,10 +2271,10 @@
                 </span>
               </div>
               <div class="flex items-center gap-1.5 text-xs">
-                <button @click="restResetResources('short')" class="px-2 py-1 rounded bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition font-medium" title="重置短休可恢復的資源">
+                <button @click="restResetResources('short')" :disabled="!canApplyHp" class="px-2 py-1 rounded bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition font-medium disabled:opacity-50 disabled:cursor-not-allowed" title="重置短休可恢復的資源">
                   <plush-icon name="cup"></plush-icon> 短休重置
                 </button>
-                <button @click="restResetResources('long')" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition font-medium" title="重置短休與長休資源">
+                <button @click="restResetResources('long')" :disabled="!canApplyHp" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition font-medium disabled:opacity-50 disabled:cursor-not-allowed" title="回滿 HP、法術位及可恢復的生命骰；連線時由 DM 確認">
                   <plush-icon name="tent"></plush-icon> 長休重置
                 </button>
                 <button @click="isAddingResource = !isAddingResource" class="px-2 py-1 rounded bg-blue-600 text-white hover:bg-blue-700 transition font-medium">
@@ -2281,6 +2282,7 @@
                 </button>
               </div>
             </div>
+            <p v-if="!canApplyHp" class="text-xs text-amber-700">連線 DM 模式：休息由 DM 確認，本地不能直接改動。</p>
 
             <!-- 新增自訂資源 Form -->
             <div v-if="isAddingResource" class="bg-blue-50 border border-blue-200 rounded-xl p-3 mb-3 space-y-2 text-xs">
