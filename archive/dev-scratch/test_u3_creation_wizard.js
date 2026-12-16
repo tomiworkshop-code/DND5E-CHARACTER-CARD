@@ -138,11 +138,11 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
   const SW_PATH = path.join(REPO, 'v2/service-worker.js');
   const htmlRaw = fs.readFileSync(HTML_PATH, 'utf8');
   const swRaw = fs.readFileSync(SW_PATH, 'utf8');
-  ok('SW CACHE 升為 dnd-v2-v42', /const CACHE = 'dnd-v2-v42'/.test(swRaw), (swRaw.match(/const CACHE = '([^']+)'/) || [])[1]);
+  ok('SW CACHE 升為 dnd-v2-v43', /const CACHE = 'dnd-v2-v43'/.test(swRaw), (swRaw.match(/const CACHE = '([^']+)'/) || [])[1]);
   ok('SW ASSETS 含 ../shared/creation-wizard.js', swRaw.includes("'../shared/creation-wizard.js'"));
   ok('index.html 載入 ../shared/creation-wizard.js', htmlRaw.includes('src="../shared/creation-wizard.js"'));
-  ok('index.html 第 14 行 APP_VERSION 為 v2.9.11 · Build 1216.4', htmlRaw.split('\n')[13] && htmlRaw.split('\n')[13].includes('v2.9.11 · Build 1216.4'), htmlRaw.split('\n')[13]);
-  ok('index.html 版本顯示文字有兩處 v2.9.11 · Build 1216.4', (htmlRaw.match(/v2\.9\.11 · Build 1216\.4/g) || []).length >= 2, (htmlRaw.match(/v2\.9\.11 · Build 1216\.4/g) || []).length);
+  ok('index.html 第 14 行 APP_VERSION 為 v2.9.12 · Build 1216.5', htmlRaw.split('\n')[13] && htmlRaw.split('\n')[13].includes('v2.9.12 · Build 1216.5'), htmlRaw.split('\n')[13]);
+  ok('index.html 版本顯示文字有兩處 v2.9.12 · Build 1216.5', (htmlRaw.match(/v2\.9\.12 · Build 1216\.5/g) || []).length >= 2, (htmlRaw.match(/v2\.9\.12 · Build 1216\.5/g) || []).length);
 
   // 精靈 markup 無 emoji（只看新增的 [data-create-wizard] 區段，避免舊頁既有符號干扰）
   const wizStart = htmlRaw.indexOf('data-create-wizard');

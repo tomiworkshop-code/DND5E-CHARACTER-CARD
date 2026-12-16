@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.11 · Build 1216.4';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.12 · Build 1216.5';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -291,7 +291,7 @@
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.9.11 · Build 1216.4
+          v2.9.12 · Build 1216.5
         </div>
       </div>
     </transition>
@@ -558,9 +558,9 @@
                   <p class="text-xs text-gray-500">背景已具備的技能不能再選（顯示「已具備」並停用）；已達應選數量後其餘技能亦停用。</p>
                   <p class="text-xs" data-create-skill-count :class="createSkillError ? 'text-red-700' : 'text-gray-600'">已選 {{ (createDraft.classSkills || []).length }} / {{ createSkillCount }} 項<span v-if="createSkillRemaining > 0">（還需 {{ createSkillRemaining }} 項）</span></p>
                   <div class="grid grid-cols-2 gap-1">
-                    <label v-for="it in createSkillPool" :key="'sk-' + it.zh" :for="'create-skill-' + it.zh" class="flex items-center gap-2 border rounded-lg p-2" :class="it.bg ? 'border-gray-100 bg-gray-50 text-gray-400' : (createSkillChecked(it.zh) ? 'border-purple-400 bg-purple-50' : (createSkillDisabled(it.zh) ? 'border-gray-100 bg-gray-50 text-gray-400' : 'border-gray-200 bg-white'))">
-                      <input :id="'create-skill-' + it.zh" type="checkbox" :data-create-skill="it.zh" :checked="createSkillChecked(it.zh)" :disabled="createSkillDisabled(it.zh)" :aria-disabled="createSkillDisabled(it.zh) ? 'true' : 'false'" :aria-invalid="createSkillError ? 'true' : 'false'" :aria-describedby="createSkillError ? 'create-skill-err' : undefined" @change="createSkillToggle(it.zh, $event.target.checked)">
-                      <span>{{ it.zh }}<span v-if="it.bg" class="text-xs ml-1">（背景已具備）</span></span>
+                    <label v-for="it in createSkillPool" :key="'sk-' + it.zh" :for="'create-skill-' + it.zh" class="flex items-start gap-2 border rounded-lg p-2" :class="it.bg ? 'border-gray-100 bg-gray-50 text-gray-400' : (createSkillChecked(it.zh) ? 'border-purple-400 bg-purple-50' : (createSkillDisabled(it.zh) ? 'border-gray-100 bg-gray-50 text-gray-400' : 'border-gray-200 bg-white'))">
+                      <input :id="'create-skill-' + it.zh" type="checkbox" :data-create-skill="it.zh" :checked="createSkillChecked(it.zh)" :disabled="createSkillDisabled(it.zh)" :aria-disabled="createSkillDisabled(it.zh) ? 'true' : 'false'" :aria-invalid="createSkillError ? 'true' : 'false'" :aria-describedby="((skillDesc(it.zh) ? 'create-skill-desc-' + it.zh : '') + (createSkillError ? ' create-skill-err' : '')).trim() || undefined" @change="createSkillToggle(it.zh, $event.target.checked)">
+                      <span class="min-w-0">{{ it.zh }}<span v-if="it.bg" class="text-xs ml-1">（背景已具備）</span><span v-if="skillDesc(it.zh)" class="block text-[11px] leading-snug text-gray-500" :id="'create-skill-desc-' + it.zh" data-create-skill-desc>{{ skillDesc(it.zh) }}</span></span>
                     </label>
                   </div>
                   <p v-if="createSkillError" id="create-skill-err" data-create-skill-error role="alert" class="text-xs text-red-700">{{ createSkillError }}</p>
@@ -595,17 +595,17 @@
                     </p>
                     <template v-if="g === 'cantrips'">
                       <div class="grid grid-cols-2 gap-1">
-                        <label v-for="o in createCantripPool" :key="'cp-' + o.name_en" :for="'create-cantrip-' + o.name_en.replace(/[^a-zA-Z0-9]/g, '-')" class="flex items-center gap-2 border rounded-lg p-2" :class="createSpellPicked('cantrips').some(x => String(x).toLowerCase() === String(o.name_en).toLowerCase()) ? 'border-purple-400 bg-purple-50' : 'border-gray-200 bg-white'">
-                          <input :id="'create-cantrip-' + o.name_en.replace(/[^a-zA-Z0-9]/g, '-')" type="checkbox" :data-create-cantrip="o.name_en" :checked="createSpellPicked('cantrips').some(x => String(x).toLowerCase() === String(o.name_en).toLowerCase())" :aria-invalid="createSpellError('cantrips') ? 'true' : 'false'" :aria-describedby="createSpellError('cantrips') ? createSpellErrorId('cantrips') : undefined" @change="createSpellToggle('cantrips', o.name_en, $event.target.checked)">
-                          <span>{{ o.name_zh || o.name_en }}</span>
+                        <label v-for="o in createCantripPool" :key="'cp-' + o.name_en" :for="'create-cantrip-' + o.name_en.replace(/[^a-zA-Z0-9]/g, '-')" class="flex items-start gap-2 border rounded-lg p-2" :class="createSpellPicked('cantrips').some(x => String(x).toLowerCase() === String(o.name_en).toLowerCase()) ? 'border-purple-400 bg-purple-50' : 'border-gray-200 bg-white'">
+                          <input :id="'create-cantrip-' + o.name_en.replace(/[^a-zA-Z0-9]/g, '-')" type="checkbox" :data-create-cantrip="o.name_en" :checked="createSpellPicked('cantrips').some(x => String(x).toLowerCase() === String(o.name_en).toLowerCase())" :aria-invalid="createSpellError('cantrips') ? 'true' : 'false'" :aria-describedby="((spellSummary(o) ? 'create-cantrip-desc-' + o.name_en.replace(/[^a-zA-Z0-9]/g, '-') : '') + (createSpellError('cantrips') ? ' ' + createSpellErrorId('cantrips') : '')).trim() || undefined" @change="createSpellToggle('cantrips', o.name_en, $event.target.checked)">
+                          <span class="min-w-0">{{ o.name_zh || o.name_en }}<span v-if="spellSummary(o)" :id="'create-cantrip-desc-' + o.name_en.replace(/[^a-zA-Z0-9]/g, '-')" data-create-spell-desc class="block text-[11px] leading-snug text-gray-500">{{ spellSummary(o) }}</span></span>
                         </label>
                       </div>
                     </template>
                     <template v-else>
                       <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
-                        <label v-for="o in createLevel1SpellPool" :key="g + '-' + o.name_en" :for="'create-spell-' + g + '-' + o.name_en.replace(/[^a-zA-Z0-9]/g, '-')" class="flex items-center gap-2 border rounded-lg p-2" :class="createSpellPicked(g).some(x => String(x).toLowerCase() === String(o.name_en).toLowerCase()) ? 'border-purple-400 bg-purple-50' : 'border-gray-200 bg-white'">
-                          <input :id="'create-spell-' + g + '-' + o.name_en.replace(/[^a-zA-Z0-9]/g, '-')" type="checkbox" :data-create-spell="g + ':' + o.name_en" :checked="createSpellPicked(g).some(x => String(x).toLowerCase() === String(o.name_en).toLowerCase())" :value="o.name_en" :aria-invalid="createSpellError(g) ? 'true' : 'false'" :aria-describedby="createSpellError(g) ? createSpellErrorId(g) : undefined" @change="createSpellToggle(g, o.name_en, $event.target.checked)">
-                          <span>{{ o.name_zh || o.name_en }}</span>
+                        <label v-for="o in createLevel1SpellPool" :key="g + '-' + o.name_en" :for="'create-spell-' + g + '-' + o.name_en.replace(/[^a-zA-Z0-9]/g, '-')" class="flex items-start gap-2 border rounded-lg p-2" :class="createSpellPicked(g).some(x => String(x).toLowerCase() === String(o.name_en).toLowerCase()) ? 'border-purple-400 bg-purple-50' : 'border-gray-200 bg-white'">
+                          <input :id="'create-spell-' + g + '-' + o.name_en.replace(/[^a-zA-Z0-9]/g, '-')" type="checkbox" :data-create-spell="g + ':' + o.name_en" :checked="createSpellPicked(g).some(x => String(x).toLowerCase() === String(o.name_en).toLowerCase())" :value="o.name_en" :aria-invalid="createSpellError(g) ? 'true' : 'false'" :aria-describedby="((spellSummary(o) ? 'create-spell-desc-' + g + '-' + o.name_en.replace(/[^a-zA-Z0-9]/g, '-') : '') + (createSpellError(g) ? ' ' + createSpellErrorId(g) : '')).trim() || undefined" @change="createSpellToggle(g, o.name_en, $event.target.checked)">
+                          <span class="min-w-0">{{ o.name_zh || o.name_en }}<span v-if="spellSummary(o)" :id="'create-spell-desc-' + g + '-' + o.name_en.replace(/[^a-zA-Z0-9]/g, '-')" data-create-spell-desc class="block text-[11px] leading-snug text-gray-500">{{ spellSummary(o) }}</span></span>
                         </label>
                       </div>
                     </template>
@@ -1194,8 +1194,8 @@
                           <div v-if="g.count === 0" class="text-[11px] text-gray-400">此類不需新增</div>
                           <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1">
                             <label v-for="s in g.options" :key="g.key + s.name_en" class="flex items-start gap-1 text-xs px-1 py-1 rounded" :class="levelupSpellBlocked(g, s) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-50 cursor-pointer'">
-                              <input type="checkbox" :value="s.name_en" :data-lu-spell="g.key + ':' + s.name_en" :checked="levelupHasPick(levelupPartial.spells[g.key], s.name_en)" :disabled="levelupSpellBlocked(g, s)" @change="levelupToggleSpell(g.key, s.name_en, $event)" class="mt-0.5 shrink-0">
-                              <span class="min-w-0 break-words">{{ s.name_zh || s.name_en }}<span v-if="g.key === 'cantrips' && levelupStep.schoolRule && levelupStep.schoolRule.requiredCantrip === s.name_en" data-lu-required class="ml-1 text-[10px] px-1 rounded bg-amber-100 text-amber-800">必選</span><span v-if="g.key === 'known' && levelupStep.schoolRule && levelupSchoolZh(s)" :data-lu-school="s.school" class="ml-1 text-[10px] px-1 rounded" :class="levelupSpellOff(s) ? 'bg-gray-100 text-gray-500' : 'bg-purple-100 text-purple-800'">{{ levelupSchoolZh(s) }}{{ levelupSpellOff(s) ? '・占不限學派名額' : '' }}</span></span>
+                              <input type="checkbox" :value="s.name_en" :data-lu-spell="g.key + ':' + s.name_en" :checked="levelupHasPick(levelupPartial.spells[g.key], s.name_en)" :disabled="levelupSpellBlocked(g, s)" :aria-describedby="spellSummary(s) ? 'lu-spell-desc-' + g.key + '-' + String(s.name_en || '').replace(/[^a-zA-Z0-9]/g, '-') : undefined" @change="levelupToggleSpell(g.key, s.name_en, $event)" class="mt-0.5 shrink-0">
+                              <span class="min-w-0 break-words">{{ s.name_zh || s.name_en }}<span v-if="g.key === 'cantrips' && levelupStep.schoolRule && levelupStep.schoolRule.requiredCantrip === s.name_en" data-lu-required class="ml-1 text-[10px] px-1 rounded bg-amber-100 text-amber-800">必選</span><span v-if="g.key === 'known' && levelupStep.schoolRule && levelupSchoolZh(s)" :data-lu-school="s.school" class="ml-1 text-[10px] px-1 rounded" :class="levelupSpellOff(s) ? 'bg-gray-100 text-gray-500' : 'bg-purple-100 text-purple-800'">{{ levelupSchoolZh(s) }}{{ levelupSpellOff(s) ? '・占不限學派名額' : '' }}</span><span v-if="spellSummary(s)" :id="'lu-spell-desc-' + g.key + '-' + String(s.name_en || '').replace(/[^a-zA-Z0-9]/g, '-')" data-lu-spell-desc class="block text-[11px] leading-snug text-gray-500">{{ spellSummary(s) }}</span></span>
                             </label>
                           </div>
                         </div>
@@ -1727,6 +1727,7 @@
                             <span class="font-bold text-sm text-gray-800">{{ spell?.name || spell?.name_zh || spell.id }}</span>
                             <span class="text-xs text-gray-500 bg-gray-200 px-2 py-0.5 rounded">{{ spell.level === 0 || spell.level === '0' ? '戲法' : 'Lv ' + spell.level }}</span>
                           </div>
+                          <p v-if="spellSummary(spell)" data-spell-summary class="text-[11px] leading-snug text-gray-600">{{ spellSummary(spell) }}</p>
                           <div v-if="spell.desc" class="mt-1">
                             <div class="text-xs text-gray-500 whitespace-pre-wrap" :class="!descOpen['spl-'+idx] && needsExpand(spell.desc) ? 'line-clamp-3' : ''">{{ spell.desc }}</div>
                             <button v-if="needsExpand(spell.desc)" @click="toggleDesc('spl-'+idx)" class="text-xs text-blue-500 hover:text-blue-700 mt-0.5">
@@ -1763,6 +1764,7 @@
                               {{ spell?.name || spell?.name_zh || spell.id }}
                               <span class="text-xs text-gray-500 font-normal ml-1">({{ spell.level === 0 || spell.level === '0' ? '戲法' : 'Lv ' + spell.level }})</span>
                             </div>
+                            <p v-if="spellSummary(spell)" data-spell-summary class="text-[11px] leading-snug text-gray-600">{{ spellSummary(spell) }}</p>
                             <div v-if="spell.desc" class="text-xs text-gray-400 mt-1 line-clamp-2" :title="spell.desc">{{ spell.desc }}</div>
                           </div>
                           <button @click="removeSpell(idx)" class="text-red-500 hover:text-red-700 text-xs px-2 py-1 rounded bg-red-50 ml-2 mt-0.5 shrink-0">移除</button>
@@ -1791,6 +1793,7 @@
                                 {{ sp?.name_zh || sp?.name_en || sp?.name }}
                                 <span class="text-[10px] bg-purple-100 text-purple-700 px-1.5 rounded">{{ sp?.level === 0 ? '戲法' : 'Lv ' + sp?.level }}</span>
                               </div>
+                              <p v-if="spellSummary(sp)" data-spell-summary class="text-[11px] leading-snug text-gray-600">{{ spellSummary(sp) }}</p>
                               <div class="text-[10px] text-gray-400 mt-0.5">
                                 {{ [sp.school ? '學派:'+sp.school : '', sp.time && sp.time.length ? '時間:'+sp.time[0].number+sp.time[0].unit : '', sp.range && sp.range.distance ? '射程:'+(sp.range.distance.amount||'')+(sp.range.distance.type||'') : ''].filter(Boolean).join(' | ') }}
                               </div>
@@ -1825,41 +1828,47 @@
                 <!-- SKILLS 技能 -->
                 <div v-if="activeModule === 'skills'" class="space-y-4">
                   <div v-if="!isEditMode">
-                    <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
-                      <div v-for="(skData, skName) in selectedChar.skills" :key="skName" class="p-2 border rounded-lg flex items-center justify-between" :class="skData.proficient ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-100'">
-                        <div class="flex items-center gap-2 min-w-0">
-                          <span v-if="skData.expertise" class="text-amber-500 font-bold" title="專精 (Expertise)"><plush-icon name="star"></plush-icon><plush-icon name="star"></plush-icon></span>
-                          <span v-else-if="skData.proficient" class="text-blue-500 font-bold"><plush-icon name="star"></plush-icon></span>
-                          <span v-else class="text-gray-300"><plush-icon name="star-off"></plush-icon></span>
-                          <span class="text-sm truncate" :class="skData.proficient ? 'font-bold text-blue-900' : 'text-gray-600'">{{ skName }}</span>
-                          <span class="text-[10px] text-gray-400 shrink-0">{{ skillAttrZh(skName) }}</span>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                      <div v-for="(skData, skName) in selectedChar.skills" :key="skName" class="p-2 border rounded-lg" :class="skData.proficient ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-100'">
+                        <div class="flex items-center justify-between gap-1">
+                          <div class="flex items-center gap-2 min-w-0">
+                            <span v-if="skData.expertise" class="text-amber-500 font-bold" title="專精 (Expertise)"><plush-icon name="star"></plush-icon><plush-icon name="star"></plush-icon></span>
+                            <span v-else-if="skData.proficient" class="text-blue-500 font-bold"><plush-icon name="star"></plush-icon></span>
+                            <span v-else class="text-gray-300"><plush-icon name="star-off"></plush-icon></span>
+                            <span class="text-sm truncate" :class="skData.proficient ? 'font-bold text-blue-900' : 'text-gray-600'">{{ skName }}</span>
+                            <span class="text-[10px] text-gray-400 shrink-0">{{ skillAttrZh(skName) }}</span>
+                          </div>
+                          <div class="flex items-center gap-1.5 shrink-0">
+                            <div v-if="skData.expertise" class="text-[10px] font-bold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded">專精</div>
+                            <div v-if="skData.override !== null && skData.override !== '' && skData.override !== undefined" class="text-xs font-bold bg-yellow-100 text-yellow-700 px-1.5 py-0.5 rounded">覆寫</div>
+                            <div class="text-lg font-black" :class="skillValue(skName) >= 0 ? 'text-blue-600' : 'text-red-600'">{{ fmtMod(skillValue(skName)) }}</div>
+                          </div>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                          <div v-if="skData.expertise" class="text-[10px] font-bold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded">專精</div>
-                          <div v-if="skData.override !== null && skData.override !== '' && skData.override !== undefined" class="text-xs font-bold bg-yellow-100 text-yellow-700 px-1.5 py-0.5 rounded">覆寫</div>
-                          <div class="text-lg font-black" :class="skillValue(skName) >= 0 ? 'text-blue-600' : 'text-red-600'">{{ fmtMod(skillValue(skName)) }}</div>
-                        </div>
+                        <p v-if="skillDesc(skName)" :id="'skill-desc-view-' + skName" data-skill-desc class="text-[11px] leading-snug text-gray-500 mt-1">{{ skillDesc(skName) }}</p>
                       </div>
                     </div>
                   </div>
                   <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div v-for="(skData, skName) in selectedChar.skills" :key="skName" class="flex items-center justify-between p-2 border border-gray-200 rounded-lg bg-gray-50">
-                      <div class="flex items-center gap-2 min-w-0">
-                        <input type="checkbox" v-model="skData.proficient" class="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
-                        <span class="text-sm font-medium text-gray-700 truncate">{{ skName }}</span>
-                        <span class="text-[10px] text-gray-400 shrink-0">{{ skillAttrZh(skName) }}</span>
-                      </div>
-                      <div class="flex items-center gap-2 shrink-0">
-                        <label class="flex items-center gap-1 text-xs cursor-pointer" :class="skData.proficient ? 'text-amber-600' : 'text-gray-300 cursor-not-allowed'" title="專精：熟練加值 x2（需先具備熟練）">
-                          <input type="checkbox" v-model="skData.expertise" :disabled="!skData.proficient" class="w-3.5 h-3.5 text-amber-500 rounded border-gray-300 focus:ring-amber-400">
-                          <span>專精</span>
-                        </label>
-                        <div class="flex items-center gap-1">
-                          <span class="text-xs text-gray-400">覆寫</span>
-                          <input type="number" v-model.number="skData.override" class="w-12 text-center text-xs border border-gray-300 rounded p-1" placeholder="無">
+                    <div v-for="(skData, skName) in selectedChar.skills" :key="skName" class="p-2 border border-gray-200 rounded-lg bg-gray-50">
+                      <div class="flex items-center justify-between gap-1">
+                        <div class="flex items-center gap-2 min-w-0">
+                          <input :id="'skill-prof-' + skName" type="checkbox" v-model="skData.proficient" :aria-describedby="skillDesc(skName) ? 'skill-desc-edit-' + skName : undefined" class="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
+                          <label :for="'skill-prof-' + skName" class="text-sm font-medium text-gray-700 truncate">{{ skName }}</label>
+                          <span class="text-[10px] text-gray-400 shrink-0">{{ skillAttrZh(skName) }}</span>
                         </div>
-                        <div class="w-8 text-right font-black" :class="skillValue(skName) >= 0 ? 'text-blue-600' : 'text-red-600'">{{ fmtMod(skillValue(skName)) }}</div>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <label class="flex items-center gap-1 text-xs cursor-pointer" :class="skData.proficient ? 'text-amber-600' : 'text-gray-300 cursor-not-allowed'" title="專精：熟練加值 x2（需先具備熟練）">
+                            <input type="checkbox" v-model="skData.expertise" :disabled="!skData.proficient" class="w-3.5 h-3.5 text-amber-500 rounded border-gray-300 focus:ring-amber-400">
+                            <span>專精</span>
+                          </label>
+                          <div class="flex items-center gap-1">
+                            <span class="text-xs text-gray-400">覆寫</span>
+                            <input type="number" v-model.number="skData.override" class="w-12 text-center text-xs border border-gray-300 rounded p-1" placeholder="無">
+                          </div>
+                          <div class="w-8 text-right font-black" :class="skillValue(skName) >= 0 ? 'text-blue-600' : 'text-red-600'">{{ fmtMod(skillValue(skName)) }}</div>
+                        </div>
                       </div>
+                      <p v-if="skillDesc(skName)" :id="'skill-desc-edit-' + skName" data-skill-desc class="text-[11px] leading-snug text-gray-500 mt-1">{{ skillDesc(skName) }}</p>
                     </div>
                   </div>
 

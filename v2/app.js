@@ -277,9 +277,9 @@
         };
         loadLevelupData();
         // Optional short summaries; absence only falls back to neutral help text.
-        const optionSummaries = Vue.reactive({ subclasses: {}, options: {} });
+        const optionSummaries = Vue.reactive({ subclasses: {}, options: {}, skills: {} });
         loadRuleJson(activeRuleVersion.value, 'option-summaries.json').then(d => {
-          if (d) { optionSummaries.subclasses = d.subclasses || {}; optionSummaries.options = d.options || {}; }
+          if (d) { optionSummaries.subclasses = d.subclasses || {}; optionSummaries.options = d.options || {}; optionSummaries.skills = d.skills || {}; }
         }).catch(() => {});
         const subclassSummary = (clsK, nameEn) => {
           const own = (optionSummaries.subclasses[clsK] || {})[nameEn];
@@ -289,6 +289,40 @@
           return (s && s.desc_zh) || '';
         };
         const optionSummary = (clsK, ck, nameEn) => ((optionSummaries.options[clsK] || {})[ck] || {})[nameEn] || '';
+        const skillDesc = (zh) => optionSummaries.skills[zh] || '';
+        // Optional one-line spell summaries keyed by spells.json name_en (prose only; absence is silent).
+        const spellSummaries = Vue.reactive({ spells: {} });
+        const loadSpellSummaries = () => loadRuleJson(activeRuleVersion.value, 'spell-summaries.json').then(d => {
+          if (d) spellSummaries.spells = (d.spells && typeof d.spells === 'object') ? d.spells : (d._meta ? {} : d);
+        }).catch(() => {});
+        loadSpellSummaries();
+        // reload summaries whenever the rule version changes (file is shared across versions)
+        watch(loadedRuleVersion, () => { loadSpellSummaries(); });
+        const spellSummary = (x) => {
+          if (!x) return '';
+          const map = spellSummaries.spells || {};
+          const norm = (v) => String(v || '').trim().toLowerCase();
+          if (typeof x === 'string') {
+            if (map[x]) return map[x];
+            const nx = norm(x);
+            if (!nx) return '';
+            for (const k in map) { if (norm(k) === nx) return map[k]; }
+            return '';
+          }
+          if (typeof x !== 'object') return '';
+          const ne = x.name_en || x.nameEn;
+          if (ne) {
+            if (map[ne]) return map[ne];
+            for (const k in map) { if (norm(k) === norm(ne)) return map[k]; }
+          }
+          const list = availableSpells.value || [];
+          const idN = norm(x.id), nameN = norm(x.name), zhN = norm(x.name_zh);
+          if (!idN && !nameN && !zhN) return '';
+          const hit = list.find(s => s && ((idN && norm(s.id) === idN) || (nameN && (norm(s.name_en) === nameN || norm(s.name_zh) === nameN)) || (zhN && (norm(s.name_zh) === zhN || norm(s.name_en) === zhN))));
+          const en = hit && hit.name_en;
+          if (en) return map[en] || map[norm(en)] || '';
+          return '';
+        };
         const levelupRetryLoad = () => loadLevelupData();
         const levelupWiz = () => window.DND5E_LEVELUP_WIZARD || null;
         // Lazy: only evaluated once the wizard is open (avoids touching sessionMode at setup).
@@ -4047,6 +4081,7 @@ sendRoomRequest,
           toggleCondition,
           skillAttr,
           skillAttrZh,
+          skillDesc, spellSummary,
           SAVE_LIST,
           saveValue,
           rogueLevel,
