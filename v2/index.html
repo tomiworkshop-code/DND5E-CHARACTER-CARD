@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.8 · Build 1216.1';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.9 · Build 1216.2';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -291,7 +291,7 @@
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.9.8 · Build 1216.1
+          v2.9.9 · Build 1216.2
         </div>
       </div>
     </transition>
@@ -1186,12 +1186,12 @@
                       <fieldset v-else-if="levelupStep.kind === 'spells'" id="lu-spell-options" class="border border-gray-200 rounded-lg p-3 space-y-3">
                         <legend class="text-sm font-bold text-gray-700 px-1">法術選擇</legend>
                         <div v-for="g in levelupSpellGroups(levelupStep)" :key="g.key">
-                          <div class="text-xs font-bold text-gray-600 mb-1">{{ g.label }}（需 {{ g.count }}、已選 {{ (levelupPartial.spells[g.key] || []).length }}）</div>
+                          <div class="text-xs font-bold text-gray-600 mb-1" :data-lu-spell-count="g.key">{{ g.label }}（需 {{ g.count }}、已選 {{ (levelupPartial.spells[g.key] || []).length }}）<span v-if="g.count > 0 && (levelupPartial.spells[g.key] || []).length >= g.count" class="ml-1 font-normal text-green-700">已選滿；要換請先取消一個</span></div>
                           <div v-if="g.count === 0" class="text-[11px] text-gray-400">此類不需新增</div>
-                          <div v-else class="grid grid-cols-2 md:grid-cols-3 gap-1">
-                            <label v-for="s in g.options" :key="g.key + s.name_en" class="flex items-center gap-1 text-xs px-1 py-0.5 rounded hover:bg-blue-50 cursor-pointer">
-                              <input type="checkbox" :value="s.name_en" :checked="levelupHasPick(levelupPartial.spells[g.key], s.name_en)" @change="levelupToggleSpell(g.key, s.name_en)">
-                              <span class="truncate">{{ s.name_zh || s.name_en }}</span>
+                          <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1">
+                            <label v-for="s in g.options" :key="g.key + s.name_en" class="flex items-start gap-1 text-xs px-1 py-1 rounded" :class="levelupSpellFull(g) && !levelupHasPick(levelupPartial.spells[g.key], s.name_en) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-50 cursor-pointer'">
+                              <input type="checkbox" :value="s.name_en" :data-lu-spell="g.key + ':' + s.name_en" :checked="levelupHasPick(levelupPartial.spells[g.key], s.name_en)" :disabled="levelupSpellFull(g) && !levelupHasPick(levelupPartial.spells[g.key], s.name_en)" @change="levelupToggleSpell(g.key, s.name_en, $event)" class="mt-0.5 shrink-0">
+                              <span class="min-w-0 break-words">{{ s.name_zh || s.name_en }}</span>
                             </label>
                           </div>
                         </div>

@@ -256,7 +256,12 @@
       if (why && out[n].reasons.indexOf(why) === -1) out[n].reasons.push(why);
     }
     list.forEach(function (c) {
-      var idx = choices && choices.spell_index && choices.spell_index[c.key];
+      var g = grantFor(choices, c.key, c.subclass, (c.raw && c.raw.choices && c.raw.choices._option) || null, c.level);
+      // 子職業改用另一職業的法術表（奧法騎士／奧法詭術師 → wizard）：清單、排除名單與 classes 比對全部改用該職業，
+      // 不是全職業開放（舊版把 expanded_class_list 當成「任何職業」，會混入 Psion／UA 等非法師法術）。
+      var listKey = key(g.expanded_class_list || '');
+      if (CLASS_KEYS.indexOf(listKey) === -1) listKey = c.key;
+      var idx = choices && choices.spell_index && choices.spell_index[listKey];
       var include = idx && idx.include;
       var exclude = idx && idx.exclude ? idx.exclude : [];
       var exSet = {};
@@ -269,12 +274,10 @@
           (include.spells[lv] || []).forEach(function (n) { incSet[n.toLowerCase()] = 1; });
         });
       }
-      var g = grantFor(choices, c.key, c.subclass, (c.raw && c.raw.choices && c.raw.choices._option) || null, c.level);
       var extra = {};
       ['known', 'prepared', 'list'].forEach(function (k) {
         Object.keys(g[k] || {}).forEach(function (lv) { if (levelAtLeast(c.level, Number(lv))) (g[k][lv] || []).forEach(function (n) { extra[n.toLowerCase()] = 1; }); });
       });
-      var anyClass = (g.expanded_class_list || null);
       var secrets = (c.key === 'bard' && (levelAtLeast(c.level, 10) || (/lore/i.test(c.subclass || '') && levelAtLeast(c.level, 6))));
       spells.forEach(function (s) {
         var n = spellName(s);
@@ -283,12 +286,13 @@
         if (c.key === 'artificer' && /revisited/i.test(String(s.source || ''))) return; // 奇械師只收 TCE 正式版
         if (lv > 0 && lv > maxLv) return;
         var low = n.toLowerCase();
-        if (secrets || anyClass) { add(s, secrets ? 'magical_secrets' : 'expanded_class_list'); return; }
+        if (secrets) { add(s, 'magical_secrets'); return; }
         if (extra[low]) { add(s, 'subclass'); return; }
+        var why = listKey === c.key ? 'class' : 'expanded_class_list';
         if (exSet[low]) return;
-        if (incSet) { if (incSet[low]) add(s, 'class'); return; }
+        if (incSet) { if (incSet[low]) add(s, why); return; }
         var cl = spellClasses(s);
-        if (cl.indexOf(c.key) !== -1 || (c.key === 'artificer' && cl.indexOf('artificer') !== -1)) add(s, 'class');
+        if (cl.indexOf(listKey) !== -1 || (listKey === 'artificer' && cl.indexOf('artificer') !== -1)) add(s, why);
       });
     });
     return Object.keys(out).map(function (n) { return out[n]; }).sort(function (a, b) {

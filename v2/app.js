@@ -546,7 +546,10 @@
           levelupError.value = '';
           levelupRefreshStep();
         }
-        function levelupToggleSpell(group, name) {
+        function levelupSpellFull(g) {
+          return !!(g && g.count > 0 && ((levelupPartial.spells || {})[g.key] || []).length >= g.count);
+        }
+        function levelupToggleSpell(group, name, ev) {
           const W = levelupWiz(); const st = levelupState.value; const step = levelupStep.value;
           if (!W || !st || !step || step.kind !== 'spells') return;
           const sel = levelupPartial.spells || {};
@@ -554,7 +557,12 @@
           const arr = cur[group];
           const i = arr.findIndex(x => String(x).toLowerCase() === String(name).toLowerCase());
           if (i === -1) {
-            if (arr.length >= (step.counts[group] || 0)) { levelupError.value = '已達應選數量，請先取消其他選項。'; return; }
+            if (arr.length >= (step.counts[group] || 0)) {
+              /* 已選滿：狀態沒變，Vue 不會重繪，原生勾選框要自己還原，否則看起來像沒有上限 */
+              if (ev && ev.target) ev.target.checked = false;
+              levelupError.value = '已達應選數量，請先取消其他選項。';
+              return;
+            }
             arr.push(name);
           } else arr.splice(i, 1);
           levelupPartial.spells = cur;
@@ -3727,7 +3735,7 @@
           /* B 期升級精靈 */
           levelupData, levelupOpen, levelupStep, levelupError, levelupResult,
           levelupBtnEnabled, levelupCanCommit, levelupSummary, levelupSelCharId,
-          levelupAsiA, levelupAsiB, levelupAsiMode, levelupAsiFeat, levelupPartial, levelupHasPick, levelupToggleChoice, levelupToggleSpell, levelupRetryLoad,
+          levelupAsiA, levelupAsiB, levelupAsiMode, levelupAsiFeat, levelupPartial, levelupHasPick, levelupToggleChoice, levelupToggleSpell, levelupSpellFull, levelupRetryLoad,
           openLevelupWizard, cancelLevelup, levelupChooseClass, levelupChooseSubclass,
           levelupApplyAsi, levelupNext, levelupPrev, commitLevelup,
           levelupClassName, levelupClassLevel, levelupOptionLabel, levelupAsiText,
