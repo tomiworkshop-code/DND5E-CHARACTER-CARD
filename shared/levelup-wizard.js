@@ -267,6 +267,8 @@
     if (!d || !d.plan) return;
     // HP (fixed average) is informational only; drop it so the last step is the confirmation.
     d.steps = d.steps.filter(function (x) { return x.type !== 'hp'; });
+    // Spells are set on the spells page, not in the level-up wizard.
+    d.steps = d.steps.filter(function (x) { return x.type !== 'spells'; });
     if (!d.steps.length) d.steps = [{ type: 'preview', gain: 0 }];
     // Everything filled: append a final confirm row (single-step plans land straight there).
     if (allStepsComplete(state)) {
@@ -764,12 +766,8 @@
       return c.length === s.count;
     }
     if (s.type === 'spells') {
-      if (!d.spells) return false;
-      var total = (s.cantrips || 0) + (s.known || 0) + (s.prepared || 0) + (s.spellbook || 0);
-      var got = d.spells.cantrips.length + d.spells.known.length + d.spells.prepared.length + d.spells.spellbook.length;
-      if (got !== total) return false;
-      return (s.cantrips || 0) === d.spells.cantrips.length && (s.known || 0) === d.spells.known.length &&
-        (s.prepared || 0) === d.spells.prepared.length && (s.spellbook || 0) === d.spells.spellbook.length;
+      // 法術不在升級精靈選（玩家在法術頁設定）；此步自動視為已完成。
+      return true;
     }
     return true;
   }

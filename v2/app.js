@@ -975,7 +975,7 @@
               settings, missing: timelineMissing(ctx, lib, clsK, e, req, subclass || subZh), row });
           }
           return { classIndex: (ch.classes || []).indexOf(raw), classKey: clsK, labelZh: sum.classNameZh || timelineClassZh(def) || clsK,
-            level: sum.level, partial, isMain, subclassZh: subZh, logged: !!sum.logged, rows };
+            level: sum.level, partial, isMain, subclassZh: subZh, subclassBlock: timelineSubclassBlock(raw), logged: !!sum.logged, rows };
         }
         function timelineMainKey(ch) {
           // Main class = highest level; ties go to the class listed first.
@@ -999,6 +999,57 @@
           return { classes: out.filter(c => c.classKey === mainKey).concat(out.filter(c => c.classKey !== mainKey)), partial: clsList.length > 1 };
         }
 
+        /* 子職業區塊（職業頁時間軸標題下）：只顯示已存的資料，不補寫規則原文。
+         * 名稱／來源取自 subclassCatalog（class-choices + classes.json）；desc_zh 只在已存時顯示；
+         * 特性只列現有 features（name_zh + 既有 desc）；subclass_spell_grants 只列法術名。 */
+        function timelineSubclassBlock(raw) {
+          const en = classSubclassEn(raw);
+          if (!en) return null;
+          const cat = subclassCatalog(raw);
+          const sc = cat.list.find(s => s && s.name_en === en) || null;
+          const clsK = String((raw && (raw.name_en || raw.name)) || '').toLowerCase();
+          const grantsAll = ((levelupData.choices || {}).subclass_spell_grants || {})[clsK] || {};
+          let grant = null;
+          Object.keys(grantsAll).forEach(k => { if (!grant && String(k).toLowerCase() === String(en).toLowerCase()) grant = grantsAll[k]; });
+          const spellNames = [];
+          const pushSpell = (n) => { const s = String(n || '').trim(); if (s && spellNames.indexOf(s) === -1) spellNames.push(s); };
+          if (grant && typeof grant === 'object') {
+            ['known', 'prepared', 'list', 'cantrips'].forEach(group => {
+              const byLv = grant[group];
+              if (!byLv || typeof byLv !== 'object') return;
+              Object.keys(byLv).forEach(lvKey => {
+                const arr = byLv[lvKey];
+                if (!Array.isArray(arr)) return;
+                arr.forEach(pushSpell);
+              });
+            });
+            ['_options'].forEach(group => {
+              const opt = grant[group];
+              if (!opt || typeof opt !== 'object') return;
+              Object.keys(opt).forEach(ok => {
+                const o = opt[ok];
+                if (!o || typeof o !== 'object') return;
+                ['known', 'prepared', 'list', 'cantrips'].forEach(g2 => {
+                  const byLv = o[g2];
+                  if (!byLv || typeof byLv !== 'object') return;
+                  Object.keys(byLv).forEach(lvKey => { const arr = byLv[lvKey]; if (Array.isArray(arr)) arr.forEach(pushSpell); });
+                });
+              });
+            });
+          }
+          const feats = (sc && Array.isArray(sc.features)) ? sc.features.map(f => ({
+            name: (f && (f.name_zh || f.name_en)) || '',
+            desc: (f && (f.desc_zh || f.desc || f.desc_en)) || ''
+          })).filter(f => f.name) : [];
+          return {
+            nameZh: (sc && (sc.name_zh || sc.name_en)) || en,
+            nameEn: en,
+            source: (sc && sc.source) || '',
+            descZh: (sc && sc.desc_zh) || '',
+            features: feats,
+            spells: spellNames
+          };
+        }
         function timelineClassDef(raw) {
           // Same source as the classes sheet: coreRules.CLASSES (core-rules + classes.json features).
           const en = String((raw && (raw.name_en || raw.name)) || '').toLowerCase();
@@ -1530,7 +1581,61 @@
 
         
         /* ===== 專長 / 強化（feat & ASI）===== */
-        const charFeats = computed(() => (selectedChar.value && Array.isArray(selectedChar.value.feats)) ? selectedChar.value.feats : []);
+        /* 升級精靈寫在 class.levelLog 的 ASI／專長（不是 char.feats）也要顯示在專長頁。
+         * 轉成與 char.feats 同形的顯示項；已存在於 char.feats 的不重複。 */
+        const levelLogFeats = computed(() => {
+          const ch = selectedChar.value;
+          const out = [];
+          if (!ch || !Array.isArray(ch.classes)) return out;
+          const norm = (v) => String(v || '').trim().toLowerCase();
+          const zhOf = (k) => (abilityDefs.find(d => d.key === k)?.zh) || k;
+          ch.classes.forEach((cl, ci) => {
+            const log = (cl && cl.levelLog && typeof cl.levelLog === 'object') ? cl.levelLog : {};
+            Object.keys(log).forEach((lvKey) => {
+              const e = log[lvKey];
+              const a = e && e.asi;
+              if (!a) return;
+              const lv = Number(e.level) || Number(lvKey) || 0;
+              const clsName = cl.name_zh || cl.name || cl.name_en || '';
+              if (a.type === 'feat' && a.feat) {
+                const f = a.feat;
+                const fdef = (availableFeats.value || []).find(x => x && (norm(x.name_en) === norm(f) || norm(x.name_zh) === norm(f) || norm(x.name) === norm(f))) || null;
+                out.push({ id: 'll-' + ci + '-' + lvKey, type: 'feat', name: (fdef && (fdef.name_zh || fdef.name_en)) || f,
+                  name_en: (fdef && fdef.name_en) || (/^[A-Za-z]/.test(f) ? f : ''), source: (fdef && fdef.source) || '升級精靈',
+                  prereq: (fdef && fdef.prereq) || '', half: !!(fdef && fdef.half), desc: (fdef && (fdef.desc_zh || fdef.desc)) || '',
+                  fromLevelLog: true, levelLogLevel: lv, levelLogClass: clsName });
+              } else if (a.type === 'score' && a.a) {
+                const applied = {};
+                if (a.b) { applied[a.a] = 1; applied[a.b] = 1; } else { applied[a.a] = 2; }
+                const detail = a.b ? ('+1 ' + zhOf(a.a) + ' / +1 ' + zhOf(a.b)) : ('+2 ' + zhOf(a.a));
+                out.push({ id: 'll-' + ci + '-' + lvKey, type: 'asi', name: '屬性值提升', detail, applied,
+                  fromLevelLog: true, levelLogLevel: lv, levelLogClass: clsName });
+              }
+            });
+          });
+          return out;
+        });
+        /* 顯示清單：char.feats 優先，再補上 class.levelLog 的 ASI／專長（不重複）。 */
+        const charFeats = computed(() => {
+          const base = (selectedChar.value && Array.isArray(selectedChar.value.feats)) ? selectedChar.value.feats : [];
+          const extra = levelLogFeats.value.filter((x) => !base.some((f) => {
+            if (!f) return false;
+            if (f.type !== x.type) return false;
+            if (x.type === 'asi') {
+              const d1 = String(f.detail || '').replace(/\s+/g, '');
+              const d2 = String(x.detail || '').replace(/\s+/g, '');
+              if (d1 && d1 === d2) return true;
+              const ap = f.applied || {};
+              const ax = x.applied || {};
+              const keys = Object.keys(ap).concat(Object.keys(ax));
+              return keys.length > 0 && keys.every((k) => ap[k] === ax[k]) && keys.length === Object.keys(ax).length;
+            }
+            const n1 = String(f.name_en || f.name || '').toLowerCase().trim();
+            const n2 = String(x.name_en || x.name || '').toLowerCase().trim();
+            return !!n1 && n1 === n2;
+          }));
+          return base.concat(extra);
+        });
         // 依 classes.json 的 "Ability Score Improvement" 特性計算已賺得的強化名額（自動含戰士6/14、盜賊10 等額外）
         const asiEarned = computed(() => {
           let n = 0;
@@ -3558,15 +3663,7 @@
             const got = createChoicePicked(st.key);
             if (got.length !== (Number(st.count) || 0)) return false;
           }
-          const sp = createSpellStep.value;
-          if (sp) {
-            const s = d.spells || {};
-            /* 戲法與已知法術要選足；準備法術／法術書是「可準備數量與說明」，不強迫選（0..上限） */
-            if ((s.cantrips || []).length !== sp.counts.cantrips) return false;
-            if ((s.known || []).length !== sp.counts.known) return false;
-            if ((s.prepared || []).length > sp.counts.prepared) return false;
-            if ((s.spellbook || []).length > sp.counts.spellbook) return false;
-          }
+          /* 法術不在創角精靈選（玩家在「法術」頁設定）：不因法術個數阻擋。 */
           /* 自選語言：raceLanguages 數不足 → 未完成 */
           if (createRaceLangSelfPick.value > (d.raceLanguages || []).length) return false;
           return true;

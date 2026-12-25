@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.19 · Build 1225.6';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.20 · Build 1225.7';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -291,7 +291,7 @@
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.9.19 · Build 1225.6
+          v2.9.20 · Build 1225.7
         </div>
       </div>
     </transition>
@@ -538,9 +538,9 @@
               <p class="text-xs text-gray-500">六項能力值範圍 3–20；驗證訊息會在離開輸入框或按下一步時顯示。</p>
             </div>
 
-            <!-- 步驟 5：職業選擇（U3.1）：職業技能、1 級選項、子職業、法術、熟練、語言 -->
+            <!-- 步驟 5：職業選擇（U3.1）：職業技能、1 級選項、子職業、熟練、語言（法術改在「法術」頁設定） -->
             <div v-if="createDraft.wizardStep === 4" data-step-panel="choices" class="space-y-4">
-              <p class="text-sm text-gray-600">這一步補上 1 級角色缺的職業技能、1 級職業選項、法術、熟練與語言。全部選妥才能在下一步（總覽）建立角色。</p>
+              <p class="text-sm text-gray-600">這一步補上 1 級角色缺的職業技能、1 級職業選項、熟練與語言。全部選妥才能在下一步（總覽）建立角色。法術請在建立角色後的「法術」頁設定。</p>
               <div v-if="createDraft.choiceNotes" data-create-choices-note role="status" class="border border-amber-200 bg-amber-50 text-amber-900 rounded-lg p-2 text-sm">{{ createDraft.choiceNotes }}</div>
 
               <!-- 職業選項總覽提示（選項未載入時） -->
@@ -594,8 +594,8 @@
                   <p v-if="createChoiceErrorFor(st)" :id="createChoiceErrorId(st)" :data-create-choice-error="st.key" role="alert" class="text-xs text-red-700">{{ createChoiceErrorFor(st) }}</p>
                 </fieldset>
 
-                <!-- 法術（施法職業 1 級；無此法術步驟的職業不出現） -->
-                <fieldset v-if="createSpellStep" data-create-spell-fieldset class="border border-gray-200 rounded-lg p-3 text-sm space-y-3">
+                <!-- 法術已移出創角精靈：玩家在「法術」頁設定；此區塊保留但永不顯示 -->
+                <fieldset v-if="false" data-create-spell-fieldset class="border border-gray-200 rounded-lg p-3 text-sm space-y-3">
                   <legend class="text-sm font-bold px-1">法術（1 級{{ createSpellStep.classNameZh }}）</legend>
                   <div v-for="g in ['cantrips','known']" :key="'sp-' + g" v-show="createSpellCount(g) > 0" :data-create-spell-group="g" class="space-y-1">
                     <p class="text-xs" :data-create-spell-count="g">
@@ -690,7 +690,8 @@
                   <div v-if="createDraft.subclass">{{ createSubclassChosenLabel }}</div>
                   <div v-else class="text-xs text-gray-400">{{ createNeedsSubclass ? '尚需選子職業' : ('此職業 ' + (createClassDef(createDraft.classKey)?.subclass_level || '—') + ' 級起才選子職業') }}</div>
                 </div>
-                <div data-create-summary-spells>
+                <!-- 法術已在「法術」頁設定，創角總覽不列法術選擇 -->
+                <div v-if="false" data-create-summary-spells>
                   <div class="font-bold">法術</div>
                   <template v-if="createSpellStep">
                     <div v-if="createSubclassGrantSpells.length" data-create-summary-granted-spells><span class="text-gray-500">子職業授予（自動帶入）：</span>{{ createSubclassGrantSpells.map(n => createSpellNameZh(n)).join('、') }}</div>
@@ -1077,6 +1078,19 @@
                         </div>
                         <div class="text-sm font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-100">Lv {{ c.level }}</div>
                       </div>
+                      <!-- 子職業區塊：只顯示已收錄資料（不補寫規則原文） -->
+                      <div v-if="c.subclassBlock" data-cls-subclass-block class="mb-2 rounded-lg border border-purple-100 bg-purple-50/60 px-2 py-1.5 text-xs">
+                        <div class="font-bold text-purple-800" data-cls-subclass-name>{{ c.subclassBlock.nameZh }}<span v-if="c.subclassBlock.nameEn" class="ml-1 font-normal text-purple-500" data-cls-subclass-name-en>{{ c.subclassBlock.nameEn }}</span><span v-if="c.subclassBlock.source" class="ml-1 text-[10px] px-1 rounded bg-white text-purple-600 border border-purple-200" data-cls-subclass-source>{{ c.subclassBlock.source }}</span></div>
+                        <div v-if="c.subclassBlock.descZh" class="text-gray-600 mt-0.5 whitespace-pre-wrap" data-cls-subclass-desc>{{ c.subclassBlock.descZh }}</div>
+                        <div v-if="c.subclassBlock.features.length" class="mt-1 space-y-0.5" data-cls-subclass-features>
+                          <div v-for="(f, i) in c.subclassBlock.features" :key="'csf-' + i">
+                            <span class="font-bold text-gray-700">{{ f.name }}</span>
+                            <span v-if="f.desc" class="text-gray-500 whitespace-pre-wrap"> {{ f.desc }}</span>
+                          </div>
+                        </div>
+                        <p v-else class="text-[11px] text-gray-400 mt-1" data-cls-subclass-no-features>特性說明未收錄，不補寫規則原文</p>
+                        <div v-if="c.subclassBlock.spells.length" class="mt-1 text-gray-600" data-cls-subclass-spells><span class="font-bold">授予法術：</span>{{ c.subclassBlock.spells.join('、') }}</div>
+                      </div>
                       <ol class="space-y-2 list-none" data-cls-levels :aria-label="c.labelZh + ' 1 至 ' + c.level + ' 級'">
                         <li v-for="r in c.rows" :key="'cl-' + c.classKey + '-' + r.level" :data-cls-level="r.level" :data-cls-missing="r.missing.length ? '1' : null"
                           class="timeline-level rounded-lg border p-2" :class="r.missing.length ? 'border-amber-300 bg-amber-50' : 'border-gray-200 bg-white'">
@@ -1192,7 +1206,8 @@
                         </div>
                       </fieldset>
 
-                      <fieldset v-else-if="levelupStep.kind === 'spells'" id="lu-spell-options" class="border border-gray-200 rounded-lg p-3 space-y-3">
+                      <!-- 法術選擇已移出升級精靈：玩家在「法術」頁設定；此區塊保留但永不顯示 -->
+                      <fieldset v-else-if="levelupStep.kind === 'spells' && false" id="lu-spell-options" class="border border-gray-200 rounded-lg p-3 space-y-3">
                         <legend class="text-sm font-bold text-gray-700 px-1">法術選擇</legend>
                         <div v-if="levelupStep.schoolRule" data-lu-school-rule role="note" class="text-[11px] text-purple-900 bg-purple-50 border border-purple-100 rounded px-2 py-1.5 leading-relaxed">
                           {{ levelupStep.schoolRule.label }}：已知法術須為<strong>{{ levelupStep.schoolRule.schoolsZh.join('或') }}系</strong>；3、8、14、20 級各多 1 個不限學派名額，目前剩 <strong data-lu-school-left>{{ Math.max(0, levelupStep.schoolRule.offRemaining - levelupOffPicked()) }}</strong> 個。戲法不限學派。<span v-if="levelupStep.schoolRule.requiredCantrip">戲法必須包含「{{ levelupStep.schoolRule.requiredCantripZh }}」。</span>
@@ -1315,17 +1330,9 @@
                     </div>
                     <div class="border border-rose-200 p-3 rounded-lg bg-rose-50 shadow-sm">
                       <div class="text-xs font-bold text-rose-800 mb-2">血量上限</div>
-                      <div class="grid grid-cols-3 gap-1">
-                        <label class="text-[10px] text-rose-700">目前
-                          <input type="number" v-model.number="selectedChar.hp.current" class="w-full border border-rose-200 rounded p-1 text-center text-sm font-bold">
-                        </label>
-                        <label class="text-[10px] text-rose-700">上限
-                          <input type="number" v-model.number="selectedChar.hp.max" class="w-full border border-rose-200 rounded p-1 text-center text-sm font-bold">
-                        </label>
-                        <label class="text-[10px] text-rose-700">臨時
-                          <input type="number" v-model.number="selectedChar.hp.temp" class="w-full border border-rose-200 rounded p-1 text-center text-sm font-bold">
-                        </label>
-                      </div>
+                      <label class="block text-[10px] text-rose-700">上限
+                        <input type="number" v-model.number="selectedChar.hp.max" class="w-full border border-rose-200 rounded p-1 text-center text-sm font-bold">
+                      </label>
                     </div>
                     <div class="border border-green-200 p-3 rounded-lg bg-green-50 flex items-center justify-between shadow-sm">
                       <div class="text-xs font-bold text-green-800">先攻加值</div>
@@ -1976,12 +1983,13 @@
                             <span v-if="f.detail" class="text-xs font-normal text-blue-700">{{ f.detail }}</span>
                             <span v-if="f.name_en" class="text-[10px] font-normal text-gray-400">{{ f.name_en }}</span>
                             <span v-if="f.half" class="text-[10px] font-normal text-emerald-600">半專長(+1)</span>
+                            <span v-if="f.fromLevelLog" class="text-[10px] font-normal text-gray-500" data-feat-from-levelup>升級紀錄{{ f.levelLogClass ? ' · ' + f.levelLogClass : '' }}{{ f.levelLogLevel ? ' ' + f.levelLogLevel + ' 級' : '' }}</span>
                           </div>
                           <div v-if="f.prereq" class="text-[10px] text-rose-500 mt-0.5">需求：{{ f.prereq }}</div>
                           <div v-if="f.desc" class="text-xs text-gray-500 mt-1 whitespace-pre-wrap" :class="!descOpen['ft-'+idx] && needsExpand(f.desc) ? 'line-clamp-2' : ''">{{ f.desc }}</div>
                           <button v-if="f.desc && needsExpand(f.desc)" @click="toggleDesc('ft-'+idx)" class="text-xs text-blue-500 hover:text-blue-700 mt-0.5">{{ descOpen['ft-'+idx] ? '收起' : '... 更多' }}</button>
                         </div>
-                        <button v-if="isEditMode" @click="removeFeatEntry(idx)" class="text-red-500 hover:text-red-700 text-xs px-2 py-1 rounded bg-red-50 shrink-0">移除</button>
+                        <button v-if="isEditMode && !f.fromLevelLog" @click="removeFeatEntry(idx)" class="text-red-500 hover:text-red-700 text-xs px-2 py-1 rounded bg-red-50 shrink-0">移除</button>
                       </div>
                     </div>
                   </div>
