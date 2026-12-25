@@ -1066,18 +1066,25 @@
             name: (f && (f.name_zh || f.name_en)) || '',
             desc: (f && (f.desc_zh || f.desc || f.desc_en)) || ''
           })).filter(f => f.name) : [];
+          const lv = Number(raw && raw.level) || 0;
           const paraphrased = ((optionSummaries.subclassFeatures || {})[clsK] || {})[en] || [];
-          const shownFeats = feats.length ? feats : paraphrased.map(f => ({
+          const shownFeats = (feats.length ? feats : paraphrased.map(f => ({
             name: (f && f.name_zh) || '',
-            desc: (f && f.summary) || ''
-          })).filter(f => f.name);
+            desc: (f && f.summary) || '',
+            level: f && f.level
+          }))).filter(f => f.name && (!(Number(f.level) > 0) || Number(f.level) <= lv));
+          const spellZh = (n) => {
+            const list = (availableSpells && availableSpells.value) || [];
+            const hit = list.find(s => s && String(s.name_en || '').toLowerCase() === String(n).toLowerCase());
+            return (hit && hit.name_zh) || n;
+          };
           return {
             nameZh: (sc && (sc.name_zh || sc.name_en)) || en,
             nameEn: en,
             source: (sc && sc.source) || '',
             descZh: (sc && sc.desc_zh) || subclassSummary(clsK, en) || '',
             features: shownFeats,
-            spells: spellNames
+            spells: spellNames.map(spellZh)
           };
         }
         function timelineClassDef(raw) {
