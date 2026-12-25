@@ -586,14 +586,34 @@
     var maxLv = 0;
     after.forEach(function (x) { maxLv = Math.max(maxLv, Number(x.level) || 0); });
     var owned = knownSpellNames(state, d);
-    var beforeSet = owned;
+    priorKnownForClass(state, d).forEach(function (n) { if (n) owned[normSub(n)] = 1; });
+    var ownC = classCantrips(findCharacter(state, d.characterId) || {});
+    (findCharacter(state, d.characterId) || { spellbook: [] }).spellbook.forEach(function (x) {
+      if (x && Number(x.level) === 0) { var n0 = spellName(x); if (n0) ownC[normSub(n0)] = 1; }
+    });
+    function splitOwned(list, isOwned) {
+      return {
+        open: list.filter(function (x) { return !isOwned(x); }),
+        locked: list.filter(isOwned)
+      };
+    }
     var newCantrips = uniq(after.filter(function (x) {
       return x.level === 0;
     }).map(function (x) { return x.spell; }));
-    st.cantripOptions = newCantrips;
-    st.knownOptions = pickList(after, beforeSet, maxLv);
-    st.preparedOptions = pickList(after, {}, maxLv);
-    st.spellbookOptions = pickList(after.filter(function (x) { return x.level > 0; }), beforeSet, maxLv);
+    var canSplit = splitOwned(newCantrips, function (x) { return !!ownC[normSub(spellName(x))]; });
+    st.cantripOptions = canSplit.open;
+    st.lockedCantrips = canSplit.locked;
+    var knownAll = pickList(after, {}, maxLv);
+    var knownSplit = splitOwned(knownAll, function (x) { return !!owned[normSub(spellName(x))]; });
+    st.knownOptions = knownSplit.open;
+    st.lockedKnown = knownSplit.locked;
+    var prepSplit = splitOwned(knownAll, function (x) { return !!owned[normSub(spellName(x))]; });
+    st.preparedOptions = prepSplit.open;
+    st.lockedPrepared = prepSplit.locked;
+    var bookAll = pickList(after.filter(function (x) { return x.level > 0; }), {}, maxLv);
+    var bookSplit = splitOwned(bookAll, function (x) { return !!owned[normSub(spellName(x))]; });
+    st.spellbookOptions = bookSplit.open;
+    st.lockedSpellbook = bookSplit.locked;
     st.counts = {
       cantrips: Number(s.cantrips) || 0,
       known: Number(s.known) || 0,

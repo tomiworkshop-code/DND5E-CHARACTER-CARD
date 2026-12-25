@@ -443,11 +443,14 @@
           const st = levelupState.value;
           return (st && st.availableClasses) || [];
         });
+        function levelupSpellOptions(open, locked) {
+          return (open || []).map(s => Object.assign({}, s, { luLocked: false })).concat((locked || []).map(s => Object.assign({}, s, { luLocked: true })));
+        }
         const levelupSpellGroups = (step) => [
-          { key: 'cantrips', label: '戲法', count: step.counts.cantrips || 0, options: step.cantripOptions || [] },
-          { key: 'known', label: '已知法術', count: step.counts.known || 0, options: step.knownOptions || [] },
-          { key: 'prepared', label: '準備法術', count: step.counts.prepared || 0, options: step.preparedOptions || [] },
-          { key: 'spellbook', label: '法術書', count: step.counts.spellbook || 0, options: step.spellbookOptions || [] }
+          { key: 'cantrips', label: '戲法', count: step.counts.cantrips || 0, options: levelupSpellOptions(step.cantripOptions, step.lockedCantrips) },
+          { key: 'known', label: '已知法術', count: step.counts.known || 0, options: levelupSpellOptions(step.knownOptions, step.lockedKnown) },
+          { key: 'prepared', label: '準備法術', count: step.counts.prepared || 0, options: levelupSpellOptions(step.preparedOptions, step.lockedPrepared) },
+          { key: 'spellbook', label: '法術書', count: step.counts.spellbook || 0, options: levelupSpellOptions(step.spellbookOptions, step.lockedSpellbook) }
         ];
         function levelupAsiText(asi) {
           const zh = levelupAbilityZh();
@@ -603,8 +606,15 @@
             return s && levelupSpellOff(s);
           }).length;
         }
+        function levelupSpellTakenElsewhere(g, s) {
+          const sp = levelupPartial.spells || {};
+          const n = String(s.name_en || '').toLowerCase();
+          return ['cantrips', 'known', 'prepared', 'spellbook'].some(k => k !== g.key && (sp[k] || []).some(x => String(x).toLowerCase() === n));
+        }
         function levelupSpellBlocked(g, s) {
+          if (s && s.luLocked) return true;
           if (levelupHasPick((levelupPartial.spells || {})[g.key], s.name_en)) return false;
+          if (levelupSpellTakenElsewhere(g, s)) return true;
           if (levelupSpellFull(g)) return true;
           const step = levelupStep.value;
           return !!(g.key === 'known' && step && step.schoolRule && levelupSpellOff(s) && levelupOffPicked() >= step.schoolRule.offRemaining);
@@ -617,6 +627,12 @@
           const arr = cur[group];
           const i = arr.findIndex(x => String(x).toLowerCase() === String(name).toLowerCase());
           if (i === -1) {
+            const alreadyElsewhere = ['cantrips', 'known', 'prepared', 'spellbook'].some(k => k !== group && cur[k].some(x => String(x).toLowerCase() === String(name).toLowerCase()));
+            if (alreadyElsewhere) {
+              if (ev && ev.target) ev.target.checked = false;
+              levelupError.value = '這個已經在其他欄選過，不能再選一次。';
+              return;
+            }
             if (arr.length >= (step.counts[group] || 0)) {
               /* 已選滿：狀態沒變，Vue 不會重繪，原生勾選框要自己還原，否則看起來像沒有上限 */
               if (ev && ev.target) ev.target.checked = false;

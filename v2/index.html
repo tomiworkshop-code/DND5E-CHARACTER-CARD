@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.14 · Build 1225.1';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.15 · Build 1225.2';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -291,7 +291,7 @@
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.9.14 · Build 1225.1
+          v2.9.15 · Build 1225.2
         </div>
       </div>
     </transition>
@@ -1203,7 +1203,7 @@
                           <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1">
                             <label v-for="s in g.options" :key="g.key + s.name_en" class="flex items-start gap-1 text-xs px-1 py-1 rounded" :class="levelupSpellBlocked(g, s) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-50 cursor-pointer'">
                               <input type="checkbox" :value="s.name_en" :data-lu-spell="g.key + ':' + s.name_en" :checked="levelupHasPick(levelupPartial.spells[g.key], s.name_en)" :disabled="levelupSpellBlocked(g, s)" :aria-describedby="spellSummary(s) ? 'lu-spell-desc-' + g.key + '-' + String(s.name_en || '').replace(/[^a-zA-Z0-9]/g, '-') : undefined" @change="levelupToggleSpell(g.key, s.name_en, $event)" class="mt-0.5 shrink-0">
-                              <span class="min-w-0 break-words">{{ s.name_zh || s.name_en }}<span v-if="g.key === 'cantrips' && levelupStep.schoolRule && levelupStep.schoolRule.requiredCantrip === s.name_en" data-lu-required class="ml-1 text-[10px] px-1 rounded bg-amber-100 text-amber-800">必選</span><span v-if="g.key === 'known' && levelupStep.schoolRule && levelupSchoolZh(s)" :data-lu-school="s.school" class="ml-1 text-[10px] px-1 rounded" :class="levelupSpellOff(s) ? 'bg-gray-100 text-gray-500' : 'bg-purple-100 text-purple-800'">{{ levelupSchoolZh(s) }}{{ levelupSpellOff(s) ? '・占不限學派名額' : '' }}</span><span v-if="spellSummary(s)" :id="'lu-spell-desc-' + g.key + '-' + String(s.name_en || '').replace(/[^a-zA-Z0-9]/g, '-')" data-lu-spell-desc class="block text-[11px] leading-snug text-gray-500">{{ spellSummary(s) }}</span></span>
+                              <span class="min-w-0 break-words">{{ s.name_zh || s.name_en }}<span v-if="s.luLocked" data-lu-owned class="ml-1 text-[10px] px-1 rounded bg-gray-200 text-gray-600">已會</span><span v-if="g.key === 'cantrips' && levelupStep.schoolRule && levelupStep.schoolRule.requiredCantrip === s.name_en" data-lu-required class="ml-1 text-[10px] px-1 rounded bg-amber-100 text-amber-800">必選</span><span v-if="g.key === 'known' && levelupStep.schoolRule && levelupSchoolZh(s)" :data-lu-school="s.school" class="ml-1 text-[10px] px-1 rounded" :class="levelupSpellOff(s) ? 'bg-gray-100 text-gray-500' : 'bg-purple-100 text-purple-800'">{{ levelupSchoolZh(s) }}{{ levelupSpellOff(s) ? '・占不限學派名額' : '' }}</span><span v-if="spellSummary(s)" :id="'lu-spell-desc-' + g.key + '-' + String(s.name_en || '').replace(/[^a-zA-Z0-9]/g, '-')" data-lu-spell-desc class="block text-[11px] leading-snug text-gray-500">{{ spellSummary(s) }}</span></span>
                             </label>
                           </div>
                         </div>
