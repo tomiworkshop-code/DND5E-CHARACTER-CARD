@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.13 · Build 1216.6';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.14 · Build 1225.1';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -291,7 +291,7 @@
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.9.13 · Build 1216.6
+          v2.9.14 · Build 1225.1
         </div>
       </div>
     </transition>
@@ -428,13 +428,21 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <label v-for="b in BACKGROUNDS" :key="b.name" class="border rounded-lg p-3 text-sm flex gap-2 items-start cursor-pointer" :class="createDraft.background === b.name ? 'border-purple-400 bg-purple-50' : 'border-gray-200 bg-white'">
                   <input type="radio" name="create-bg" :checked="createDraft.background === b.name" @change="createChooseBackground(b.name)" :aria-label="b.name">
-                  <span><span class="font-bold block">{{ b.name }}</span><span class="text-xs text-gray-600">{{ (b.grantedSkills || []).join('、') }}</span><span v-if="b.note" class="text-xs text-gray-500 block">{{ b.note }}</span></span>
+                  <span><span class="font-bold block">{{ b.name }}<span v-if="b.source" class="text-xs font-normal text-gray-500"> · {{ b.source }}</span></span><span class="text-xs text-gray-600">{{ (b.grantedSkills || []).join('、') }}<span v-if="b.skillPick">＋自選 {{ b.skillPick.count }}</span></span><span v-if="b.note" class="text-xs text-gray-500 block">{{ b.note }}</span></span>
                 </label>
               </div>
               <div class="border border-gray-200 rounded-lg p-3 text-sm space-y-2">
                 <label for="create-custom-bg" class="font-bold block">自訂背景</label>
                 <input id="create-custom-bg" type="text" :value="createDraft.customBackground" @input="createSetCustomBackground($event.target.value)" placeholder="自填背景名稱" class="w-full border border-gray-300 rounded-lg p-2 text-base">
                 <p class="text-xs text-gray-500">自訂背景的技能留待之後在技能頁設定。</p>
+              </div>
+              <div v-if="createSelectedBg && createSelectedBg.skillPick" class="border border-amber-200 bg-amber-50 rounded-lg p-3 text-sm space-y-2">
+                <div class="font-bold">自選技能（{{ (createDraft.backgroundSkillPicks || []).length }}/{{ createSelectedBg.skillPick.count }}）</div>
+                <div class="flex flex-wrap gap-2">
+                  <label v-for="zh in createBgPickOptions" :key="'bgp-'+zh" class="border rounded px-2 py-1 text-sm cursor-pointer" :class="(createDraft.backgroundSkillPicks || []).indexOf(zh) !== -1 ? 'border-purple-400 bg-purple-50' : 'border-gray-200 bg-white'">
+                    <input type="checkbox" class="mr-1" :checked="(createDraft.backgroundSkillPicks || []).indexOf(zh) !== -1" @change="createToggleBgPick(zh)">{{ zh }}
+                  </label>
+                </div>
               </div>
               <div v-if="createBgSkills.length" data-bg-skills class="border border-green-200 bg-green-50 rounded-lg p-3 text-sm">
                 <span class="font-bold">選定後自動得到的技能：</span>{{ createBgSkills.join('、') }}

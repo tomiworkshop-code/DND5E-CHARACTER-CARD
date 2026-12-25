@@ -506,7 +506,9 @@
     var rv = rulesView(rules);
     if (!draft || draft.customBackground && String(draft.customBackground).trim()) return [];
     var bg = draft && draft.background ? findBackground(rv, draft.background) : null;
-    return (bg && Array.isArray(bg.grantedSkills)) ? bg.grantedSkills.map(skillKey) : [];
+    var fixed = (bg && Array.isArray(bg.grantedSkills)) ? bg.grantedSkills.map(skillKey) : [];
+    var picks = asArr(draft && draft.backgroundSkillPicks).map(skillKey);
+    return fixed.concat(picks);
   }
 
   function buildCharacter(draft, rules, deps) {
@@ -575,7 +577,7 @@
       if (cur && typeof cur === 'object') { cur.proficient = true; if (cur.expertise === undefined) cur.expertise = false; if (expertise) cur.expertise = true; }
       else char.skills[key] = { proficient: true, expertise: !!expertise };
     }
-    (bg && Array.isArray(bg.grantedSkills) ? bg.grantedSkills : []).forEach(function (zh) { markSkill(zh, false); });
+    backgroundSkills(draft, rules).forEach(function (zh) { markSkill(zh, false); });
 
     // ---- U3.1：第 6 步「職業選擇」（draft.classSkills / expertise / classChoices / subclass / spells / raceLanguages）----
     var L = levelRulesOf();

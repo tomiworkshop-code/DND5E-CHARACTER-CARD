@@ -3001,7 +3001,7 @@
 
         function createBlankDraft() {
           return {
-            active: false, wizardStep: 0, classKey: '', background: '', customBackground: '',
+            active: false, wizardStep: 0, classKey: '', background: '', customBackground: '', backgroundSkillPicks: [],
             race: '', subrace: '', abilityMode: 'manual',
             abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
             arrayPool: [15, 14, 13, 12, 10, 8], arrayAssign: { str: '', dex: '', con: '', int: '', wis: '', cha: '' },
@@ -3108,7 +3108,13 @@
         function createStepComplete(idx) {
           const d = createDraft.value;
           if (idx === 1) return !!(d.classKey && createClassDef(d.classKey));
-          if (idx === 2) return !!(d.background || String(d.customBackground || '').trim());
+          if (idx === 2) {
+            if (String(d.customBackground || '').trim()) return true;
+            if (!d.background) return false;
+            const b = (coreRules.BACKGROUNDS || []).find(x => x && x.name === d.background);
+            if (b && b.skillPick) return (d.backgroundSkillPicks || []).length === Number(b.skillPick.count);
+            return true;
+          }
           if (idx === 3) return !!d.race;
           if (idx === 4) return createAbilityValid();
           if (idx === 5) return createChoicesValid();
@@ -3253,6 +3259,7 @@
           const d = createDraft.value;
           const prev = d.background;
           d.background = name || '';
+          d.backgroundSkillPicks = [];
           if (name) d.customBackground = '';
           if (prev !== d.background) createReconcileAfterBackground();
           createSaveDraft();
@@ -3261,7 +3268,7 @@
           const d = createDraft.value;
           const prev = d.background;
           d.customBackground = v || '';
-          if (d.customBackground) d.background = '';
+          if (d.customBackground) { d.background = ''; d.backgroundSkillPicks = []; }
           if (prev !== d.background) createReconcileAfterBackground();
           createSaveDraft();
         }
@@ -3275,8 +3282,26 @@
         });
         const createBgSkills = computed(() => {
           const b = createSelectedBg.value;
-          return (b && Array.isArray(b.grantedSkills)) ? b.grantedSkills : [];
+          const fixed = (b && Array.isArray(b.grantedSkills)) ? b.grantedSkills.slice() : [];
+          return fixed.concat(createDraft.value.backgroundSkillPicks || []);
         });
+        const createBgPickOptions = computed(() => {
+          const b = createSelectedBg.value;
+          if (!b || !b.skillPick) return [];
+          if (b.skillPick.from === 'any') return (coreRules.SKILLS || []).map(s => s.zh).filter(Boolean);
+          return b.skillPick.from || [];
+        });
+        function createToggleBgPick(zh) {
+          const d = createDraft.value;
+          const b = createSelectedBg.value;
+          const need = b && b.skillPick ? Number(b.skillPick.count) : 0;
+          const cur = (d.backgroundSkillPicks || []).slice();
+          const i = cur.indexOf(zh);
+          if (i !== -1) cur.splice(i, 1);
+          else if (cur.length < need) cur.push(zh);
+          d.backgroundSkillPicks = cur;
+          createSaveDraft();
+        }
 
         /* ===== U3.1 第 6 步「職業選擇」：技能、專精、1 級選項、子職業、法術、熟練、語言 =====
          * 選項／法術規則全部重用 shared/creation-wizard.js → level-rules.planLevelUp / spellsAvailableFor，
@@ -3594,7 +3619,7 @@
             d.classSkills = kept;
           }
           // 專精需以熟練技能為前提：若清掉後不再熟練 → 清專精
-          const sheet = CW ? CW.skillsSheet({ background: d.background, customBackground: d.customBackground, classSkills: d.classSkills }, { classes: coreRules.CLASSES, backgrounds: coreRules.BACKGROUNDS, races: dataState.races || [], skills: coreRules.SKILLS }) : {};
+          const sheet = CW ? CW.skillsSheet({ background: d.background, customBackground: d.customBackground, backgroundSkillPicks: d.backgroundSkillPicks, classSkills: d.classSkills }, { classes: coreRules.CLASSES, backgrounds: coreRules.BACKGROUNDS, races: dataState.races || [], skills: coreRules.SKILLS }) : {};
           const exp = (((d.classChoices || {}).expertise || d.expertise || [])).slice();
           const expKept = exp.filter(n => n === '盜賊工具' || (sheet[CW.skillKey(n)] && sheet[CW.skillKey(n)].proficient));
           if (expKept.length !== exp.length) {
@@ -3777,7 +3802,7 @@
           (availableSpells.value || []).forEach(s => { const n = s && s.name_en; if (n) spellIdx[n] = s; });
           const cls = pickClassData(d.classKey);
           return {
-            name: d.name, classKey: d.classKey, background: d.background, customBackground: d.customBackground,
+            name: d.name, classKey: d.classKey, background: d.background, customBackground: d.customBackground, backgroundSkillPicks: (d.backgroundSkillPicks || []).slice(),
             race: d.race, subrace: d.subrace, abilities: d.abilities, alignment: d.alignment, abilityMode: d.abilityMode,
             classSkills: (d.classSkills || []).slice(), expertise: (d.expertise && d.expertise.length ? d.expertise.concat((d.classChoices || {}).expertise || []) : ((d.classChoices || {}).expertise || [])).slice(),
             classChoices: d.classChoices || {}, subclass: d.subclass || '',
@@ -3948,7 +3973,7 @@ sendRoomRequest,
           createAbilityTotal, createStepComplete, createStepLabel, createAbilityValid, createAbilityRemaining, createCanNext,
           createSelectedBg, createBgSkills, createCanSubmit, createHpPreview,
           openCreateWizard, createResumeDraft, createDiscardDraft, createGoStep, createNext, createPrev,
-          createChooseClass, createChooseBackground, createSetCustomBackground, createChooseRace, createChooseSubrace,
+          createChooseClass, createChooseBackground, createSetCustomBackground, createToggleBgPick, createBgPickOptions, createChooseRace, createChooseSubrace,
           createSetAbilityMode, createSetAbility, createBlurAbility, createAbilityError, createValidateAllAbilities,
           createPointBuyStep, createPointBuyDisabled, createAssignPool, createAssignModel, createPoolOptionLabel, createPoolValue, createPoolRemainingCount,
           createRollAbilities, createRerollAbilities, createSetName, createSetAlignment, createSubmit, createPreviewChar,

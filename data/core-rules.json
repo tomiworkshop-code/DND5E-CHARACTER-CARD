@@ -745,7 +745,9 @@
         "洞悉",
         "宗教"
       ],
-      "note": "語言：兩種任選"
+      "note": "語言：兩種任選",
+      "source": "PHB",
+      "en": "Acolyte"
     },
     {
       "name": "罪犯",
@@ -753,7 +755,9 @@
         "欺瞞",
         "隱匿"
       ],
-      "note": "工具：一種遊戲組、盜賊工具"
+      "note": "工具：一種遊戲組、盜賊工具",
+      "source": "PHB",
+      "en": "Criminal"
     },
     {
       "name": "民間英雄",
@@ -761,7 +765,9 @@
         "動物認同",
         "求生"
       ],
-      "note": "工具：一種匠人工具、載具（陸地）"
+      "note": "工具：一種匠人工具、載具（陸地）",
+      "source": "PHB",
+      "en": "Folk Hero"
     },
     {
       "name": "貴族",
@@ -769,7 +775,9 @@
         "歷史",
         "說服"
       ],
-      "note": "工具：一種遊戲組；語言：一種任選"
+      "note": "工具：一種遊戲組；語言：一種任選",
+      "source": "PHB",
+      "en": "Noble"
     },
     {
       "name": "賢者",
@@ -777,7 +785,9 @@
         "奧秘",
         "歷史"
       ],
-      "note": "語言：兩種任選"
+      "note": "語言：兩種任選",
+      "source": "PHB",
+      "en": "Sage"
     },
     {
       "name": "士兵",
@@ -785,7 +795,9 @@
         "運動",
         "威嚇"
       ],
-      "note": "工具：一種遊戲組、載具（陸地）"
+      "note": "工具：一種遊戲組、載具（陸地）",
+      "source": "PHB",
+      "en": "Soldier"
     },
     {
       "name": "藝人",
@@ -793,7 +805,9 @@
         "特技",
         "表演"
       ],
-      "note": "工具：易容工具、一種樂器"
+      "note": "工具：易容工具、一種樂器",
+      "source": "PHB",
+      "en": "Entertainer"
     },
     {
       "name": "騙子",
@@ -801,7 +815,9 @@
         "欺瞞",
         "巧手"
       ],
-      "note": "工具：易容工具、偽造工具"
+      "note": "工具：易容工具、偽造工具",
+      "source": "PHB",
+      "en": "Charlatan"
     },
     {
       "name": "公會工匠",
@@ -809,7 +825,9 @@
         "洞悉",
         "說服"
       ],
-      "note": "工具：一種匠人工具；語言：一種任選"
+      "note": "工具：一種匠人工具；語言：一種任選",
+      "source": "PHB",
+      "en": "Guild Artisan"
     },
     {
       "name": "隱士",
@@ -817,7 +835,9 @@
         "醫藥",
         "宗教"
       ],
-      "note": "工具：藥草工具；語言：一種任選"
+      "note": "工具：藥草工具；語言：一種任選",
+      "source": "PHB",
+      "en": "Hermit"
     },
     {
       "name": "海員",
@@ -825,7 +845,9 @@
         "特技",
         "察覺"
       ],
-      "note": "工具：航海工具、載具（水路）"
+      "note": "工具：航海工具、載具（水路）",
+      "source": "PHB",
+      "en": "Sailor"
     },
     {
       "name": "城市浪人",
@@ -833,12 +855,695 @@
         "巧手",
         "隱匿"
       ],
-      "note": "工具：易容工具、盜賊工具"
+      "note": "工具：易容工具、盜賊工具",
+      "source": "PHB",
+      "en": "Urchin"
+    },
+    {
+      "name": "化外之民",
+      "en": "Outlander",
+      "source": "PHB",
+      "grantedSkills": [
+        "運動",
+        "求生"
+      ],
+      "note": "語言：一種任選"
+    },
+    {
+      "name": "間諜",
+      "en": "Spy",
+      "source": "PHB",
+      "grantedSkills": [
+        "欺瞞",
+        "隱匿"
+      ],
+      "note": "罪犯變體。工具：一種遊戲組、盜賊工具"
+    },
+    {
+      "name": "角鬥士",
+      "en": "Gladiator",
+      "source": "PHB",
+      "grantedSkills": [
+        "特技",
+        "表演"
+      ],
+      "note": "藝人變體。工具：易容工具、一種樂器"
+    },
+    {
+      "name": "公會商人",
+      "en": "Guild Merchant",
+      "source": "PHB",
+      "grantedSkills": [
+        "洞悉",
+        "說服"
+      ],
+      "note": "公會工匠變體。工具：一種匠人工具；語言：一種任選"
+    },
+    {
+      "name": "騎士",
+      "en": "Knight",
+      "source": "PHB",
+      "grantedSkills": [
+        "歷史",
+        "說服"
+      ],
+      "note": "貴族變體。工具：一種遊戲組；語言：一種任選"
+    },
+    {
+      "name": "海盜",
+      "en": "Pirate",
+      "source": "PHB",
+      "grantedSkills": [
+        "特技",
+        "察覺"
+      ],
+      "note": "海員變體。工具：航海工具、載具（水路）"
+    },
+    {
+      "name": "城市守衛",
+      "en": "City Watch",
+      "source": "SCAG",
+      "grantedSkills": [
+        "運動",
+        "洞悉"
+      ],
+      "note": "工具：兩種任選"
+    },
+    {
+      "name": "城市守衛（調查員）",
+      "en": "Investigator",
+      "source": "SCAG",
+      "grantedSkills": [
+        "調查",
+        "洞悉"
+      ],
+      "note": "城市守衛變體"
+    },
+    {
+      "name": "氏族工匠",
+      "en": "Clan Crafter",
+      "source": "SCAG",
+      "grantedSkills": [
+        "歷史",
+        "洞悉"
+      ],
+      "note": "工具：一種匠人工具；語言：矮人語"
+    },
+    {
+      "name": "隱修學者",
+      "en": "Cloistered Scholar",
+      "source": "SCAG",
+      "grantedSkills": [
+        "歷史"
+      ],
+      "note": "語言：兩種任選",
+      "skillPick": {
+        "count": 1,
+        "from": [
+          "奧秘",
+          "自然",
+          "宗教"
+        ]
+      }
+    },
+    {
+      "name": "廷臣",
+      "en": "Courtier",
+      "source": "SCAG",
+      "grantedSkills": [
+        "洞悉",
+        "說服"
+      ],
+      "note": "語言：兩種任選"
+    },
+    {
+      "name": "派系密探",
+      "en": "Faction Agent",
+      "source": "SCAG",
+      "grantedSkills": [
+        "洞悉"
+      ],
+      "note": "語言：兩種任選",
+      "skillPick": {
+        "count": 1,
+        "from": [
+          "奧秘",
+          "歷史",
+          "調查",
+          "宗教",
+          "自然",
+          "動物認同",
+          "洞悉",
+          "醫藥",
+          "察覺",
+          "求生",
+          "欺瞞",
+          "威嚇",
+          "表演",
+          "說服"
+        ]
+      }
+    },
+    {
+      "name": "遠行旅人",
+      "en": "Far Traveler",
+      "source": "SCAG",
+      "grantedSkills": [
+        "洞悉",
+        "察覺"
+      ],
+      "note": "工具：一種樂器或遊戲組；語言：一種任選"
+    },
+    {
+      "name": "繼承者",
+      "en": "Inheritor",
+      "source": "SCAG",
+      "grantedSkills": [
+        "求生"
+      ],
+      "note": "工具：遊戲組或樂器擇一；語言：一種任選",
+      "skillPick": {
+        "count": 1,
+        "from": [
+          "奧秘",
+          "歷史",
+          "宗教"
+        ]
+      }
+    },
+    {
+      "name": "修會騎士",
+      "en": "Knight of the Order",
+      "source": "SCAG",
+      "grantedSkills": [
+        "說服"
+      ],
+      "note": "工具：一種遊戲組或樂器；語言：一種任選",
+      "skillPick": {
+        "count": 1,
+        "from": [
+          "奧秘",
+          "歷史",
+          "自然",
+          "宗教"
+        ]
+      }
+    },
+    {
+      "name": "傭兵老兵",
+      "en": "Mercenary Veteran",
+      "source": "SCAG",
+      "grantedSkills": [
+        "運動",
+        "說服"
+      ],
+      "note": "工具：一種遊戲組；載具（陸地）"
+    },
+    {
+      "name": "都市賞金獵人",
+      "en": "Urban Bounty Hunter",
+      "source": "SCAG",
+      "grantedSkills": [],
+      "note": "工具：兩種任選",
+      "skillPick": {
+        "count": 2,
+        "from": [
+          "欺瞞",
+          "洞悉",
+          "說服",
+          "隱匿"
+        ]
+      }
+    },
+    {
+      "name": "烏斯伽族人",
+      "en": "Uthgardt Tribe Member",
+      "source": "SCAG",
+      "grantedSkills": [
+        "運動",
+        "求生"
+      ],
+      "note": "工具：一種樂器或匠人工具；語言：一種任選"
+    },
+    {
+      "name": "深水城貴族",
+      "en": "Waterdhavian Noble",
+      "source": "SCAG",
+      "grantedSkills": [
+        "歷史",
+        "說服"
+      ],
+      "note": "工具：一種樂器或遊戲組；語言：一種任選"
+    },
+    {
+      "name": "受擾者",
+      "en": "Haunted One",
+      "source": "CoS",
+      "grantedSkills": [],
+      "note": "語言：兩種任選（怪異語言可選）",
+      "skillPick": {
+        "count": 2,
+        "from": [
+          "奧秘",
+          "調查",
+          "宗教",
+          "求生"
+        ]
+      }
+    },
+    {
+      "name": "人類學家",
+      "en": "Anthropologist",
+      "source": "ToA",
+      "grantedSkills": [
+        "洞悉",
+        "宗教"
+      ],
+      "note": "語言：兩種任選"
+    },
+    {
+      "name": "考古學家",
+      "en": "Archaeologist",
+      "source": "ToA",
+      "grantedSkills": [
+        "歷史",
+        "求生"
+      ],
+      "note": "工具：製圖工具或導航工具"
+    },
+    {
+      "name": "阿佐留斯職員",
+      "en": "Azorius Functionary",
+      "source": "GGR",
+      "grantedSkills": [
+        "洞悉",
+        "威嚇"
+      ],
+      "note": "語言：兩種任選"
+    },
+    {
+      "name": "波洛斯軍團兵",
+      "en": "Boros Legionnaire",
+      "source": "GGR",
+      "grantedSkills": [
+        "運動",
+        "威嚇"
+      ],
+      "note": "工具：一種遊戲組；語言：一種任選"
+    },
+    {
+      "name": "底密爾密探",
+      "en": "Dimir Operative",
+      "source": "GGR",
+      "grantedSkills": [
+        "欺瞞",
+        "隱匿"
+      ],
+      "note": "工具：易容工具；語言：一種任選"
+    },
+    {
+      "name": "葛加理密探",
+      "en": "Golgari Agent",
+      "source": "GGR",
+      "grantedSkills": [
+        "自然",
+        "隱匿"
+      ],
+      "note": "工具：毒師工具；語言：一種任選"
+    },
+    {
+      "name": "古魯亂民",
+      "en": "Gruul Anarch",
+      "source": "GGR",
+      "grantedSkills": [
+        "動物認同",
+        "運動"
+      ],
+      "note": "工具：一種樂器；語言：一種任選"
+    },
+    {
+      "name": "伊捷工程師",
+      "en": "Izzet Engineer",
+      "source": "GGR",
+      "grantedSkills": [
+        "奧秘",
+        "調查"
+      ],
+      "note": "工具：一種匠人工具；語言：一種任選"
+    },
+    {
+      "name": "歐佐夫代表",
+      "en": "Orzhov Representative",
+      "source": "GGR",
+      "grantedSkills": [
+        "威嚇",
+        "宗教"
+      ],
+      "note": "語言：兩種任選"
+    },
+    {
+      "name": "拉鐸司教徒",
+      "en": "Rakdos Cultist",
+      "source": "GGR",
+      "grantedSkills": [
+        "特技",
+        "表演"
+      ],
+      "note": "工具：一種樂器；語言：一種任選"
+    },
+    {
+      "name": "瑟雷尼亞學徒",
+      "en": "Selesnya Initiate",
+      "source": "GGR",
+      "grantedSkills": [
+        "自然",
+        "說服"
+      ],
+      "note": "工具：一種匠人工具或樂器；語言：一種任選"
+    },
+    {
+      "name": "析米克科學家",
+      "en": "Simic Scientist",
+      "source": "GGR",
+      "grantedSkills": [
+        "奧秘",
+        "醫藥"
+      ],
+      "note": "語言：兩種任選"
+    },
+    {
+      "name": "名冒險者後裔",
+      "en": "Celebrity Adventurer's Scion",
+      "source": "AI",
+      "grantedSkills": [],
+      "note": "技能請自選兩項",
+      "skillPick": {
+        "count": 2,
+        "from": "any"
+      }
+    },
+    {
+      "name": "失敗商人",
+      "en": "Failed Merchant",
+      "source": "AI",
+      "grantedSkills": [],
+      "note": "技能請自選兩項",
+      "skillPick": {
+        "count": 2,
+        "from": "any"
+      }
+    },
+    {
+      "name": "賭徒",
+      "en": "Gambler",
+      "source": "AI",
+      "grantedSkills": [],
+      "note": "技能請自選兩項",
+      "skillPick": {
+        "count": 2,
+        "from": "any"
+      }
+    },
+    {
+      "name": "競爭學徒",
+      "en": "Rival Intern",
+      "source": "AI",
+      "grantedSkills": [],
+      "note": "技能請自選兩項",
+      "skillPick": {
+        "count": 2,
+        "from": "any"
+      }
+    },
+    {
+      "name": "漁人",
+      "en": "Fisher",
+      "source": "GoS",
+      "grantedSkills": [
+        "歷史",
+        "求生"
+      ],
+      "note": "工具：一種任選"
+    },
+    {
+      "name": "水兵",
+      "en": "Marine",
+      "source": "GoS",
+      "grantedSkills": [
+        "運動",
+        "求生"
+      ],
+      "note": "工具：載具（水路）、一種遊戲組或樂器"
+    },
+    {
+      "name": "船匠",
+      "en": "Shipwright",
+      "source": "GoS",
+      "grantedSkills": [
+        "歷史",
+        "察覺"
+      ],
+      "note": "工具：木匠工具、載具（水路）"
+    },
+    {
+      "name": "走私者",
+      "en": "Smuggler",
+      "source": "GoS",
+      "grantedSkills": [
+        "運動",
+        "欺瞞"
+      ],
+      "note": "工具：載具（水路）"
+    },
+    {
+      "name": "無面者",
+      "en": "Faceless",
+      "source": "BGDIA",
+      "grantedSkills": [
+        "欺瞞",
+        "威嚇"
+      ],
+      "note": "工具：易容工具；語言：一種任選"
+    },
+    {
+      "name": "龍紋家族密探",
+      "en": "House Agent",
+      "source": "ERLW",
+      "grantedSkills": [
+        "調查",
+        "說服"
+      ],
+      "note": "工具：依家族；語言：一種任選"
+    },
+    {
+      "name": "笑匠",
+      "en": "Grinner",
+      "source": "EGW",
+      "grantedSkills": [
+        "欺瞞",
+        "表演"
+      ],
+      "note": "工具：一種樂器或盜賊工具；語言：一種任選"
+    },
+    {
+      "name": "沃史卓克密探",
+      "en": "Volstrucker Agent",
+      "source": "EGW",
+      "grantedSkills": [
+        "欺瞞",
+        "隱匿"
+      ],
+      "note": "工具：毒師工具；語言：一種任選"
+    },
+    {
+      "name": "運動員",
+      "en": "Athlete",
+      "source": "MOT",
+      "grantedSkills": [
+        "特技",
+        "運動"
+      ],
+      "note": "工具：載具（陸地）；語言：一種任選"
+    },
+    {
+      "name": "調查員",
+      "en": "Investigator",
+      "source": "VRGR",
+      "grantedSkills": [],
+      "note": "語言：兩種任選",
+      "skillPick": {
+        "count": 2,
+        "from": [
+          "洞悉",
+          "調查",
+          "察覺"
+        ]
+      }
+    },
+    {
+      "name": "羅赫德學生",
+      "en": "Lorehold Student",
+      "source": "SCC",
+      "grantedSkills": [
+        "歷史",
+        "宗教"
+      ],
+      "note": "另有專長，建角後再補"
+    },
+    {
+      "name": "棱彩學生",
+      "en": "Prismari Student",
+      "source": "SCC",
+      "grantedSkills": [
+        "特技",
+        "表演"
+      ],
+      "note": "另有專長，建角後再補"
+    },
+    {
+      "name": "量數學生",
+      "en": "Quandrix Student",
+      "source": "SCC",
+      "grantedSkills": [
+        "奧秘",
+        "自然"
+      ],
+      "note": "另有專長，建角後再補"
+    },
+    {
+      "name": "銀羽學生",
+      "en": "Silverquill Student",
+      "source": "SCC",
+      "grantedSkills": [
+        "威嚇",
+        "說服"
+      ],
+      "note": "另有專長，建角後再補"
+    },
+    {
+      "name": "凋零學生",
+      "en": "Witherbloom Student",
+      "source": "SCC",
+      "grantedSkills": [
+        "自然",
+        "求生"
+      ],
+      "note": "另有專長，建角後再補"
+    },
+    {
+      "name": "星界漂流者",
+      "en": "Astral Drifter",
+      "source": "AAG",
+      "grantedSkills": [],
+      "note": "技能請自選兩項。另有專長，建角後再補",
+      "skillPick": {
+        "count": 2,
+        "from": "any"
+      }
+    },
+    {
+      "name": "荒野太空人",
+      "en": "Wildspacer",
+      "source": "AAG",
+      "grantedSkills": [],
+      "note": "技能請自選兩項。另有專長，建角後再補",
+      "skillPick": {
+        "count": 2,
+        "from": "any"
+      }
+    },
+    {
+      "name": "索蘭尼亞騎士",
+      "en": "Knight of Solamnia",
+      "source": "DSotDQ",
+      "grantedSkills": [],
+      "note": "技能請自選兩項。另有專長，建角後再補",
+      "skillPick": {
+        "count": 2,
+        "from": "any"
+      }
+    },
+    {
+      "name": "高等巫術法師",
+      "en": "Mage of High Sorcery",
+      "source": "DSotDQ",
+      "grantedSkills": [],
+      "note": "技能請自選兩項。另有專長，建角後再補",
+      "skillPick": {
+        "count": 2,
+        "from": "any"
+      }
+    },
+    {
+      "name": "巨人棄子",
+      "en": "Giant Foundling",
+      "source": "BGG",
+      "grantedSkills": [],
+      "note": "技能請自選兩項。另有專長，建角後再補",
+      "skillPick": {
+        "count": 2,
+        "from": "any"
+      }
+    },
+    {
+      "name": "符文刻師",
+      "en": "Rune Carver",
+      "source": "BGG",
+      "grantedSkills": [],
+      "note": "技能請自選兩項。另有專長，建角後再補",
+      "skillPick": {
+        "count": 2,
+        "from": "any"
+      }
+    },
+    {
+      "name": "門扉看守",
+      "en": "Gate Warden",
+      "source": "PSI",
+      "grantedSkills": [],
+      "note": "技能請自選兩項。另有專長，建角後再補",
+      "skillPick": {
+        "count": 2,
+        "from": "any"
+      }
+    },
+    {
+      "name": "位面哲人",
+      "en": "Planar Philosopher",
+      "source": "PSI",
+      "grantedSkills": [],
+      "note": "技能請自選兩項。另有專長，建角後再補",
+      "skillPick": {
+        "count": 2,
+        "from": "any"
+      }
+    },
+    {
+      "name": "受賞者",
+      "en": "Rewarded",
+      "source": "BMT",
+      "grantedSkills": [],
+      "note": "技能請自選兩項。另有專長，建角後再補",
+      "skillPick": {
+        "count": 2,
+        "from": "any"
+      }
+    },
+    {
+      "name": "沒落者",
+      "en": "Ruined",
+      "source": "BMT",
+      "grantedSkills": [],
+      "note": "技能請自選兩項。另有專長，建角後再補",
+      "skillPick": {
+        "count": 2,
+        "from": "any"
+      }
     },
     {
       "name": "其他/自訂",
       "grantedSkills": [],
-      "note": ""
+      "note": "不在清單裡的背景用這個"
     }
   ]
 }
