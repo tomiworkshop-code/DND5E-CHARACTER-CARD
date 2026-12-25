@@ -1127,10 +1127,7 @@
           levelTimelineUnplaced(e).forEach(ck => out.push(levelHistoryChoiceLabel(clsK, ck) + '（可能已選但未定位）'));
           const subEn = raw.subclass_en || raw.subclass || '';
           if (req && req.subclass && !e.subclass && !subEn) out.push('子職業');
-          if (!inferred && e.manualSpells === 'unrecorded' && req && req.spells) {
-            const groups = ['cantrips', 'known', 'prepared', 'spellbook'];
-            if (groups.some(g => (Number(req.spells[g]) || 0) > 0 && !timelineSpellReplenish(g))) out.push('法術');
-          }
+          // 法術改在法術頁設定，不在等級時間軸標成尚未設定。
           void subZh; void lib;
           return out;
         }
