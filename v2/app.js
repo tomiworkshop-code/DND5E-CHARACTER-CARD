@@ -1113,45 +1113,76 @@
           return text.length > 150 || text.split('\n').length > 4;
         };
 
+        function armorAcParts(char) {
+          const dexScore = abilityTotal('dex');
+          const dexMod = abilityMod(dexScore);
+          const conMod = abilityMod(abilityTotal('con'));
+          const wisMod = abilityMod(abilityTotal('wis'));
+          const keys = (char.classes || []).map(c => String(rulesClassKey(c) || '').toLowerCase());
+          let armor = null;
+          let shield = false;
+          let bonus = 0;
+          (char.inventory || []).filter(i => i && i.equipped).forEach(item => {
+            const cat = String(item.category || '');
+            const text = [item.name, item.name_zh, item.desc, ...(item.entries_zh || [])].join(' ');
+            const base = Number(item.ac);
+            const matchArmor = text.match(/AC:\s*(\d+)/i);
+            const acBase = !isNaN(base) && base > 0 ? base : (matchArmor ? parseInt(matchArmor[1], 10) : 0);
+            if (acBase && cat.includes('護甲')) {
+              let val = acBase;
+              let note = cat + ' ' + acBase;
+              if (cat.includes('中型')) {
+                const add = Math.min(2, Math.max(0, dexMod));
+                val += add;
+                note += ' + 敏捷 ' + fmtMod(dexMod) + '（最多 +2）';
+              } else if (cat.includes('重型')) {
+                note += '（重甲不加敏捷）';
+              } else {
+                val += dexMod;
+                note += ' + 敏捷 ' + fmtMod(dexMod);
+              }
+              if (!armor || val > armor.val) armor = { val, note };
+            }
+            if (cat.includes('盾牌') || /\bshield\b/i.test(String(item.name_en || item.name || ''))) shield = true;
+            const matchBonus = text.match(/AC\s*\+(\d+)/i) || text.match(/防禦等級.*?\+(\d+)/);
+            if (matchBonus && !(acBase && cat.includes('護甲') && Number(item.ac) === acBase && /ac \+\d+/i.test(String(item.bonus || '')))) {
+              bonus += parseInt(matchBonus[1], 10);
+            }
+          });
+          let val;
+          let note;
+          if (armor) {
+            val = armor.val;
+            note = armor.note;
+          } else if (keys.includes('barbarian')) {
+            val = 10 + dexMod + conMod;
+            note = '未穿甲 10 + 敏捷 ' + fmtMod(dexMod) + ' + 體質 ' + fmtMod(conMod);
+          } else if (keys.includes('monk') && !shield) {
+            val = 10 + dexMod + wisMod;
+            note = '未穿甲 10 + 敏捷 ' + fmtMod(dexMod) + ' + 感知 ' + fmtMod(wisMod);
+          } else {
+            val = 10 + dexMod;
+            note = '未穿甲 10 + 敏捷 ' + fmtMod(dexMod);
+          }
+          if (shield && !(keys.includes('monk') && !armor)) {
+            val += 2;
+            note += ' + 盾 2';
+          }
+          if (bonus) {
+            val += bonus;
+            note += ' + 其他 ' + fmtMod(bonus);
+          }
+          return { val, note };
+        }
         const computedAC = computed(() => {
           const char = selectedChar.value;
           if (!char) return 10;
-          const dexMod = abilityMod((Number(char.abilities?.dex) || 10) + (Number(char.abilityBonus?.dex) || 0));
-          
-          let baseAC = 10 + dexMod;
-          let armorAC = null;
-          let bonusAC = 0;
-          let shieldAC = 0;
-          
-          const equipped = (char.inventory || []).filter(i => i.equipped);
-          equipped.forEach(item => {
-            let text = String(item?.name || '') + ' ' + String(item?.desc || '');
-            
-            // 處理護甲基礎AC
-            let matchArmor = text.match(/AC:\s*(\d+)/);
-            if (matchArmor && item?.category && item?.category.includes('護甲')) {
-              let acVal = parseInt(matchArmor[1], 10);
-              // 如果是中甲，敏捷加值最多+2
-              if (item?.category.includes('中型')) acVal += Math.min(2, dexMod);
-              // 如果是重甲，不加敏捷
-              else if (item?.category.includes('重型')) acVal = acVal;
-              // 輕甲
-              else acVal += dexMod;
-              
-              if (armorAC === null || acVal > armorAC) armorAC = acVal;
-            }
-            
-            // 處理盾牌
-            if (item?.category && item?.category.includes('盾牌')) shieldAC = 2;
-            
-            // 處理額外AC加值 (例如 AC +1)
-            let matchBonus = text.match(/AC\s*\+(\d+)/i) || text.match(/防禦等級.*?\+(\d+)/);
-            if (matchBonus) {
-              bonusAC += parseInt(matchBonus[1], 10);
-            }
-          });
-          
-          return (armorAC !== null ? armorAC : baseAC) + shieldAC + bonusAC;
+          return armorAcParts(char).val;
+        });
+        const acFormula = computed(() => {
+          const char = selectedChar.value;
+          if (!char) return '';
+          return armorAcParts(char).note;
         });
 
         const abilityTotal = (key) => {
@@ -1891,6 +1922,7 @@
 
         watch(selectedChar, (newChar) => {
           if (newChar) {
+            if (!newChar.hp || typeof newChar.hp !== 'object') newChar.hp = { current: 0, max: 0, temp: 0 };
             syncClassResources(newChar);
             syncSpellSlots(newChar);
           }
@@ -4218,6 +4250,7 @@ sendRoomRequest,
           addCustomSpell: () => { if(!selectedChar.value.spellbook) selectedChar.value.spellbook = []; if(customSpell.value.name) { selectedChar.value.spellbook.push({ id: Date.now(), name: customSpell.value.name, level: customSpell.value.level, desc: customSpell.value.desc || '', custom: true }); customSpell.value.name = ''; customSpell.value.desc = ''; } },
           removeSpell: (idx) => { selectedChar.value.spellbook.splice(idx, 1); },
           computedAC,
+          acFormula,
           abilityTotal,
           abilityMod,
           fmtMod,

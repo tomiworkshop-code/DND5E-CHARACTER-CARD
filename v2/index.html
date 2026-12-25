@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.18 · Build 1225.5';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.19 · Build 1225.6';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -291,7 +291,7 @@
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.9.18 · Build 1225.5
+          v2.9.19 · Build 1225.6
         </div>
       </div>
     </transition>
@@ -1305,10 +1305,27 @@
                 <!-- STATS 能力值 -->
                 <div v-if="activeModule === 'stats'">
                   <!-- Combat Stats -->
-                  <div class="mb-4 grid grid-cols-2 gap-3">
-                    <div class="border border-blue-200 p-3 rounded-lg bg-blue-50 flex items-center justify-between shadow-sm">
-                      <div class="text-xs font-bold text-blue-800">防禦等級 (AC)</div>
-                      <div class="text-2xl font-black text-blue-900">{{ computedAC }}</div>
+                  <div class="mb-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="border border-blue-200 p-3 rounded-lg bg-blue-50 shadow-sm">
+                      <div class="flex items-center justify-between">
+                        <div class="text-xs font-bold text-blue-800">防禦等級 (AC)</div>
+                        <div class="text-2xl font-black text-blue-900">{{ computedAC }}</div>
+                      </div>
+                      <p class="text-[11px] text-blue-700 mt-1">{{ acFormula }}</p>
+                    </div>
+                    <div class="border border-rose-200 p-3 rounded-lg bg-rose-50 shadow-sm">
+                      <div class="text-xs font-bold text-rose-800 mb-2">血量上限</div>
+                      <div class="grid grid-cols-3 gap-1">
+                        <label class="text-[10px] text-rose-700">目前
+                          <input type="number" v-model.number="selectedChar.hp.current" class="w-full border border-rose-200 rounded p-1 text-center text-sm font-bold">
+                        </label>
+                        <label class="text-[10px] text-rose-700">上限
+                          <input type="number" v-model.number="selectedChar.hp.max" class="w-full border border-rose-200 rounded p-1 text-center text-sm font-bold">
+                        </label>
+                        <label class="text-[10px] text-rose-700">臨時
+                          <input type="number" v-model.number="selectedChar.hp.temp" class="w-full border border-rose-200 rounded p-1 text-center text-sm font-bold">
+                        </label>
+                      </div>
                     </div>
                     <div class="border border-green-200 p-3 rounded-lg bg-green-50 flex items-center justify-between shadow-sm">
                       <div class="text-xs font-bold text-green-800">先攻加值</div>
@@ -1331,11 +1348,8 @@
                   </div>
                   <div v-else>
                     <div class="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg flex items-center justify-between">
-                      <div class="text-xs font-bold text-blue-800">基礎防禦等級 (未穿甲)</div>
-                      <div class="flex items-center gap-2">
-                        <span class="text-xs text-blue-600">10 + 敏捷調整值 =</span>
-                        <span class="text-lg font-black text-blue-900">{{ 10 + abilityMod(abilityTotal('dex')) }}</span>
-                      </div>
+                      <div class="text-xs font-bold text-blue-800">防禦計算</div>
+                      <div class="text-xs text-blue-800 text-right">{{ acFormula }} = <span class="text-lg font-black">{{ computedAC }}</span></div>
                     </div>
                     <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
                     <div v-for="def in abilityDefs" :key="def.key" class="border border-gray-200 p-3 rounded-lg bg-gray-50">
