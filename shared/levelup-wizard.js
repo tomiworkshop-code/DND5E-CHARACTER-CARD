@@ -913,13 +913,13 @@
     if (idx === -1) {
       var lab = classLabel(state._ctx.classChoices, d.className);
       target = { name_en: d.className, name: lab.name_zh, level: 1 };
-      if (d.pendingSubclass) target.subclass_en = d.pendingSubclass;
+      if (d.pendingSubclass) { target.subclass_en = d.pendingSubclass; target.subclass = d.pendingSubclass; }
       next.classes.push(target);
       idx = next.classes.length - 1;
     } else {
       target = next.classes[idx];
       target.level = (Number(target.level) || 0) + 1;
-      if (d.pendingSubclass) target.subclass_en = d.pendingSubclass;
+      if (d.pendingSubclass) { target.subclass_en = d.pendingSubclass; target.subclass = d.pendingSubclass; }
     }
     if (!target.choices) target.choices = {};
     var choicesChanged = false;

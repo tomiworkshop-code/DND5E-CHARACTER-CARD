@@ -944,8 +944,9 @@
           if (!sum) return null;
           const inf = lib.entries(ctx, ch, clsK) || { entries: [] };
           const def = timelineClassDef(raw);
-          const subDef = def && (def.subclasses || []).find(s => s && s.name_en === (raw.subclass_en || raw.subclass));
-          const subLv = Number((def && def.subclass_level) || 0);
+          const catalog = subclassCatalog(raw);
+          const subDef = catalog.list.find(s => s && s.name_en === classSubclassEn(raw));
+          const subLv = Number(catalog.level || 0);
           const subZh = timelineSubZh(def, raw) || '';
           const partial = (ch.classes || []).length > 1;
           const isMain = !!mainKey && clsK === mainKey;
@@ -1003,11 +1004,32 @@
           const en = String((raw && (raw.name_en || raw.name)) || '').toLowerCase();
           return (coreRules.CLASSES || []).find(k => String(k.name_en || '').toLowerCase() === en) || null;
         }
+        function subclassCatalog(raw) {
+          const en = String((raw && (raw.name_en || raw.name)) || '').toLowerCase();
+          const def = timelineClassDef(raw);
+          const cat = (((levelupData.choices || {}).subclasses || {})[en]) || {};
+          const seen = {};
+          const list = [];
+          (cat.list || []).concat((def && def.subclasses) || []).forEach(s => {
+            const k = s && s.name_en;
+            if (!k || seen[k]) return;
+            seen[k] = 1;
+            const full = def && (def.subclasses || []).find(x => x && x.name_en === k);
+            list.push(full ? Object.assign({}, s, full) : s);
+          });
+          return { def, list, level: Number(cat.level || (def && def.subclass_level) || 0), label: (def && def.subclass_label) || '子職業' };
+        }
+        function classSubclassEn(raw) { return (raw && (raw.subclass_en || raw.subclass)) || ''; }
+        function setClassSubclass(raw, name) {
+          if (!raw) return;
+          raw.subclass = name || '';
+          raw.subclass_en = name || '';
+        }
         function timelineClassZh(def) { return def ? (def.name_zh || def.name_en) : ''; }
         function timelineSubZh(def, raw) {
-          const en = (raw && (raw.subclass_en || raw.subclass)) || '';
+          const en = classSubclassEn(raw);
           if (!en) return '';
-          const sc = def && (def.subclasses || []).find(s => s && s.name_en === en);
+          const sc = subclassCatalog(raw).list.find(s => s && s.name_en === en);
           return (sc && (sc.name_zh || sc.name_en)) || en;
         }
         // Recorded class options and spells for one level, as zh labels.
@@ -4198,25 +4220,27 @@ sendRoomRequest,
           isDMWorld,
           requestDMApproval,
           subclassDef: (cl) => {
-            const def = (coreRules.CLASSES || []).find(k => k.name_en === (cl?.name_en || cl?.name));
-            if(!def || !def.subclasses || !def.subclasses.length) return null;
-            return { label: def.subclass_label, level: def.subclass_level, list: def.subclasses };
+            const cat = subclassCatalog(cl);
+            if (!cat.list.length) return null;
+            return { label: cat.label, level: cat.level, list: cat.list };
           },
+          classSubclassEn,
+          setClassSubclass,
           selectedSubclassDesc: (cl) => {
-            const def = (coreRules.CLASSES || []).find(k => k.name_en === (cl?.name_en || cl?.name));
-            if(!def || !def.subclasses || !cl.subclass) return "";
-            const sc = def.subclasses.find(x => x?.name_en === cl.subclass);
-            return sc ? (sc?.name_zh + "：" + (sc.desc_zh || '')) : "";
+            const name = classSubclassEn(cl);
+            if (!name) return "";
+            const sc = subclassCatalog(cl).list.find(x => x?.name_en === name);
+            return sc ? ((sc.name_zh || sc.name_en) + (sc.desc_zh ? "：" + sc.desc_zh : "")) : "";
           },
           getClassName: (cl) => {
             const def = (coreRules.CLASSES || []).find(k => k.name_en === (cl?.name_en || cl?.name));
             return def ? def?.name_zh : (cl?.name_en || cl?.name);
           },
           getSubclassName: (cl) => {
-            const def = (coreRules.CLASSES || []).find(k => k.name_en === (cl?.name_en || cl?.name));
-            if(!def || !def.subclasses || !cl.subclass) return "";
-            const sc = def.subclasses.find(x => x?.name_en === cl.subclass);
-            return sc ? sc?.name_zh : cl.subclass;
+            const name = classSubclassEn(cl);
+            if (!name) return "";
+            const sc = subclassCatalog(cl).list.find(x => x?.name_en === name);
+            return sc ? (sc.name_zh || sc.name_en) : name;
           },
           featOpen,
           toggleFeat: (idx) => { featOpen.value[idx] = !featOpen.value[idx]; },
@@ -4246,10 +4270,10 @@ sendRoomRequest,
             return def.features.filter(f => !f.level || f.level <= lv);
           },
           subclassFeaturesFor: (cl) => {
-            const def = coreRules.CLASSES.find(k => k.name_en === (cl?.name_en || cl?.name));
             const lv = Number(cl.level) || 0;
-            if(!def || !def.subclasses || !cl.subclass) return [];
-            const sc = def.subclasses.find(x => x?.name_en === cl.subclass);
+            const name = classSubclassEn(cl);
+            if (!name) return [];
+            const sc = subclassCatalog(cl).list.find(x => x?.name_en === name);
             if(!sc || !sc.features) return [];
             return sc.features.filter(f => !f.level || f.level <= lv);
           }

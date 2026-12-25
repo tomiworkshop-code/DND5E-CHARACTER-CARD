@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.16 · Build 1225.3';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.17 · Build 1225.4';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -291,7 +291,7 @@
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.9.16 · Build 1225.3
+          v2.9.17 · Build 1225.4
         </div>
       </div>
     </transition>
@@ -688,7 +688,7 @@
                 <div data-create-summary-subclass>
                   <div class="font-bold">子職業</div>
                   <div v-if="createDraft.subclass">{{ createSubclassChosenLabel }}</div>
-                  <div v-else class="text-xs text-gray-400">{{ createNeedsSubclass ? '尚需選子職業' : '此職業 3 級起才選子職業' }}</div>
+                  <div v-else class="text-xs text-gray-400">{{ createNeedsSubclass ? '尚需選子職業' : ('此職業 ' + (createClassDef(createDraft.classKey)?.subclass_level || '—') + ' 級起才選子職業') }}</div>
                 </div>
                 <div data-create-summary-spells>
                   <div class="font-bold">法術</div>
@@ -1272,7 +1272,7 @@
                           <label class="block text-xs font-bold text-gray-500">{{ subclassDef(cls).label }}</label>
                           <span v-if="(Number(cls.level)||0) < subclassDef(cls).level" class="text-[10px] text-gray-400 font-normal">達 {{ subclassDef(cls).level }} 級後可選擇</span>
                         </div>
-                        <select v-model="cls.subclass" :disabled="(Number(cls.level)||0) < subclassDef(cls).level" class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-blue-500 focus:border-blue-500 outline-none bg-white disabled:bg-gray-100 disabled:text-gray-400">
+                        <select :value="classSubclassEn(cls)" @change="setClassSubclass(cls, $event.target.value)" :disabled="(Number(cls.level)||0) < subclassDef(cls).level" class="w-full border border-gray-300 rounded-lg p-2 text-sm focus:ring-blue-500 focus:border-blue-500 outline-none bg-white disabled:bg-gray-100 disabled:text-gray-400">
                           <option value="">— 未選擇 —</option>
                           <option v-for="sc in subclassDef(cls).list" :key="sc?.name_en" :value="sc?.name_en">{{ sc?.name_zh }}</option>
                         </select>
