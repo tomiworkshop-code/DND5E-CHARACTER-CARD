@@ -1797,6 +1797,46 @@
         };
 
         /* ===== ⚡ 職業資源與技能引擎整合 ===== */
+        function rulesClassKey(cl) {
+          const raw = String((cl && (cl.name_en || cl.name)) || '').trim();
+          const en = raw.toLowerCase();
+          const hit = (coreRules.CLASSES || []).find(k => String(k.name_en || '').toLowerCase() === en || k.name_zh === raw || k.name === raw);
+          return (hit && hit.name_en) || raw;
+        }
+        function syncSpellSlots(char) {
+          const L = (typeof window !== 'undefined' && window.DND5E_LEVEL_RULES) || null;
+          if (!L || !char || !Array.isArray(char.classes)) return;
+          const probe = {
+            classes: char.classes.map(c => ({ name_en: rulesClassKey(c), level: c.level, subclass_en: (c.subclass_en || c.subclass || '') })),
+            abilities: char.abilities || {}
+          };
+          let slots = {};
+          try { slots = (L.spellSlotsFor(probe).slots) || {}; } catch (e) { return; }
+          if (!Array.isArray(char.spellSlots) || char.spellSlots.length < 9) {
+            char.spellSlots = Array.from({ length: 9 }, (_, i) => ({ level: i + 1, max: 0, used: 0 }));
+          }
+          char.spellSlots.forEach(s => {
+            const max = Number(slots[s.level] || slots[String(s.level)] || 0);
+            if (Number(s.max) !== max) s.max = max;
+            if ((Number(s.used) || 0) > max) s.used = max;
+          });
+        }
+        const preparedSpellNote = computed(() => {
+          const ch = selectedChar.value;
+          const L = (typeof window !== 'undefined' && window.DND5E_LEVEL_RULES) || null;
+          if (!L || !ch) return '';
+          const probe = {
+            classes: (ch.classes || []).map(c => ({ name_en: rulesClassKey(c), level: c.level, subclass_en: (c.subclass_en || c.subclass || '') })),
+            abilities: ch.abilities || {}
+          };
+          let rows = [];
+          try { rows = L.spellCountsFor(probe) || []; } catch (e) { return ''; }
+          return rows.filter(r => r.prepared > 0).map(r => {
+            const def = (coreRules.CLASSES || []).find(k => String(k.name_en || '').toLowerCase() === r.class);
+            const name = (def && def.name_zh) || r.class;
+            return name + '可準備 ' + r.prepared + ' 個（等級 + 施法屬性調整值，最少 1）。法術位只看施法等級，不看屬性。';
+          }).join(' ');
+        });
         const syncClassResources = (char) => {
           if (!char) return;
           if (!Array.isArray(char.resources)) {
@@ -1852,6 +1892,7 @@
         watch(selectedChar, (newChar) => {
           if (newChar) {
             syncClassResources(newChar);
+            syncSpellSlots(newChar);
           }
         }, { immediate: true, deep: true });
 
@@ -3947,6 +3988,7 @@
           applyHpManual,
           /* ⚡ 職業資源與技能整合 */
           syncClassResources,
+          preparedSpellNote,
           nudgeResource,
           rollResourceDice,
           restResetResources,
