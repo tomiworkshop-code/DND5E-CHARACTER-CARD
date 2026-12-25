@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.15 · Build 1225.2';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.16 · Build 1225.3';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -291,7 +291,7 @@
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.9.15 · Build 1225.2
+          v2.9.16 · Build 1225.3
         </div>
       </div>
     </transition>
@@ -1729,17 +1729,17 @@
                     
                     <div class="mt-4">
                       <label class="block text-xs font-bold text-gray-500 mb-2">已準備 / 習得法術</label>
-                      <div v-if="selectedChar.spellbook && selectedChar.spellbook.length > 0" class="space-y-2">
-                        <div v-for="(spell, idx) in selectedChar.spellbook" :key="idx" class="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg flex flex-col gap-1">
+                      <div v-if="sortedSpellbook.length > 0" class="space-y-2">
+                        <div v-for="row in sortedSpellbook" :key="row.idx" class="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg flex flex-col gap-1">
                           <div class="flex justify-between items-center w-full">
-                            <span class="font-bold text-sm text-gray-800">{{ spell?.name || spell?.name_zh || spell.id }}</span>
-                            <span class="text-xs text-gray-500 bg-gray-200 px-2 py-0.5 rounded">{{ spell.level === 0 || spell.level === '0' ? '戲法' : 'Lv ' + spell.level }}</span>
+                            <span class="font-bold text-sm text-gray-800">{{ row.spell?.name || row.spell?.name_zh || row.spell.id }}</span>
+                            <span class="text-xs text-gray-500 bg-gray-200 px-2 py-0.5 rounded">{{ row.spell.level === 0 || row.spell.level === '0' ? '戲法' : 'Lv ' + row.spell.level }}</span>
                           </div>
-                          <p v-if="spellSummary(spell)" data-spell-summary class="text-[11px] leading-snug text-gray-600">{{ spellSummary(spell) }}</p>
-                          <div v-if="spell.desc" class="mt-1">
-                            <div class="text-xs text-gray-500 whitespace-pre-wrap" :class="!descOpen['spl-'+idx] && needsExpand(spell.desc) ? 'line-clamp-3' : ''">{{ spell.desc }}</div>
-                            <button v-if="needsExpand(spell.desc)" @click="toggleDesc('spl-'+idx)" class="text-xs text-blue-500 hover:text-blue-700 mt-0.5">
-                              {{ descOpen['spl-'+idx] ? '收起' : '... 更多' }}
+                          <p v-if="spellSummary(row.spell)" data-spell-summary class="text-[11px] leading-snug text-gray-600">{{ spellSummary(row.spell) }}</p>
+                          <div v-if="row.spell.desc" class="mt-1">
+                            <div class="text-xs text-gray-500 whitespace-pre-wrap" :class="!descOpen['spl-'+row.idx] && needsExpand(row.spell.desc) ? 'line-clamp-3' : ''">{{ row.spell.desc }}</div>
+                            <button v-if="needsExpand(row.spell.desc)" @click="toggleDesc('spl-'+row.idx)" class="text-xs text-blue-500 hover:text-blue-700 mt-0.5">
+                              {{ descOpen['spl-'+row.idx] ? '收起' : '... 更多' }}
                             </button>
                           </div>
                         </div>
@@ -1766,16 +1766,16 @@
                     <div class="border-t pt-4">
                       <label class="block text-xs font-bold text-gray-500 mb-2">法術書 (目前習得)</label>
                       <div class="space-y-2 mb-4">
-                        <div v-for="(spell, idx) in selectedChar.spellbook" :key="idx" class="px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm flex justify-between items-start shadow-sm">
+                        <div v-for="row in sortedSpellbook" :key="'ed-'+row.idx" class="px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm flex justify-between items-start shadow-sm">
                           <div class="flex-1">
                             <div class="font-bold text-gray-800">
-                              {{ spell?.name || spell?.name_zh || spell.id }}
-                              <span class="text-xs text-gray-500 font-normal ml-1">({{ spell.level === 0 || spell.level === '0' ? '戲法' : 'Lv ' + spell.level }})</span>
+                              {{ row.spell?.name || row.spell?.name_zh || row.spell.id }}
+                              <span class="text-xs text-gray-500 font-normal ml-1">({{ row.spell.level === 0 || row.spell.level === '0' ? '戲法' : 'Lv ' + row.spell.level }})</span>
                             </div>
-                            <p v-if="spellSummary(spell)" data-spell-summary class="text-[11px] leading-snug text-gray-600">{{ spellSummary(spell) }}</p>
-                            <div v-if="spell.desc" class="text-xs text-gray-400 mt-1 line-clamp-2" :title="spell.desc">{{ spell.desc }}</div>
+                            <p v-if="spellSummary(row.spell)" data-spell-summary class="text-[11px] leading-snug text-gray-600">{{ spellSummary(row.spell) }}</p>
+                            <div v-if="row.spell.desc" class="text-xs text-gray-400 mt-1 line-clamp-2" :title="row.spell.desc">{{ row.spell.desc }}</div>
                           </div>
-                          <button @click="removeSpell(idx)" class="text-red-500 hover:text-red-700 text-xs px-2 py-1 rounded bg-red-50 ml-2 mt-0.5 shrink-0">移除</button>
+                          <button @click="removeSpell(row.idx)" class="text-red-500 hover:text-red-700 text-xs px-2 py-1 rounded bg-red-50 ml-2 mt-0.5 shrink-0">移除</button>
                         </div>
                         <div v-if="!selectedChar.spellbook || selectedChar.spellbook.length === 0" class="text-xs text-gray-400 text-center py-2">目前沒有法術</div>
                       </div>

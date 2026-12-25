@@ -1441,9 +1441,24 @@
               if (!zh.includes(q) && !en.includes(q)) return false;
             }
             return true;
-          }).slice(0, 100);
+          }).sort((a, b) => spellLevelRank(a) - spellLevelRank(b) || spellSortName(a).localeCompare(spellSortName(b), 'zh-Hant')).slice(0, 100);
         });
         
+        function spellLevelRank(sp) {
+          const n = Number(sp && sp.level);
+          return Number.isFinite(n) ? n : 99;
+        }
+        function spellSortName(sp) {
+          return String((sp && (sp.name || sp.name_zh || sp.name_en || sp.id)) || '');
+        }
+        const sortedSpellbook = computed(() => {
+          const book = (selectedChar.value && selectedChar.value.spellbook) || [];
+          return book.map((spell, idx) => ({ spell, idx })).sort((a, b) => {
+            const d = spellLevelRank(a.spell) - spellLevelRank(b.spell);
+            return d || spellSortName(a.spell).localeCompare(spellSortName(b.spell), 'zh-Hant');
+          });
+        });
+
         const isSpellInBook = (sp) => {
           if(!selectedChar.value || !selectedChar.value.spellbook) return false;
           return selectedChar.value.spellbook.some(b => b?.name === sp?.name_zh || b?.name === sp?.name || b?.name === sp?.name_en);
@@ -4035,6 +4050,7 @@ sendRoomRequest,
           newSpellQuery,
           spellFilterLevel,
           filteredAvailableSpells,
+          sortedSpellbook,
           isSpellInBook,
           customSpell,
           availableItems,
