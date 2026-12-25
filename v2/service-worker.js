@@ -1,5 +1,5 @@
 /* 冒險者之書 V2 · Service Worker（統一儀表板） */
-const CACHE = 'dnd-v2-v52';
+const CACHE = 'dnd-v2-v53';
 const ASSETS = [
   './',
   './index.html',

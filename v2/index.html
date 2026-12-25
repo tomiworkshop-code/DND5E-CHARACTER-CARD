@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.21 · Build 1225.8';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.22 · Build 1225.9';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -291,7 +291,7 @@
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.9.21 · Build 1225.8
+          v2.9.22 · Build 1225.9
         </div>
       </div>
     </transition>
@@ -1099,6 +1099,7 @@
                             <div class="flex-1 min-w-0">
                               <div v-if="r.subclass" class="text-[11px] text-purple-700">取得子職業：{{ r.subclass }}</div>
                               <p v-if="r.missing.length" class="text-xs text-amber-800 font-medium" role="note">此級尚未設定：{{ r.missing.join('、') }}</p>
+                              <p v-if="r.progress" class="text-[11px] text-indigo-700" data-cls-progress>{{ r.progress }}</p>
                               <div v-if="r.features.length" data-cls-features class="space-y-1 mt-1">
                                 <details v-for="(f, i) in r.features" :key="'f-' + i">
                                   <summary class="cursor-pointer text-[13px] font-bold" :class="f.source === 'subclass' ? 'text-purple-800' : 'text-gray-700'">{{ f.name }}</summary>
@@ -1330,9 +1331,10 @@
                     </div>
                     <div class="border border-rose-200 p-3 rounded-lg bg-rose-50 shadow-sm">
                       <div class="text-xs font-bold text-rose-800 mb-2">血量上限</div>
-                      <label class="block text-[10px] text-rose-700">上限
-                        <input type="number" v-model.number="selectedChar.hp.max" class="w-full border border-rose-200 rounded p-1 text-center text-sm font-bold">
+                      <label v-if="isEditMode" class="block text-[10px] text-rose-700">上限
+                        <input type="number" v-model.number="selectedChar.hp.max" min="1" class="w-full border border-rose-200 rounded p-1 text-center text-sm font-bold">
                       </label>
+                      <div v-else class="text-2xl font-black text-rose-900 text-center" data-hp-max-view>{{ (selectedChar.hp && selectedChar.hp.max) || 0 }}</div>
                     </div>
                     <div class="border border-green-200 p-3 rounded-lg bg-green-50 flex items-center justify-between shadow-sm">
                       <div class="text-xs font-bold text-green-800">先攻加值</div>

@@ -277,9 +277,9 @@
         };
         loadLevelupData();
         // Optional short summaries; absence only falls back to neutral help text.
-        const optionSummaries = Vue.reactive({ subclasses: {}, options: {}, skills: {} });
+        const optionSummaries = Vue.reactive({ subclasses: {}, options: {}, skills: {}, subclassFeatures: {} });
         loadRuleJson(activeRuleVersion.value, 'option-summaries.json').then(d => {
-          if (d) { optionSummaries.subclasses = d.subclasses || {}; optionSummaries.options = d.options || {}; optionSummaries.skills = d.skills || {}; }
+          if (d) { optionSummaries.subclasses = d.subclasses || {}; optionSummaries.options = d.options || {}; optionSummaries.skills = d.skills || {}; optionSummaries.subclassFeatures = d.subclassFeatures || {}; }
         }).catch(() => {});
         const subclassSummary = (clsK, nameEn) => {
           const own = (optionSummaries.subclasses[clsK] || {})[nameEn];
@@ -290,6 +290,30 @@
         };
         const optionSummary = (clsK, ck, nameEn) => ((optionSummaries.options[clsK] || {})[ck] || {})[nameEn] || '';
         const skillDesc = (zh) => optionSummaries.skills[zh] || '';
+        function timelineProgressNote(ch, raw, lv) {
+          const rules = (typeof window !== 'undefined' && window.DND5E_LEVEL_RULES) || null;
+          if (!rules || !rules.spellSlotsFor) return '';
+          const key = raw && (raw.name_en || raw.name);
+          if (!key) return '';
+          const probe = (n) => ({ classes: [{ name_en: key, level: n, subclass: classSubclassEn(raw) || null }] });
+          const slotsOf = (n) => {
+            try { return (rules.spellSlotsFor(probe(n)).slots) || {}; } catch (e) { return {}; }
+          };
+          const prev = slotsOf(lv - 1);
+          const now = slotsOf(lv);
+          const bits = [];
+          Object.keys(now).forEach(k => {
+            const gain = (Number(now[k]) || 0) - (Number(prev[k]) || 0);
+            if (gain > 0) bits.push(k + ' 環 +' + gain);
+          });
+          let cantrip = '';
+          if (rules.cantripsFor) {
+            const gain = (Number(rules.cantripsFor(key, lv)) || 0) - (Number(rules.cantripsFor(key, lv - 1)) || 0);
+            if (gain > 0) cantrip = '戲法已知 +' + gain;
+          }
+          if (!bits.length && !cantrip) return '';
+          return '施法進度（只算此職業）：' + [cantrip].concat(bits).filter(Boolean).join('、');
+        }
         // Optional one-line spell summaries keyed by spells.json name_en (prose only; absence is silent).
         const spellSummaries = Vue.reactive({ spells: {} });
         const loadSpellSummaries = () => loadRuleJson(activeRuleVersion.value, 'spell-summaries.json').then(d => {
@@ -970,6 +994,7 @@
             if (inferred && badges.indexOf('推定') === -1) badges.push('推定');
             rows.push({ level: lv, inferred,
               badges, subclass, partial, isMain,
+              progress: timelineProgressNote(ch, raw, lv),
               features: feats.map(x => ({ name: x.name_zh || x.name_en, desc: x.desc_zh || x.desc || x.desc_en || '', source: 'class' }))
                 .concat(sfeats.map(x => ({ name: (x.name_zh || x.name_en) + '（子職業）', desc: x.desc_zh || x.desc || x.desc_en || '', source: 'subclass' }))),
               settings, missing: timelineMissing(ctx, lib, clsK, e, req, subclass || subZh), row });
@@ -1041,12 +1066,17 @@
             name: (f && (f.name_zh || f.name_en)) || '',
             desc: (f && (f.desc_zh || f.desc || f.desc_en)) || ''
           })).filter(f => f.name) : [];
+          const paraphrased = ((optionSummaries.subclassFeatures || {})[clsK] || {})[en] || [];
+          const shownFeats = feats.length ? feats : paraphrased.map(f => ({
+            name: (f && f.name_zh) || '',
+            desc: (f && f.summary) || ''
+          })).filter(f => f.name);
           return {
             nameZh: (sc && (sc.name_zh || sc.name_en)) || en,
             nameEn: en,
             source: (sc && sc.source) || '',
-            descZh: (sc && sc.desc_zh) || '',
-            features: feats,
+            descZh: (sc && sc.desc_zh) || subclassSummary(clsK, en) || '',
+            features: shownFeats,
             spells: spellNames
           };
         }
