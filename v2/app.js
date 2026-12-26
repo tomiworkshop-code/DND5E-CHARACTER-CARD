@@ -1172,6 +1172,7 @@
         const availableSpells = ref([]);
         const newSpellQuery = ref('');
         const spellFilterLevel = ref('');
+        const spellFilterClass = ref('own');
         const customSpell = ref({ name: '', level: '1' });
         const availableItems = ref([]);
         const itemSearch = ref('');
@@ -1567,11 +1568,40 @@
           if (ch) ch.subrace = '';
         }
 
+        function characterSpellClasses() {
+          const ch = selectedChar.value;
+          const names = [];
+          ((ch && ch.classes) || []).forEach(c => {
+            const en = String((c && (c.name_en || c.name)) || '').trim();
+            if (en && names.indexOf(en) === -1) names.push(en);
+          });
+          return names;
+        }
+        function spellMatchesCharacterClass(sp) {
+          const names = characterSpellClasses();
+          if (!names.length) return true;
+          const tags = (sp && sp.classes) || [];
+          return tags.some(t => names.some(n => {
+            const a = String(t).toLowerCase();
+            const b = n.toLowerCase();
+            return a === b || a.indexOf(b + ' ') === 0;
+          }));
+        }
+        const spellClassFilterLabel = computed(() => {
+          const names = characterSpellClasses();
+          if (!names.length) return '尚未設職業';
+          return names.map(en => {
+            const def = (coreRules.CLASSES || []).find(k => String(k.name_en || '').toLowerCase() === en.toLowerCase());
+            return (def && def.name_zh) || en;
+          }).join('、');
+        });
         const filteredAvailableSpells = computed(() => {
           let q = newSpellQuery.value.toLowerCase().trim();
           let level = spellFilterLevel.value;
+          const ownOnly = spellFilterClass.value !== 'all' && characterSpellClasses().length > 0;
           return availableSpells.value.filter(sp => {
             if (!passesFilter(sp)) return false;
+            if (ownOnly && !spellMatchesCharacterClass(sp)) return false;
             if (level !== '' && String(sp?.level) !== String(level)) return false;
             if (q) {
               const zh = (sp?.name_zh || sp?.name || '').toLowerCase();
@@ -4276,6 +4306,8 @@ sendRoomRequest,
           isEditMode, isWorldEditMode, worldEditTemp, activeRecordTab, newRecordText, recordTabs, startWorldEdit, saveWorldEdit, addWorldRecord, removeWorldRecord, availableSpells,
           newSpellQuery,
           spellFilterLevel,
+          spellFilterClass,
+          spellClassFilterLabel,
           filteredAvailableSpells,
           sortedSpellbook,
           isSpellInBook,

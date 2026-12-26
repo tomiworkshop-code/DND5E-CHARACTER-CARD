@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.23 · Build 1225.10';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.24 · Build 1225.11';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -291,7 +291,7 @@
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.9.23 · Build 1225.10
+          v2.9.24 · Build 1225.11
         </div>
       </div>
     </transition>
@@ -1815,7 +1815,12 @@
                           <option value="0">戲法</option>
                           <option v-for="n in 9" :key="n" :value="n">Lv {{ n }}</option>
                         </select>
+                        <select v-model="spellFilterClass" data-spell-class-filter class="border border-gray-300 rounded-lg p-2 text-sm outline-none bg-white">
+                          <option value="own">只看本職業</option>
+                          <option value="all">全部職業</option>
+                        </select>
                       </div>
+                      <p class="text-[11px] text-gray-500" data-spell-class-note>目前篩選：{{ spellFilterClass === 'all' ? '全部職業' : spellClassFilterLabel }}。子職業授予、不在本職業清單的法術，可改選「全部職業」再加入。</p>
 
                       <div class="max-h-48 overflow-y-auto border border-gray-200 rounded-lg bg-white">
                         <div v-for="sp in filteredAvailableSpells" :key="sp.id || sp?.name_zh" class="flex flex-col p-2 border-b last:border-b-0 hover:bg-gray-50 gap-1">
