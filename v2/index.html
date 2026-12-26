@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.26 · Build 1225.13';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.27 · Build 1225.14';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -291,7 +291,7 @@
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.9.26 · Build 1225.13
+          v2.9.27 · Build 1225.14
         </div>
       </div>
     </transition>
@@ -852,32 +852,6 @@
             <div v-if="levelHistory.result" class="mt-2 text-xs text-green-700">{{ levelHistory.result }}</div>
           </div>
 
-          <div v-if="!activeModule && !isEditMode" data-table-play class="mb-3 rounded-xl border border-amber-200 bg-amber-50/70 p-3 space-y-2">
-            <div class="text-sm font-bold text-amber-900">跑團速查</div>
-            <div v-if="tablePlay.attacks.length" class="space-y-1">
-              <div v-for="(a, i) in tablePlay.attacks" :key="'atk-' + i" data-table-attack class="text-sm text-gray-800">
-                <span class="font-bold">{{ a.name }}</span>
-                <span class="ml-1">命中 {{ a.hit }}</span>
-                <span class="ml-1">傷害 {{ a.damage }}</span>
-                <span class="block text-[11px] text-gray-500">{{ a.note }}</span>
-              </div>
-            </div>
-            <p v-else class="text-xs text-gray-500">尚未裝備可計算的武器。到裝備頁把要用的武器設為裝備中。</p>
-            <div v-for="(x, i) in tablePlay.extras" :key="'ex-' + i" data-table-extra class="text-sm">
-              <span class="font-bold text-rose-800">{{ x.name }}</span>
-              <span class="ml-1 font-bold">{{ x.dice }}</span>
-              <span class="block text-[11px] text-gray-500">{{ x.note }}</span>
-            </div>
-            <div v-if="tablePlay.features.length" class="pt-1 border-t border-amber-200/80">
-              <div class="text-[11px] font-bold text-gray-500 mb-1">目前職業特性</div>
-              <div v-for="(f, i) in tablePlay.features" :key="'tf-' + i" class="text-xs text-gray-700">
-                <span class="font-bold">{{ f.name }}</span>
-                <span class="text-gray-400"> {{ f.cls }} {{ f.level }} 級</span>
-                <span v-if="f.desc" class="block text-[11px] text-gray-600 whitespace-pre-wrap">{{ f.desc }}</span>
-              </div>
-            </div>
-          </div>
-
           <!-- 管理模塊網格 -->
           <div v-if="!activeModule" class="grid grid-cols-2 md:grid-cols-3 gap-3">
             
@@ -1117,16 +1091,7 @@
                         <p v-else class="text-[11px] text-gray-400 mt-1" data-cls-subclass-no-features>特性說明未收錄，不補寫規則原文</p>
                         <div v-if="c.subclassBlock.spells.length" class="mt-1 text-gray-600" data-cls-subclass-spells><span class="font-bold">授予法術：</span>{{ c.subclassBlock.spells.join('、') }}</div>
                       </div>
-                      <div v-if="tablePlay.features.filter(f => f.cls === c.labelZh).length" data-cls-now class="mb-2 space-y-1">
-                        <div class="text-[11px] font-bold text-gray-500">目前可用</div>
-                        <div v-for="(f, i) in tablePlay.features.filter(f => f.cls === c.labelZh)" :key="'now-' + i" class="text-xs">
-                          <span class="font-bold text-gray-800">{{ f.name }}</span>
-                          <span v-if="f.desc" class="text-gray-600 whitespace-pre-wrap"> {{ f.desc }}</span>
-                        </div>
-                      </div>
-                      <details class="text-xs text-gray-500">
-                        <summary class="cursor-pointer">各級紀錄</summary>
-                      <ol class="space-y-2 list-none mt-2" data-cls-levels :aria-label="c.labelZh + ' 1 至 ' + c.level + ' 級'">
+                      <ol class="space-y-2 list-none" data-cls-levels :aria-label="c.labelZh + ' 1 至 ' + c.level + ' 級'">
                         <li v-for="r in c.rows" :key="'cl-' + c.classKey + '-' + r.level" :data-cls-level="r.level" :data-cls-missing="r.missing.length ? '1' : null"
                           class="timeline-level rounded-lg border p-2" :class="r.missing.length ? 'border-amber-300 bg-amber-50' : 'border-gray-200 bg-white'">
                           <div class="flex items-start gap-2">
@@ -1150,7 +1115,6 @@
                           </div>
                         </li>
                       </ol>
-                      </details>
                       <!-- U2：升一級（頁內展開升級精靈；DM 世界唯讀／滿級不顯示） -->
                       <div v-if="c === levelTimelineClasses.classes[levelTimelineClasses.classes.length - 1] && levelupPageShow" class="mt-3 pt-3 border-t border-dashed border-gray-200" data-levelup-start-row>
                         <div v-if="levelupIsDmWorld" data-levelup-dm-note class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5 mb-2">DM 託管世界只能查看等級，升級請由 DM 執行。</div>
