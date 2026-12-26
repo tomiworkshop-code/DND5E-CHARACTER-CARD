@@ -347,6 +347,22 @@
           if (en) return map[en] || map[norm(en)] || '';
           return '';
         };
+        function spellLibraryHit(spell) {
+          const list = availableSpells.value || [];
+          const norm = (v) => String(v || '').trim().toLowerCase();
+          if (!spell) return null;
+          if (typeof spell !== 'object') {
+            const n = norm(spell);
+            return list.find(s => s && (norm(s.name_en) === n || norm(s.name_zh) === n || norm(s.id) === n)) || null;
+          }
+          const idN = norm(spell.id), nameN = norm(spell.name), zhN = norm(spell.name_zh), enN = norm(spell.name_en);
+          return list.find(s => s && ((idN && norm(s.id) === idN) || (enN && norm(s.name_en) === enN) || (nameN && (norm(s.name_zh) === nameN || norm(s.name_en) === nameN)) || (zhN && (norm(s.name_zh) === zhN || norm(s.name_en) === zhN)))) || null;
+        }
+        const spellEffect = (spell) => {
+          const hit = spellLibraryHit(spell);
+          const fromLib = hit && (Array.isArray(hit.entries_zh) ? hit.entries_zh.filter(Boolean).join('\n') : (hit.desc_zh || hit.desc || ''));
+          return String(fromLib || (spell && spell.desc) || '').trim();
+        };
         const levelupRetryLoad = () => loadLevelupData();
         const levelupWiz = () => window.DND5E_LEVELUP_WIZARD || null;
         // Lazy: only evaluated once the wizard is open (avoids touching sessionMode at setup).
@@ -4150,6 +4166,53 @@
           return parts.length ? parts.join('、') : '無固定加值';
         });
 
+        const tablePlay = computed(() => {
+          const ch = selectedChar.value;
+          if (!ch) return { attacks: [], extras: [], features: [] };
+          const items = dataState.items || [];
+          const norm = (v) => String(v || '').trim().toLowerCase();
+          const attacks = [];
+          (ch.inventory || []).filter(i => i && i.equipped).forEach(inv => {
+            const lib = items.find(it => it && (norm(it.name_zh) === norm(inv.name) || norm(it.name_en) === norm(inv.name) || norm(it.name_zh) === norm(inv.name_zh))) || inv;
+            const dmg = (lib.damage && lib.damage[0]) || null;
+            const cat = String(lib.category || inv.category || '');
+            const props = [].concat(lib.properties || []);
+            const isWeapon = String(lib.type || inv.type || '') === 'weapon' || /\u6b66\u5668/.test(cat) || !!dmg;
+            if (!isWeapon || !dmg || !dmg.dice) return;
+            const finesse = props.some(p => /\u9748\u5de7|finesse/i.test(String(p)));
+            const ranged = /\u9060\u7a0b/.test(cat) || props.some(p => /\u5f48\u85e5|ammunition/i.test(String(p)));
+            const strM = abilityMod(abilityTotal('str'));
+            const dexM = abilityMod(abilityTotal('dex'));
+            let ability = '\u529b\u91cf';
+            let ab = strM;
+            if (ranged && !finesse) { ability = '\u654f\u6377'; ab = dexM; }
+            else if (finesse && dexM >= strM) { ability = '\u654f\u6377'; ab = dexM; }
+            attacks.push({
+              name: inv.name || lib.name_zh || lib.name_en,
+              hit: fmtMod(ab + profBonus.value),
+              damage: dmg.dice + (ab ? fmtMod(ab) : ''),
+              note: ability + ' ' + fmtMod(ab) + ' + \u719f\u7df4 ' + fmtMod(profBonus.value)
+            });
+          });
+          const extras = [];
+          let rogueLv = 0;
+          (ch.classes || []).forEach(c => {
+            const blob = [c && c.name_en, c && c.name, c && c.name_zh].join(' ').toLowerCase();
+            if (blob.includes('rogue') || blob.includes('\u76dc\u8cca')) rogueLv += Number(c.level || 0);
+          });
+          if (rogueLv > 0) extras.push({ name: '\u5077\u8972', dice: Math.ceil(rogueLv / 2) + 'd6', note: '\u76dc\u8cca ' + rogueLv + ' \u7d1a\uff1b\u547d\u4e2d\u4e14\u7b26\u5408\u5077\u8972\u6642\u52a0\u5728\u50b7\u5bb3\u4e0a' });
+          const features = [];
+          const tl = levelTimeline.value;
+          ((tl && tl.classes) || []).forEach(c => {
+            (c.rows || []).forEach(r => {
+              (r.features || []).forEach(f => {
+                if (f && f.name) features.push({ name: f.name, desc: f.desc || '', cls: c.labelZh, level: r.level });
+              });
+            });
+          });
+          return { attacks, extras, features };
+        });
+
         return {
           /* B 期升級精靈 */
           levelupData, levelupOpen, levelupStep, levelupError, levelupResult,
@@ -4436,7 +4499,7 @@ sendRoomRequest,
           toggleCondition,
           skillAttr,
           skillAttrZh,
-          skillDesc, spellSummary,
+          skillDesc, spellSummary, spellEffect, tablePlay,
           SAVE_LIST,
           saveValue,
           rogueLevel,
