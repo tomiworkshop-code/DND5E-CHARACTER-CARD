@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="冒險者之書">
-  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.24 · Build 1225.11';</script>
+  <script>window.APP_ID='adventurer';window.APP_VERSION='v2.9.25 · Build 1225.12';</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-5HRH4CH1N7"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -291,7 +291,7 @@
           </div>
         </nav>
         <div class="p-4 text-center text-xs text-gray-400 border-t border-gray-100">
-          v2.9.24 · Build 1225.11
+          v2.9.25 · Build 1225.12
         </div>
       </div>
     </transition>
@@ -1774,20 +1774,6 @@
 
                   <div v-else class="space-y-6">
                     <div>
-                      <label class="block text-xs font-bold text-gray-500 mb-1">法術位 (Slots)</label>
-                      <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
-                        <div v-for="slot in selectedChar.spellSlots" :key="slot.level" class="flex items-center gap-1 text-sm bg-gray-50 p-2 rounded border border-gray-100">
-                          <span class="w-8 font-bold text-gray-600 text-xs">Lv {{ slot.level }}</span>
-                          <div class="flex items-center flex-1">
-                            <input type="number" v-model.number="slot.used" class="w-full min-w-0 border border-gray-300 rounded-l p-1 text-center outline-none focus:border-blue-500" title="已消耗">
-                            <span class="bg-gray-200 text-gray-500 px-1.5 py-1 text-xs border-y border-gray-300">/</span>
-                            <input type="number" v-model.number="slot.max" class="w-full min-w-0 border border-gray-300 rounded-r p-1 text-center outline-none focus:border-blue-500" title="總次數">
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="border-t pt-4">
                       <label class="block text-xs font-bold text-gray-500 mb-2">法術書 (目前習得)</label>
                       <div class="space-y-2 mb-4">
                         <div v-for="row in sortedSpellbook" :key="'ed-'+row.idx" class="px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm flex justify-between items-start shadow-sm">
@@ -1815,12 +1801,12 @@
                           <option value="0">戲法</option>
                           <option v-for="n in 9" :key="n" :value="n">Lv {{ n }}</option>
                         </select>
-                        <select v-model="spellFilterClass" data-spell-class-filter class="border border-gray-300 rounded-lg p-2 text-sm outline-none bg-white">
-                          <option value="own">只看本職業</option>
-                          <option value="all">全部職業</option>
-                        </select>
                       </div>
-                      <p class="text-[11px] text-gray-500" data-spell-class-note>目前篩選：{{ spellFilterClass === 'all' ? '全部職業' : spellClassFilterLabel }}。子職業授予、不在本職業清單的法術，可改選「全部職業」再加入。</p>
+                      <label class="flex items-center gap-2 text-sm text-gray-700">
+                        <input type="checkbox" data-spell-class-filter :checked="spellFilterClass === 'all'" @change="spellFilterClass = $event.target.checked ? 'all' : 'own'">
+                        顯示全部
+                      </label>
+                      <p class="text-[11px] text-gray-500" data-spell-class-note>{{ spellFilterClass === 'all' ? '正在顯示全部職業的法術。' : ('未勾選時只顯示' + spellClassFilterLabel + '。子職業授予、不在本職業清單的法術，勾選後再加入。') }}</p>
 
                       <div class="max-h-48 overflow-y-auto border border-gray-200 rounded-lg bg-white">
                         <div v-for="sp in filteredAvailableSpells" :key="sp.id || sp?.name_zh" class="flex flex-col p-2 border-b last:border-b-0 hover:bg-gray-50 gap-1">
